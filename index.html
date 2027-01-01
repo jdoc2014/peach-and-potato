@@ -211,13 +211,32 @@ const sfx = {
   whoosh: () => noise(.5, { freq: 800, vol: .2 }),
   tada: () => [523, 659, 784, 1047].forEach((f, i) => tone(f, { d: i === 3 ? .6 : .14, at: i * .1, type: 'triangle', vol: .28 })),
   tweet: () => [0, .16, .32].forEach(at => tone(2300, { d: .1, to: 3100, at, vol: .16 })),
-  steps: n => { for (let i = 0; i < n; i++) tone(i % 2 ? 260 : 330, { d: .05, at: i * .27, vol: .07, type: 'triangle' }); },
+  steps: n => { for (let i = 0; i < n; i++) { const at = i * .27;
+    if (curPage === 'sea') tone(600 + (i % 3) * 150, { d: .07, to: 1400, at, vol: .07 });
+    else if (curPage === 'moon') tone(i % 2 ? 200 : 260, { d: .16, to: 420, at, vol: .08, type: 'triangle' });
+    else if (curPage === 'candy') { tone(i % 2 ? 520 : 660, { d: .05, at, vol: .07, type: 'triangle' }); }
+    else { tone(i % 2 ? 260 : 330, { d: .05, at, vol: .08, type: 'triangle' }); noise(.03, { freq: 900, vol: .05, at }); } } },
   heart: () => [0, .7].forEach(at => { tone(95, { d: .13, vol: .5, at }); tone(80, { d: .16, vol: .45, at: at + .18 }); }),
   purr: () => tone(70, { d: 1, type: 'sawtooth', vol: .13, wob: 24 }),
   sad: () => { tone(520, { d: .35, to: 380, vol: .2 }); tone(440, { d: .45, to: 300, vol: .2, at: .4 }); },
   whale: () => { tone(180, { d: 1.3, to: 330, vol: .28 }); tone(330, { d: 1.2, to: 240, vol: .24, at: 1.2 }); },
   hoot: () => [0, .35].forEach(at => tone(420, { d: .28, to: 330, vol: .25, at })),
   dark: () => [600, 500, 400, 300].forEach((f, i) => tone(f, { d: .2, at: i * .12, vol: .15, type: 'triangle' })),
+  splash: () => { noise(.35, { freq: 1200, vol: .3 }); tone(500, { d: .25, to: 160, vol: .2 }); },
+  bubbles: (n = 5) => { for (let i = 0; i < n; i++) tone(500 + Math.random() * 900, { d: .07, to: 1500 + Math.random() * 600, at: i * .09 + Math.random() * .04, vol: .13 }); },
+  chime: () => [1047, 1319, 1568, 2093].forEach((f, i) => tone(f, { d: .6, at: i * .07, vol: .1 })),
+  cricket: () => [0, .09, .18, .5, .59, .68].forEach(at => tone(4200, { d: .04, at, vol: .035, type: 'square' })),
+  rumble: (d = 1.5) => { noise(d, { freq: 160, vol: .45 }); tone(70, { d, to: 45, type: 'sawtooth', vol: .16, wob: 14 }); },
+  thud: () => { tone(120, { d: .16, to: 50, vol: .5 }); noise(.07, { freq: 200, vol: .25 }); },
+  slideUp: () => tone(300, { d: .5, to: 1200, vol: .2 }),
+  slideDown: () => tone(1100, { d: .5, to: 280, vol: .2 }),
+  cheer: () => { for (let i = 0; i < 14; i++) tone(500 + Math.random() * 700, { d: .18, to: 900 + Math.random() * 600, at: Math.random() * .7, vol: .07, type: 'triangle' }); noise(.9, { freq: 1800, vol: .1 }); },
+  drum: () => [0, .08, .16, .24, .32, .4].forEach((at, i) => { noise(.04, { freq: 400, vol: .12 + i * .03, at }); }),
+  lullaby: () => [[659, 0], [784, .3], [659, .6], [523, .9], [587, 1.2], [659, 1.5], [523, 1.8], [392, 2.1], [523, 2.5]].forEach(([f, at]) => { tone(f, { d: .55, at, vol: .16, type: 'triangle' }); tone(f * 2, { d: .3, at, vol: .05 }); }),
+  card: i => tone(700 + i * 90, { d: .07, vol: .12, type: 'triangle' }),
+  page: () => { noise(.3, { freq: 2500, vol: .12 }); [784, 1047].forEach((f, i) => tone(f, { d: .25, at: .1 + i * .08, vol: .1 })); },
+  kiss: () => tone(1800, { d: .08, to: 2600, vol: .15 }),
+  star: () => [1568, 2093, 2637].forEach((f, i) => tone(f, { d: .5, at: i * .06, vol: .09 })),
   rain: () => { for (let i = 0; i < 14; i++) tone(1500 + Math.random() * 1500, { d: .06, at: i * .06 + Math.random() * .03, vol: .1 }); }
 };
 
@@ -269,7 +288,13 @@ const after = (s, fn) => anim(s, () => {}, fn);
 const ease = k => k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
 function base(o) { return o.userData.b || (o.userData.b = { s: o.scale.clone(), p: o.position.clone(), r: o.rotation.clone() }); }
 function wobble(o, amt = .3, dur = .8) { const b = base(o); anim(dur, k => { const s = Math.sin(k * 20) * (1 - k) * amt; o.scale.set(b.s.x * (1 + s * .6), b.s.y * (1 - s), b.s.z * (1 + s * .6)); }); }
-function jump(o, h = 1, dur = .6, done) { const b = base(o); anim(dur, k => { o.position.y = b.p.y + Math.sin(k * Math.PI) * h; }, done); }
+// jumps squash down, stretch up and squash again when they land
+function jump(o, h = 1, dur = .6, done) { const b = base(o), u = o.userData, s0 = u.js || (u.js = o.scale.clone()); u.jn = (u.jn || 0) + 1; anim(dur, k => {
+  o.position.y = b.p.y + Math.sin(Math.min(1, k / .85) * Math.PI) * h;
+  const q = k < .12 ? -Math.sin(k / .12 * Math.PI) * .18 : k < .85 ? Math.sin((k - .12) / .73 * Math.PI) * .14 : -Math.sin((k - .85) / .15 * Math.PI) * .2;
+  o.scale.set(s0.x * (1 - q * .7), s0.y * (1 + q), s0.z * (1 - q * .7));
+}, () => { o.scale.copy(s0); if (!--u.jn) u.js = null; done && done(); }); }
+let kick = 0, shake = 0;   // the camera leans in and shakes on big moments
 function spin(o, turns = 1, dur = .8, axis = 'y') { const b = base(o); anim(dur, k => { o.rotation[axis] = b.r[axis] + ease(k) * turns * Math.PI * 2; }); }
 function sway(o, amt = .4, dur = 1) { const b = base(o); anim(dur, k => { o.rotation.z = b.r.z + Math.sin(k * 16) * (1 - k) * amt; }); }
 
@@ -458,9 +483,11 @@ function walk(c, x, z, dur, groundY) {
     const from = c.root.position.clone(), n = Math.round(dur * 3.6); sfx.steps(n);
     c.root.rotation.y = Math.sign(x - from.x) * 1.15;
     anim(dur, k => {
-      const px = from.x + (x - from.x) * k; c.root.position.set(px, (groundY ? groundY(px) : 0) + Math.abs(Math.sin(k * n * Math.PI)) * .13, from.z + (z - from.z) * k);
+      const px = from.x + (x - from.x) * k, hop = Math.abs(Math.sin(k * n * Math.PI)); c.root.position.set(px, (groundY ? groundY(px) : 0) + hop * .24, from.z + (z - from.z) * k);
+      c.root.scale.set(c.size * (1.06 - hop * .1), c.size * (.92 + hop * .14), c.size * (1.06 - hop * .1)); c.root.rotation.x = .08;
+      const st = Math.floor(k * n); if (st !== c.lastStep && k < 1) { c.lastStep = st; if (curPage !== 'sea' && curPage !== 'blank') burst(new THREE.Vector3(px, c.root.position.y + .1, c.root.position.z), 2, { shape: 'ball', colors: ['#ffffff'], up: .6, spread: .8, g: 1, life: .5, size: .6 }); else if (curPage === 'sea') burst(new THREE.Vector3(px, c.root.position.y + 1.6, c.root.position.z), 1, { shape: 'ball', colors: ['#ffffff'], up: 1.5, spread: .4, g: -1, life: 1, size: .7 }); }
       c.legs.forEach((l, i) => l.rotation.x = Math.sin(k * n * Math.PI + i * Math.PI) * .75);
-    }, () => { c.legs.forEach(l => l.rotation.x = 0); c.root.position.y = groundY ? groundY(x) : 0; c.root.rotation.y = c.faceY; c.root.userData.b = null; c.home = c.root.position.clone(); res(); });
+    }, () => { c.legs.forEach(l => l.rotation.x = 0); c.root.scale.setScalar(c.size); c.root.rotation.x = 0; c.root.position.y = groundY ? groundY(x) : 0; c.root.rotation.y = c.faceY; c.root.userData.b = null; c.home = c.root.position.clone(); res(); });
   });
 }
 
@@ -895,6 +922,28 @@ tick.push((t, dt) => { if (!woods.visible) return;
   bushEyes.scale.y = (t % 2.2) < .12 ? .1 : 1;
 });
 scene.add(moon, deep, woods);
+// big moments move the camera too
+{ const wrap = (n, fn) => { const f = sfx[n]; sfx[n] = (...a) => { f(...a); fn(); }; };
+  wrap('tada', () => { kick = 1; }); wrap('cheer', () => { kick = 1; }); wrap('bonk', () => { shake = 1; }); wrap('thud', () => { shake = 1; }); wrap('rumble', () => { shake = 2.5; }); wrap('boing', () => { kick = .5; }); }
+// every world has its own quiet background sounds
+const AMB = {
+  field: () => Math.random() < .6 ? sfx.tweet() : tone(1900, { d: .12, to: 2500, vol: .08 }),
+  home: () => Math.random() < .5 ? sfx.tweet() : sfx.cricket(),
+  candy: () => Math.random() < .5 ? tone(SCALE[Math.floor(Math.random() * SCALE.length)] * 2, { d: .5, vol: .05 }) : noise(1.2, { freq: 500, vol: .05 }),
+  moon: () => Math.random() < .6 ? tone(1800 + Math.random() * 1400, { d: .7, vol: .035 }) : tone(90, { d: 2, to: 110, vol: .07 }),
+  sea: () => Math.random() < .7 ? sfx.bubbles(3) : tone(140, { d: 1.8, to: 200, vol: .07 }),
+  woods: () => Math.random() < .75 ? sfx.cricket() : (night > .5 ? tone(330, { d: .3, to: 280, vol: .06 }) : tone(2600, { d: .1, to: 3200, vol: .06 }))
+};
+let ambAt = 2;
+tick.push((t, dt) => { ambAt -= dt; if (ambAt > 0) return; ambAt = 1.6 + Math.random() * 2.6; const f = AMB[curPage]; if (f && !FAST && ac) f(); });
+const fidget = (o, t) => { const u = o.userData; if (t < (u.next || (u.next = t + 2 + Math.random() * 6))) return false; u.next = t + 4 + Math.random() * 7; return !u.jn; };
+// creatures breathe, bob and fidget on their own
+tick.push((t, dt) => {
+  if (candy.visible) { drops.forEach((d, i) => { if (d.parent === candy && fidget(d, t)) jump(d, .35, .4); }); family.forEach((d, i) => { d.rotation.z = Math.sin(t * 2 + i) * .12; }); }
+  if (moon.visible) { rocket.rotation.z = Math.sin(t * 1.2) * .03; comet.rotation.z = Math.sin(t * 1.1) * .08; rocks.forEach((r, i) => { r.rotation.y += dt * .2 * (i % 2 ? 1 : -1); }); ladder.forEach((l, i) => { if (l.visible) l.rotation.z = Math.sin(t * 3 + i) * .4; }); }
+  if (deep.visible) { whale.rotation.z = Math.sin(t * .6) * .03; octoArms.forEach((a, i) => { a.rotation.z = Math.sin(t * 2.2 + i * .8) * .25; }); shells.forEach((sh, i) => { sh.rotation.z = Math.sin(t * 1.5 + i) * .08; }); if (baby.visible) baby.rotation.z = Math.sin(t * 2.4) * .12; }
+  if (woods.visible) { grumble.scale.x = grumble.scale.z * (1 + Math.sin(t * 1.8) * .025); grArms.forEach((a, i) => { a.rotation.x = Math.sin(t * 1.6 + i * 2) * .18; }); owlHead.rotation.z = Math.sin(t * .8) * .2; bunnies.forEach((b, i) => { if (fidget(b, t)) jump(b, .4, .35); }); sizeMush.forEach((m, i) => { m.rotation.z = Math.sin(t * 1.4 + i) * .06; }); glowMush.forEach((m, i) => { if (m.visible && !m.userData.jn) m.scale.y = .55 * (1 + Math.sin(t * 2.5 + i) * .1); }); trees.forEach((tr, i) => { tr.rotation.z = Math.sin(t * .5 + i) * .012; }); }
+});
 
 /* ---------- pages ---------- */
 const GROUPS = { candy, field, moon, sea: deep, woods };
@@ -961,11 +1010,12 @@ function blank() { const b = document.createElement('span'); b.className = 'blan
 
 // picture cards that rise up; tap one to fill the blank. Story choices are read aloud, one card at a time.
 function pick(opts, my, mode, lead) {
+  { const seen = new Set(); opts = opts.filter(o => { const k = o.clip || o.id; if (seen.has(k)) return false; seen.add(k); return true; }); }   // never the same choice twice
   cardsEl.className = 'cards' + (mode ? ' ' + mode : '');
   cardsEl.innerHTML = opts.map((o, i) => `<button class="card" type="button" style="--i:${i}" data-i="${i}"><b>${o.title || titleOf(o.clip)}</b><img alt="" src="${o.img[0]}"></button>`).join('');
   const imgs = [...cardsEl.querySelectorAll('img')]; let beat = 0; clearInterval(pick.dance);
   if (mode !== 'grid') pick.dance = setInterval(() => { beat++; imgs.forEach((im, i) => { im.src = opts[i].img[(beat + i) % 2]; }); }, 420);
-  cardsEl.hidden = false; sfx.whoosh();
+  cardsEl.hidden = false; sfx.whoosh(); if (mode !== 'grid') opts.forEach((o, i) => setTimeout(() => sfx.card(i), 120 + i * 110));
   const cards = [...cardsEl.querySelectorAll('.card')]; let picked = false;
   const nap = s => new Promise(r => setTimeout(r, s * 1000));
   (async () => {
@@ -1024,9 +1074,9 @@ function makeThumbs() {
 }
 const costumeCards = who => Object.keys(COSTUMES).map(id => ({ id, title: COSTUMES[id].label, img: thumbs[who + id] }));
 function popIn(c) { c.root.visible = true; sfx.pop(); wobble(c.root, .4, .7); burst(headPos(c), 12, { shape: 'ball', colors: ['#ffffff', '#ffd84d'], up: 2, spread: 2.5, size: .7 }); }
-async function turnPage(name, my, arrange) { $('curtain').classList.add('on'); await wait(.35, my); setPage(name); arrange && arrange(); $('curtain').classList.remove('on'); await wait(.25, my); }
+async function turnPage(name, my, arrange) { sfx.page(); $('curtain').classList.add('on'); await wait(.35, my); setPage(name); arrange && arrange(); $('curtain').classList.remove('on'); await wait(.25, my); }
 const land = c => { c.root.position.y = 0; c.home.y = 0; c.root.userData.b = null; };
-const bothJump = () => { jump(peach.root, .5, .45); jump(potato.root, .4, .45); sfx.giggle(); };
+const bothJump = () => { jump(peach.root, .7, .5); after(.12, () => jump(potato.root, .6, .5)); sfx.giggle(); };
 
 // "So Peach and Potato decided to ...": her costume idea, her sister's, or a plain kind idea
 async function firstIdea(my, plainClip, obj, cy, dist) {
@@ -1036,7 +1086,7 @@ async function firstIdea(my, plainClip, obj, cy, dist) {
     { who: 'potato', clip: 'i_' + wearing.potato, img: shot.potato() },
     { plain: true, clip: plainClip, img: snap2(obj, cy, dist) }], my);
   await say(o.clip, my, { into: b }); await wait(.4, my);
-  if (o.who) { const l = say('k_' + o.who + '_' + wearing[o.who], my, { fresh: true }); COSTUMES[wearing[o.who]].tap(girls[o.who]); await l; await wait(.8, my); }
+  if (o.who) { const l = say('k_' + o.who + '_' + wearing[o.who], my, { fresh: true }); COSTUMES[wearing[o.who]].tap(girls[o.who]); if (wearing.peach === wearing.potato) after(.5, () => COSTUMES[wearing.potato].tap(potato)); await l; await wait(.8, my); }
   return o;
 }
 async function choose(my, lead, opts) {
@@ -1075,7 +1125,7 @@ async function candyStory(my) {
   await wait(.6, my);
   await say('ca7', my, { fresh: true, cue: cues({ clapped: () => { snap(6); sfx.tada(); const b = base(crab); anim(2.4, k => { crab.position.x = b.p.x + Math.sin(k * 25) * .25 * (1 - k); crab.position.y = b.p.y + Math.abs(Math.sin(k * 25)) * .3 * (1 - k); }); } }) });
   const c3 = await choose(my, 'ca8', [['come', 'o_ca_come', crab, .7, 3.6], ['all', 'o_ca_all', family[1], .3, 4.5]]);
-  const cheer = () => { family.forEach((d, i) => after(i * .12, () => jump(d, .8, .5))); sfx.tada(); burst(P3(12, 3.5, 2.5), 40, { up: 3, spread: 6, g: 4, life: 2.2 }); };
+  const cheer = () => { family.forEach((d, i) => after(i * .12, () => jump(d, .8, .5))); sfx.tada(); sfx.cheer(); bothJump(); burst(P3(12, 3.5, 2.5), 40, { up: 3, spread: 6, g: 4, life: 2.2 }); };
   const across = () => Promise.all([walk(peach, 10.2, 2.5, 3.6, bridgeY), walk(potato, 9.2, 2.5, 3.9, bridgeY)]);
   let go;
   if (c2 === 'pull' && c3 === 'come') {
@@ -1093,8 +1143,8 @@ async function candyStory(my) {
 /* ---------- The Moon: the littlest star ---------- */
 async function moonStory(my) {
   await turnPage('moon', my, () => { peach.root.visible = potato.root.visible = false; rocket.position.y = 14; });
-  let line = say('mo0', my, { fresh: true }); sfx.whoosh();
-  await glide(rocket, P3(-4.6, 0, .8), 2.6); sfx.bonk(); burst(P3(-4.6, .3, 1.8), 14, { shape: 'ball', colors: ['#e8e6f2'], up: 1.5, spread: 4, size: 1.3 });
+  let line = say('mo0', my, { fresh: true }); sfx.rumble(2.4); { const fl = setInterval(() => burst(P3(rocket.position.x, rocket.position.y, .8), 3, { shape: 'ball', colors: ['#ffd84d', '#ff8f3d', '#ffffff'], up: -3, spread: 1.2, g: 2, life: .6, size: 1.2 }), 90); setTimeout(() => clearInterval(fl), FAST ? 300 : 2500); }
+  await glide(rocket, P3(-4.6, 0, .8), 2.6); sfx.thud(); burst(P3(-4.6, .3, 1.8), 14, { shape: 'ball', colors: ['#e8e6f2'], up: 1.5, spread: 4, size: 1.3 });
   put(peach, -3.2, 2.4); put(potato, -2.3, 3.2); popIn(peach); popIn(potato); await line;
   const bounce = x => Math.abs(Math.sin(x * 1.3)) * .55;
   line = say('mo1', my, { fresh: true }); await Promise.all([walk(peach, -.4, 2.4, 2.6, bounce), walk(potato, 1.2, 3.2, 3, bounce), line]); land(peach); land(potato);
@@ -1120,7 +1170,7 @@ async function moonStory(my) {
   }
   await say('mo5', my, { fresh: true, cue: cues({ out: () => sfx.sad() }) });
   const c3 = await choose(my, 'p7', [['hug', 'o_mo_hug', twinkle, .1, 3.2], ['stars', 'o_mo_stars', sStars[5], .4, 10]]);
-  const toSky = async (dur = 1.8, arc = 1.5) => { moon.attach(twinkle); sfx.sparkle(); await glide(twinkle, gapPos(), dur, arc); sStars.forEach((s, i) => after(i * .06, () => wobble(s, .6, .6))); sfx.tada(); burst(gapPos(), 30, { shape: 'ball', colors: ['#fff27a', '#ffffff'], up: 2, spread: 5, g: 2, life: 2 }); };
+  const toSky = async (dur = 1.8, arc = 1.5) => { moon.attach(twinkle); sfx.sparkle(); await glide(twinkle, gapPos(), dur, arc); sStars.forEach((s, i) => after(i * .06, () => { wobble(s, .6, .6); sfx.star(); })); sfx.tada(); sfx.cheer(); bothJump(); burst(gapPos(), 30, { shape: 'ball', colors: ['#fff27a', '#ffffff'], up: 2, spread: 5, g: 2, life: 2 }); };
   const hug = () => { jump(peach.root, .9, .6); jump(potato.root, .8, .6); burst(wpos(twinkle), 12, { shape: 'heart', colors: ['#ff5fa2', '#ffb8dc'], up: 2, spread: 2.5, g: 2, life: 1.8 }); sfx.giggle(); after(.5, () => { lightTwinkle('#ff8fc7'); sfx.sparkle(); }); };
   let shone = false; const shine = () => { if (shone) return; shone = true; sStars.forEach((s, i) => after(i * .1, () => { if (s.visible) { wobble(s, .6, .5); sfx.note(i); burst(wpos(s), 2, { shape: 'ball', colors: ['#fff27a'], up: -2, spread: 1, g: 3, life: 1.2 }); } })); after(1, () => lightTwinkle('#ffd84d')); };
   const orbit = () => new Promise(res => { sfx.whoosh(); const c0 = comet.position.clone(); anim(2.8, k => { const a = k * Math.PI * 2; comet.position.set(c0.x + Math.sin(a) * 7, c0.y + Math.sin(a * .5) * 3.5, c0.z - (1 - Math.cos(a)) * 4); }, res); });
@@ -1136,9 +1186,9 @@ async function moonStory(my) {
 async function seaStory(my) {
   const swimY = () => .45, dart = i => { fish[i].userData.boost = 1; after(1, () => fish[i].userData.boost = 0); sfx.note(i); };
   await turnPage('sea', my, () => { put(peach, -3.2, 2.4); put(potato, -2.2, 3.1); peach.root.position.y = potato.root.position.y = 10; bigBubble.visible = true; bigBubble.position.set(-2.7, 11.2, 2.7); });
-  let line = say('se0', my, { fresh: true });
+  let line = say('se0', my, { fresh: true }); [0, .7, 1.4, 2.1].forEach(at => after(at, () => sfx.bubbles(4))); sfx.slideDown();
   await new Promise(r => anim(3, k => { const y = 10 * (1 - ease(k)) + .45; peach.root.position.y = potato.root.position.y = y; bigBubble.position.y = y + 1.2; }, r));
-  sfx.pop(); bigBubble.visible = false; burst(P3(-2.7, 1.6, 2.7), 16, { shape: 'ball', colors: ['#ffffff', '#bfefff'], up: 2, spread: 4, g: -1, life: 1.6, size: 1.4 }); await line;
+  sfx.pop(); sfx.splash(); bigBubble.visible = false; burst(P3(-2.7, 1.6, 2.7), 16, { shape: 'ball', colors: ['#ffffff', '#bfefff'], up: 2, spread: 4, g: -1, life: 1.6, size: 1.4 }); await line;
   line = say('se1', my, { fresh: true, cue: cues({ red: () => dart(0), yellow: () => dart(1), fish: () => {}, blue: () => dart(2) }) });
   await Promise.all([walk(peach, -.4, 2.4, 2.8, swimY), walk(potato, 1.2, 3.1, 3.1, swimY), line]);
   await say('se2', my, { fresh: true, cue: cues({ mouth: () => { const m = whale.userData.mouth; anim(1.8, k => { m.scale.y = .12 + Math.sin(k * Math.PI) * .6; }); after(.7, () => { tone(1500, { d: .15, to: 1700, vol: .12 }); burst(wpos(m), 5, { shape: 'ball', colors: ['#ffffff'], up: 1.5, spread: 1, g: -1, life: 1.5 }); }); } }) });
@@ -1162,7 +1212,7 @@ async function seaStory(my) {
   let go, isOut = false;
   const out = () => { if (isOut) return; isOut = true; babyEyes.visible = false; baby.visible = true; jump(baby, .3, .4); tone(1000, { d: .3, to: 1400, vol: .2 }); };
   const swimHome = (dur = 3.2) => Promise.all([glide(baby, P3(4.6, 1.5, .6), dur, .3), walk(peach, 3.2, 2.1, dur, swimY), walk(potato, 5.6, 3, dur, swimY)]);
-  const reunion = () => { sfx.whale(); wobble(whale, .05, 1.2); burst(P3(4.6, 2.8, .4), 14, { shape: 'heart', colors: ['#ff8fa8', '#ffffff'], up: 1.5, spread: 3, g: -.5, life: 2.4, size: 1.3 }); fish.forEach(f => f.userData.boost = 1); after(1.5, () => fish.forEach(f => f.userData.boost = 0)); };
+  const reunion = () => { sfx.whale(); sfx.cheer(); wobble(whale, .05, 1.2); burst(P3(4.6, 2.8, .4), 14, { shape: 'heart', colors: ['#ff8fa8', '#ffffff'], up: 1.5, spread: 3, g: -.5, life: 2.4, size: 1.3 }); fish.forEach(f => f.userData.boost = 1); after(1.5, () => fish.forEach(f => f.userData.boost = 0)); };
   const lightUp = () => lanterns.forEach((l, i) => after(i * .3, () => { l.visible = true; sfx.ding(); }));
   const babySong = () => [784, 988, 1175].forEach((f, i) => tone(f, { d: .3, at: i * .25, vol: .18 }));
   if (c2 === 'sing' && c3 === 'fin') await say('se_e1', my, { fresh: true, cue: cues({ fin: () => { out(); go = go || swimHome(); }, sang: babySong, back: reunion }) });
@@ -1197,7 +1247,7 @@ async function woodsStory(my) {
   await say('wo5', my, { fresh: true });
   const c3 = await choose(my, 'p7', [['gentle', 'o_wo_gentle', grumble, 2, 9], ['high', 'o_wo_high', c2 === 'find' ? log : jar, c2 === 'find' ? 0 : .3, c2 === 'find' ? 4.5 : 3]]);
   const gx = grumble.position.x; let go;
-  const hopAlong = (x = gx + 2) => bunnies.forEach((b, i) => glide(b, P3(x + i * .6, 0, 3.6 + (i % 2) * .5), 1.2, .6));
+  const hopAlong = (x = gx + 2) => { sfx.cheer(); bothJump(); burst(P3(gx, 5, 3), 40, { up: 3, spread: 7, g: 3, life: 2.4 }); bunnies.forEach((b, i) => glide(b, P3(x + i * .6, 0, 3.6 + (i % 2) * .5), 1.2, .6)); };
   if (c2 === 'find' && c3 === 'gentle') {
     let n = 0; const one = () => { const f = flies[n++]; f.visible = true; f.userData.tgt = P3(gx - 2.5 + n * .1, 2.4 + n * .1, 2.8); sfx.ding(); };
     await say('wo_e1', my, { fresh: true, cue: cues({ finger: () => anim(.8, k => { grArms[0].rotation.z = -.35 - ease(k) * 1.5; }), landed: one, another: one, all: () => { fliesTo(i => { const a = i * .6; return P3(gx + Math.cos(a) * 1.9, .6 + i / 40 * 3.4, 2.6 + Math.sin(a) * 1.4); }); sfx.sparkle(); fade(.3, 2); hopAlong(); sfx.tada(); } }) });
@@ -1217,7 +1267,7 @@ async function goHome(my, extra) {
   const walks = Promise.all([walk(peach, -1.6, 2.6, 2.4), walk(potato, .3, 3.2, 2.9)]);
   await say('home', my, { fresh: true }); const b = blank(); await say('m_' + castleKind, my, { into: b }); await walks;
   if (extra) await say(extra, my);
-  await say('theend', my); bothJump(); sfx.tada(); burst(P3(0, 6, 2), 60, { up: 3, spread: 10, g: 4, life: 2.6 });
+  sfx.drum(); await say('theend', my); bothJump(); sfx.tada(); after(.9, sfx.lullaby); [peach, potato].forEach(c => burst(headPos(c), 8, { shape: 'heart', colors: ['#ff5fa2', '#ffb8dc'], up: 2, spread: 2, g: 2, life: 2 })); burst(P3(0, 6, 2), 60, { up: 3, spread: 10, g: 4, life: 2.6 });
 }
 const STORY = { candy: candyStory, moon: moonStory, sea: seaStory, woods: woodsStory };
 
@@ -1244,7 +1294,7 @@ async function tell() {
     // where shall we go?
     await say('go', my, { fresh: true, cue: cues({ adventures: bothJump }) }); b = blank();
     const d = await pick(Object.keys(STORY).map(id => ({ id, clip: 'd_' + id, img: thumbs['d_' + id] })), my);
-    await say('d_' + d.id, my, { into: b }); bothJump();
+    await say('d_' + d.id, my, { into: b }); bothJump(); sfx.fanfare();
     line = say('off', my, { fresh: true });
     await Promise.all([walk(peach, 12, 2.6, 2.6), walk(potato, 13, 3.2, 3), line]);
 
@@ -1298,10 +1348,10 @@ function frame() {
     drops.forEach(d => { if (!d.userData.b) d.scale.y = 1 + Math.sin(t * 3 + d.userData.i) * .06; });
     [peach, potato].forEach((c, i) => {
       const p = t * 2.4 + i * 1.7;
-      c.head.rotation.z = Math.sin(p * .5) * .07; c.head.position.y = c.headY + Math.sin(p) * .03;
-      c.arms.forEach((a, j) => a.rotation.x = Math.sin(p + j * Math.PI) * .3);
+      c.head.rotation.z = Math.sin(p * .5) * .11; c.head.position.y = c.headY + Math.sin(p) * .05; c.head.rotation.x = Math.sin(p * .33) * .05;
+      c.arms.forEach((a, j) => a.rotation.x = Math.sin(p + j * Math.PI) * .45);
       c.root.rotation.z = Math.sin(p * .5) * .03;
-      c.tails.forEach((tl, j) => tl.rotation.z = Math.sin(p + j * 2) * .12);
+      c.tails.forEach((tl, j) => tl.rotation.z = Math.sin(p + j * 2) * .2);
       const blink = (t + i * 1.3) % 3.4 < .12 ? .1 : 1; c.eyes.forEach(e => e.scale.y = blink);
       c.wings.forEach(w => w.rotation.y = w.userData.s * (Math.sin(t * (wearing[i ? 'potato' : 'peach'] === 'bee' ? 40 : 9)) * .5 + .2));
       const star = c.costume.hand.userData.star; if (star) star.rotation.y = t * 3;
@@ -1312,7 +1362,8 @@ function frame() {
     camX += (look.x * 1.4 - camX) * .04; camY += (look.y * .5 - camY) * .04;
   }
   pan += (panTo - pan) * .05;
-  camera.position.set(pan + camX + Math.sin(t * .2) * (still ? 0 : .25), 4.4 + camY, camera.userData.z);
+  kick *= .93; shake *= .88;
+  camera.position.set(pan + camX + Math.sin(t * .2) * (still ? 0 : .4) + Math.sin(t * 47) * shake * .12, 4.4 + camY + Math.sin(t * .31) * (still ? 0 : .12) + Math.cos(t * 53) * shake * .12, camera.userData.z * (1 - kick * .09));
   lookY += (lookTo - lookY) * .08; camera.lookAt(pan, lookY, 0);
   renderer.render(scene, camera);
   requestAnimationFrame(frame);
