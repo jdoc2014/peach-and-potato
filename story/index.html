@@ -6,6 +6,11 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <title>Peach and Potato story page</title>
+<link rel="icon" type="image/png" href="icon.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Peach &amp; Potato">
 <meta name="claude:search" content="The first read-aloud page of a children's choose-your-own-adventure storybook about two little sisters, a peach and a potato. A soft woman's voice narrates while each word lights up; at the blanks, picture cards rise up and the child taps one to choose a costume or what happens next, like a fill-in-the-blank story. The 3D cartoon Candy Island scene has things to tap that move and make sounds. Made for tablets.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -119,6 +124,11 @@ body { padding: 0; -webkit-user-select: none; user-select: none; -webkit-touch-c
 .cards.big .card { width: min(30%, 320px, 40vh); }
 .card b { font-size: clamp(14px, min(2.3vw, 3.2vh), 26px); }
 @media (orientation: portrait) { .words { grid-template-columns: 1fr; } .row { flex-direction: row; } .card { width: min(27%, 200px); } .cards.big .card { width: min(31%, 320px); } .story { font-size: clamp(20px, 3.6vw, 34px); } }
+.cards.grid { top: 50%; transform: translateY(-50%); display: grid; grid-template-columns: repeat(6, auto); justify-content: center; align-content: center; gap: clamp(6px, 1.2vw, 14px); padding: 0 10px; }
+.cards.grid .card { width: min(14.5vw, 21vh, 180px); padding: 5px 5px 7px; border-width: 3px; border-radius: 14px; box-shadow: 0 5px 0 var(--ink), 0 12px 20px rgba(43, 27, 61, .3); }
+.cards.grid .card b { font-size: clamp(12px, min(1.7vw, 2.4vh), 20px); min-height: 1.3em; }
+.cards.grid .card img { border-width: 2px; border-radius: 9px; }
+@media (orientation: portrait) { .cards.grid { grid-template-columns: repeat(4, auto); } .cards.grid .card { width: min(22vw, 15vh, 180px); } }
 </style>
 </head>
 <body>
@@ -202,6 +212,12 @@ const sfx = {
   tada: () => [523, 659, 784, 1047].forEach((f, i) => tone(f, { d: i === 3 ? .6 : .14, at: i * .1, type: 'triangle', vol: .28 })),
   tweet: () => [0, .16, .32].forEach(at => tone(2300, { d: .1, to: 3100, at, vol: .16 })),
   steps: n => { for (let i = 0; i < n; i++) tone(i % 2 ? 260 : 330, { d: .05, at: i * .27, vol: .07, type: 'triangle' }); },
+  heart: () => [0, .7].forEach(at => { tone(95, { d: .13, vol: .5, at }); tone(80, { d: .16, vol: .45, at: at + .18 }); }),
+  purr: () => tone(70, { d: 1, type: 'sawtooth', vol: .13, wob: 24 }),
+  sad: () => { tone(520, { d: .35, to: 380, vol: .2 }); tone(440, { d: .45, to: 300, vol: .2, at: .4 }); },
+  whale: () => { tone(180, { d: 1.3, to: 330, vol: .28 }); tone(330, { d: 1.2, to: 240, vol: .24, at: 1.2 }); },
+  hoot: () => [0, .35].forEach(at => tone(420, { d: .28, to: 330, vol: .25, at })),
+  dark: () => [600, 500, 400, 300].forEach((f, i) => tone(f, { d: .2, at: i * .12, vol: .15, type: 'triangle' })),
   rain: () => { for (let i = 0; i < 14; i++) tone(1500 + Math.random() * 1500, { d: .06, at: i * .06 + Math.random() * .03, vol: .1 }); }
 };
 
@@ -456,7 +472,6 @@ function addWings(c, size) {
   c.wings = [-1, 1].map(s => { const piv = group(c.costume.body, s * .1, .16, -.58); const w = mesh(new THREE.CircleGeometry(size, 20), wingMat, piv, s * size * .9, 0, 0); w.scale.y = 1.4; w.castShadow = false; piv.userData.s = s; return piv; });
 }
 const COSTUMES = {
-  peach: {
     pirate: { label: 'Pirate', build(c) {
       const H = c.costume.head, B = c.costume.body;
       mesh(cyl(.9, .9, .06, 28), '#2b1b3d', H, 0, .5, 0).rotation.x = -.12;
@@ -485,9 +500,7 @@ const COSTUMES = {
       tutu(c.costume.body, '#9be36b', -.4);
       mesh(cyl(.025, .025, .7, 8), '#ffffff', c.costume.hand, 0, .25, .1);
       const star = mesh(new THREE.OctahedronGeometry(.16), toon('#ffd84d', { emissive: '#ffb300', emissiveIntensity: .5 }), c.costume.hand, 0, .66, .1); c.costume.hand.userData.star = star;
-    }, tap(c) { sfx.sparkle(); jump(c.root, 1.3, 1.1); burst(headPos(c), 20, { shape: 'ball', colors: ['#ffffff', '#ffd84d', '#d9f7ff'], up: 2, spread: 3, g: 2, life: 1.8, size: .7 }); } }
-  },
-  potato: {
+    }, tap(c) { sfx.sparkle(); jump(c.root, 1.3, 1.1); burst(headPos(c), 20, { shape: 'ball', colors: ['#ffffff', '#ffd84d', '#d9f7ff'], up: 2, spread: 3, g: 2, life: 1.8, size: .7 }); } },
     dragon: { label: 'Dragon', hideHair: true, build(c) {
       const H = c.costume.head, B = c.costume.body;
       const hood = mesh(new THREE.SphereGeometry(.7, 28, 16, 0, Math.PI * 2, 0, Math.PI * .5), '#5bd17a', H, 0, .03, -.05); hood.rotation.x = -.5;
@@ -513,14 +526,61 @@ const COSTUMES = {
       mesh(new THREE.TorusGeometry(ringAt(-.35) + .015, .025, 6, 30), '#ffffff', B, 0, -.35, 0).rotation.x = Math.PI / 2;
       mesh(sph(.045, 8, 6), '#ff8f6b', B, 0, -.47, .47);
       mesh(cyl(.02, .02, .5, 6), '#c9953f', c.costume.hand, 0, .2, .1); mesh(sph(.11, 10, 8), '#c9953f', c.costume.hand, 0, .5, .1).scale.z = .5;
-    }, tap(c) { sfx.ding(); jump(c.root, .4, .4); const p = headPos(c); burst(p, 3, { shape: 'disc', colors: ['#f2c26b'], up: 4.5, spread: .6, g: 8, life: 1.5, size: 1.6 }); after(1.1, () => sfx.pop()); } }
-  }
+    }, tap(c) { sfx.ding(); jump(c.root, .4, .4); const p = headPos(c); burst(p, 3, { shape: 'disc', colors: ['#f2c26b'], up: 4.5, spread: .6, g: 8, life: 1.5, size: 1.6 }); after(1.1, () => sfx.pop()); } },
+    unicorn: { label: 'Unicorn', build(c) {
+      const H = c.costume.head, B = c.costume.body;
+      mesh(new THREE.ConeGeometry(.09, .5, 12), toon('#ffd84d', { emissive: '#ffb300', emissiveIntensity: .3 }), H, 0, .88, .2).rotation.x = .3;
+      [-1, 1].forEach(s => { mesh(new THREE.ConeGeometry(.1, .24, 8), '#ffffff', H, s * .3, .72, .1).rotation.z = -s * .35; mesh(new THREE.ConeGeometry(.05, .13, 8), '#ffb8dc', H, s * .3, .71, .16).rotation.z = -s * .35; });
+      for (let i = 0; i < 8; i++) { const a = .25 + i * .3; mesh(sph(.13, 10, 8), CANDY[i % 6], H, 0, Math.cos(a) * .72, -Math.sin(a) * .72 - .03); }
+      tutu(B, '#d9c7ff', -.42);
+      const tail = group(B, 0, -.42, -.62); for (let i = 0; i < 5; i++) mesh(sph(.12 - i * .012, 10, 8), CANDY[i % 6], tail, 0, -i * .07, -i * .12); B.userData.tail = tail;
+    }, tap(c) { sfx.sparkle(); jump(c.root, .8, .7); burst(headPos(c), 18, { shape: 'ball', up: 3, spread: 3, g: 3, life: 1.8 }); } },
+    doctor: { label: 'Doctor', build(c) {
+      const H = c.costume.head, B = c.costume.body;
+      mesh(new THREE.SphereGeometry(.665, 30, 16, 0, Math.PI * 2, Math.PI * .67, Math.PI * .33), '#ffffff', B);
+      mesh(new THREE.TorusGeometry(ringAt(-.36) + .02, .03, 6, 30), '#dfe6f2', B, 0, -.36, 0).rotation.x = Math.PI / 2;
+      mesh(new THREE.BoxGeometry(.17, .055, .04), '#ff4d6d', B, 0, -.48, .47); mesh(new THREE.BoxGeometry(.055, .17, .04), '#ff4d6d', B, 0, -.48, .47);
+      mesh(new THREE.TorusGeometry(.5, .028, 6, 30), '#5d4f70', H, 0, .43, 0).rotation.x = Math.PI / 2;
+      mesh(cyl(.11, .11, .04, 16), '#dfe6f2', H, 0, .47, .5).rotation.x = Math.PI / 2;
+      mesh(cyl(.09, .09, .05, 14), '#5d4f70', c.costume.hand, 0, 0, .14).rotation.x = Math.PI / 2;
+    }, tap(c) { sfx.heart(); wobble(c.root, .12, .9); burst(headPos(c), 6, { shape: 'heart', colors: ['#ff5fa2'], up: 2, spread: 1.5, g: 2, life: 1.6 }); } },
+    astronaut: { label: 'Astronaut', hideHair: true, build(c) {
+      const H = c.costume.head, B = c.costume.body;
+      mesh(new THREE.SphereGeometry(.7, 28, 16, 0, Math.PI * 2, 0, Math.PI * .5), '#f4f6ff', H, 0, .03, -.05).rotation.x = -.5;
+      mesh(cyl(.015, .015, .3, 6), '#5d4f70', H, .25, .85, -.1); mesh(sph(.06, 8, 6), '#ff4d6d', H, .25, 1.02, -.1);
+      mesh(new THREE.TorusGeometry(ringAt(-.42) + .04, .05, 8, 30), '#9aa0c8', B, 0, -.42, 0).rotation.x = Math.PI / 2;
+      mesh(new THREE.BoxGeometry(.5, .55, .25), '#dfe6f2', B, 0, -.05, -.7);
+      ['#ff4d6d', '#ffd84d', '#5fd0ff'].forEach((col, i) => mesh(sph(.045, 8, 6), col, B, (i - 1) * .11, -.52, .43));
+    }, tap(c) { sfx.whoosh(); const b = base(c.root); anim(1.6, k => { c.root.position.y = b.p.y + Math.sin(k * Math.PI) * 1.6; c.root.rotation.z = Math.sin(k * Math.PI * 2) * .2; }, () => { c.root.rotation.z = 0; }); } },
+    mermaid: { label: 'Mermaid', build(c) {
+      const H = c.costume.head, B = c.costume.body;
+      for (let i = -2; i <= 2; i++) mesh(sph(.12, 10, 8), i % 2 ? '#ffb8dc' : '#ff8fc7', H, i * .11, .7 - Math.abs(i) * .035, .16).scale.set(.7, 1.2, .4);
+      mesh(new THREE.OctahedronGeometry(.08), '#ffd84d', H, .44, .44, .3);
+      tutu(B, '#3fc9b8', -.42);
+      const tail = group(B, 0, -.5, -.6); [-1, 1].forEach(s => { const f = mesh(sph(.22, 10, 8), '#2aa7a0', tail, s * .17, -.1, -.12); f.scale.set(1, .35, 1.4); f.rotation.y = s * .5; }); B.userData.tail = tail;
+    }, tap(c) { [0, .2, .4].forEach(at => after(at, sfx.pop)); jump(c.root, .5, .5); const p = headPos(c); p.z += .6; burst(p, 9, { shape: 'ball', colors: ['#ffffff', '#bfefff'], up: 1.6, spread: 1.6, g: -1, life: 1.8, size: 1.6 }); } },
+    superhero: { label: 'Superhero', build(c) {
+      const H = c.costume.head, B = c.costume.body;
+      mesh(new THREE.CylinderGeometry(.68, .9, 1.05, 16, 1, true, Math.PI * .68, Math.PI * .64), toon('#e8334a', { side: THREE.DoubleSide }), B, 0, -.28, 0);
+      mesh(new THREE.TorusGeometry(.5, .05, 8, 30), '#3a6fe8', H, 0, .43, 0).rotation.x = Math.PI / 2;
+      mesh(new THREE.TorusGeometry(ringAt(-.4) + .03, .045, 8, 30), '#ffd84d', B, 0, -.4, 0).rotation.x = Math.PI / 2;
+      mesh(new THREE.OctahedronGeometry(.1), '#ffd84d', B, 0, -.4, ringAt(-.4) + .08);
+    }, tap(c) { sfx.whoosh(); const x = c.home.x; anim(.9, k => { c.root.position.x = x + Math.sin(k * Math.PI * 2) * 1.8; c.root.position.y = Math.sin(k * Math.PI) * .5; }, () => { c.root.position.x = x; c.root.position.y = c.home.y; }); } },
+    kitty: { label: 'Kitty', build(c) {
+      const H = c.costume.head, B = c.costume.body;
+      [-1, 1].forEach(s => { mesh(new THREE.ConeGeometry(.17, .3, 4), '#b9a3c9', H, s * .32, .7, .05).rotation.z = -s * .3; mesh(new THREE.ConeGeometry(.09, .17, 4), '#ffb8dc', H, s * .32, .69, .13).rotation.z = -s * .3; });
+      mesh(sph(.04, 8, 6), '#ff8fa8', H, 0, .075, .635);
+      [-1, 1].forEach(s => [0, 1].forEach(j => { const w = mesh(cap(.008, .2), '#2b1b3d', H, s * .56, .0 + j * .07, .36); w.rotation.z = Math.PI / 2 + s * (j ? .2 : -.15); w.castShadow = false; }));
+      tutu(B, '#ffb8dc', -.42);
+      mesh(sph(.06, 8, 6), '#ffd84d', B, 0, -.42, ringAt(-.42) + .08);
+      const tail = group(B, 0, -.45, -.6); for (let i = 0; i < 6; i++) mesh(sph(.09, 8, 6), '#b9a3c9', tail, 0, i * .1, -.05 - Math.sin(i * .5) * .18); B.userData.tail = tail;
+    }, tap(c) { sfx.purr(); sway(c.root, .2, 1); burst(headPos(c), 6, { shape: 'heart', colors: ['#ffb8dc', '#ffffff'], up: 2, spread: 1.5, g: 2, life: 1.6 }); } }
 };
 const headPos = c => c.head.getWorldPosition(new THREE.Vector3());
 const girls = { peach, potato };
 const wearing = { peach: null, potato: null };
 function dress(who, id, quiet) {
-  const c = girls[who], cos = id ? COSTUMES[who][id] : null; wearing[who] = id;
+  const c = girls[who], cos = id ? COSTUMES[id] : null; wearing[who] = id;
   Object.values(c.costume).forEach(g => { while (g.children.length) g.remove(g.children[0]); g.userData = {}; });
   c.wings = []; c.hair.visible = !(cos && cos.hideHair);
   if (cos) cos.build(c);
@@ -528,8 +588,8 @@ function dress(who, id, quiet) {
   if (!quiet) { sfx.pop(); wobble(c.root, .3, .6); burst(headPos(c), 10, { shape: 'ball', colors: ['#ffffff', '#ffd84d'], up: 2, spread: 2.5, size: .7 }); }
 }
 const plainTap = c => jump(c.root, .6, .5);
-tappable(peach.root, () => { wearing.peach ? COSTUMES.peach[wearing.peach].tap(peach) : plainTap(peach); after(.3, sfx.giggle); });
-tappable(potato.root, () => { wearing.potato ? COSTUMES.potato[wearing.potato].tap(potato) : plainTap(potato); after(.3, sfx.hehe); });
+tappable(peach.root, () => { wearing.peach ? COSTUMES[wearing.peach].tap(peach) : plainTap(peach); after(.3, sfx.giggle); });
+tappable(potato.root, () => { wearing.potato ? COSTUMES[wearing.potato].tap(potato) : plainTap(potato); after(.3, sfx.hehe); });
 
 /* ---------- a marshmallow mushroom who says hi and runs away ---------- */
 const shroom = group(null, -4.6, 0, 4.2);
@@ -560,7 +620,7 @@ const wallMat = toon('#ffffff'), roofMat = toon('#ffb3c7'), flagMat = toon('#ff5
 const ghost = new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false });
 mesh(new THREE.BoxGeometry(2.8, 1.3, 1.2), wallMat, castle, 0, .65, 0);
 for (let i = 0; i < 5; i++) mesh(new THREE.BoxGeometry(.32, .3, .3), wallMat, castle, -1 + i * .5, 1.45, .45);
-const flags = [];
+const flags = [], wins = [];
 const towers = [[-1.5, 2.3, .5], [1.5, 2.3, .5], [0, 3, .65]].map(([x, h, r], i) => {
   const tg = group(castle, x, 0, x ? 0 : -.2);
   mesh(cyl(r, r, h, 24), wallMat, tg, 0, h / 2, 0); mesh(new THREE.ConeGeometry(r + .18, 1, 24), roofMat, tg, 0, h + .5, 0);
@@ -580,6 +640,7 @@ function towerTap(tg) {
 }
 [[-1.5, 1.5, .5], [1.5, 1.5, .5], [0, 2.2, .46], [-.8, .75, .61], [.8, .75, .61]].forEach(([x, y, z]) => {
   const m = toon('#5d4f70'), w = mesh(new THREE.BoxGeometry(.26, .38, .06), m, castle, x, y, z);
+  wins.push(on => { w.userData.on = on; m.color.set(on ? '#ffe38a' : '#5d4f70'); m.emissive.set(on ? '#ffb300' : '#000000'); });
   tappable(w, () => { const on = w.userData.on = !w.userData.on; m.color.set(on ? '#ffe38a' : '#5d4f70'); m.emissive.set(on ? '#ffb300' : '#000000'); sfx.ding(); });
 });
 mesh(new THREE.BoxGeometry(.8, .84, .05), '#2b1b3d', castle, 0, .42, .585);
@@ -641,14 +702,14 @@ tappable(door, () => {
 const floaters = group(); for (let i = 0; i < 16; i++) { const f = mesh(sph(.18 + Math.random() * .3, 12, 10), toon('#ffffff', { transparent: true, opacity: .55 }), floaters, (Math.random() - .5) * 20, 0, -7 + Math.random() * 6); f.castShadow = false; f.userData.o = Math.random(); }
 let curPage = 'blank', puff = 0;
 function alive(t, dt) {
-  grassTime.value = t;
+  grassTime.value = t; tick.forEach(f => f(t, dt));
   flags.forEach((f, i) => { f.rotation.y = Math.sin(t * 3 + i) * .5; });
   flutter.forEach(b => { const u = b.userData, sp = 1 + u.fast * 3; b.position.set(u.x + Math.sin(t * .5 * sp + u.ph) * 3.5, u.y + Math.sin(t * 1.3 + u.ph) * .5 + u.fast * 1.5, u.z + Math.cos(t * .4 * sp + u.ph) * 1.5); b.rotation.y = Math.cos(t * .5 * sp + u.ph) > 0 ? 1.57 : -1.57; u.wings.forEach(w => w.rotation.y = w.userData.s * Math.abs(Math.sin(t * 14)) * 1.2); });
   skyBirds.forEach((b, i) => { b.position.x += dt * (1.1 + i * .2); if (b.position.x > 20) b.position.x = -20; b.children.forEach(w => w.rotation.z = w.userData.s * Math.sin(t * 8 + i) * .5); });
   floaters.children.forEach(f => { f.position.y = ((t * .05 + f.userData.o) % 1) * 12 - 1; f.position.x += Math.sin(t + f.userData.o * 9) * .003; });
   if (castleKind === 'jelly') towers.forEach((tw, i) => { tw.rotation.z = Math.sin(t * 2.4 + i) * .025; });
   // each castle gives off something: jelly bubbles, warm cookie steam, or drifting sugar
-  puff += dt; if (curPage === 'field' && castleKind !== 'stone' && puff > .45) { puff = 0;
+  puff += dt; if (field.visible && castleKind !== 'stone' && puff > .45) { puff = 0;
     const tw = towers[Math.floor(Math.random() * 3)].getWorldPosition(new THREE.Vector3());
     if (castleKind === 'jelly') burst(tw.setY(4 + Math.random() * 5), 1, { shape: 'ball', colors: ['#ffb8dc', '#ffffff'], up: 1.4, spread: 1.5, g: -.6, life: 2.2, size: 1.3 });
     else if (castleKind === 'cookies') burst(new THREE.Vector3(0, 11.4, -10), 1, { shape: 'ball', colors: ['#ffffff', '#f3e9dc'], up: 1, spread: .8, g: -.5, life: 2.4, size: 2 });
@@ -669,22 +730,198 @@ mesh(sph(.24, 12, 10), '#ffd84d', bird); mesh(new THREE.ConeGeometry(.07, .18, 8
 [-.09, .09].forEach(x => mesh(sph(.035, 6, 6), '#2b1b3d', bird, x, .07, .2)); bird.visible = false;
 tappable(bush, () => { if (bird.visible) return; wobble(bush, .2, .8); bird.visible = true; sfx.tweet(); anim(1.5, k => { bird.position.y = .5 + Math.sin(k * Math.PI) * 1.1; bird.rotation.z = Math.sin(k * 20) * .2; }, () => { bird.visible = false; }); });
 const floorShadow = mesh(new THREE.CircleGeometry(30, 32), new THREE.ShadowMaterial({ opacity: .16 }), null, 0, 0, 0); floorShadow.rotation.x = -Math.PI / 2; floorShadow.receiveShadow = true; floorShadow.castShadow = false;
-const PAGES = { blank: { bg: '#ffd9e6', pan: 0, label: '' }, field: { bg: '#9fe0ff', pan: 0, label: 'The castle' }, candy: { bg: '#9fe0ff', pan: 3.1, label: 'Candy Island' } };
+/* ================= More worlds: the Moon, under the sea, the Dark Woods ================= */
+const FAST = /[?&]fast/.test(location.search), AUTO = ((location.search.match(/auto=([\d,]+)/) || [])[1] || '').split(',').filter(Boolean).map(Number);
+const P3 = (x, y, z) => new THREE.Vector3(x, y, z), wpos = o => o.getWorldPosition(new THREE.Vector3());
+const tick = [];   // little loops that keep each world moving
+const hemi = scene.children.find(o => o.isHemisphereLight);
+function glide(o, to, dur, arc = 0) { return new Promise(res => { const from = o.position.clone(); anim(dur, k => { o.position.lerpVectors(from, to, ease(k)); o.position.y += Math.sin(k * Math.PI) * arc; }, () => { o.userData.b = null; res(); }); }); }
+const sleep = s => new Promise(r => anim(s, () => {}, r));
+function face(p, y, z, s = 1, gap = .13) { [-gap, gap].forEach(x => mesh(sph(.05 * s, 8, 6), '#2b1b3d', p, x * s, y, z).castShadow = false); const m = mesh(new THREE.TorusGeometry(.07 * s, .018 * s, 6, 12, Math.PI), '#2b1b3d', p, 0, y - .1 * s, z + .02 * s); m.rotation.z = Math.PI; m.castShadow = false; return m; }
+const glowMat = (c, k = .7) => toon(c, { emissive: c, emissiveIntensity: k, fog: false });
+function ground(parent, color) { const g = mesh(cyl(34, 34, .5, 48), color, parent, 0, -.25, 0); g.receiveShadow = true; g.castShadow = false; return g; }
+
+/* ---------- Candy Island extras ---------- */
+drops.forEach(d => { d.userData.home = d.position.clone(); });
+drops[4].scale.setScalar(.78);
+const family = [0, 1, 2].map(i => { const d = group(candy, 12.6 + i * .8, 0, 2 + (i % 2) * .9); mesh(new THREE.SphereGeometry(.34, 20, 10, 0, Math.PI * 2, 0, Math.PI / 2), ['#b98bff', '#d9c7ff', '#9b7fe0'][i], d).scale.y = 1.15; face(d, .24, .3, .8, .12); d.userData.home = d.position.clone(); tappable(d, () => { jump(d, .5, .4); sfx.note(i + 3); }); return d; });
+const sign = group(candy, 5.5, 0, 1.1); mesh(cyl(.05, .05, 1.1, 8), '#ffffff', sign, 0, .55, 0);
+{ const t = canvasTex((g, n) => { g.fillStyle = '#fff8ee'; g.fillRect(0, 0, n, n); g.fillStyle = '#ff5fa2'; g.font = 'bold ' + n * .8 + 'px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('B', n / 2, n * .55); }, 128);
+  mesh(new THREE.BoxGeometry(.8, .6, .08), new THREE.MeshToonMaterial({ map: t, gradientMap: gradTex }), sign, 0, 1.3, 0); }
+tappable(sign, () => { sway(sign, .3, 1); sfx.note(1); });
+const pile = group(candy, 8.5, bridgeY(8.5) + .1, 2.5); for (let i = 0; i < 14; i++) mesh(sph(.16 + Math.random() * .08, 10, 8), CANDY[i % 6], pile, (Math.random() - .5) * .9, .1 + Math.random() * .5, (Math.random() - .5) * .9); pile.visible = false;
+function resetCandy() {
+  drops.forEach((d, i) => { candy.add(d); d.position.copy(d.userData.home); d.rotation.set(0, 0, 0); d.scale.setScalar(i === 4 ? .78 : 1); d.userData.b = null; });
+  family.forEach(d => { d.position.copy(d.userData.home); d.userData.b = null; });
+  crab.position.copy(crabHome); crab.rotation.set(0, -.75, 0); crab.scale.setScalar(1); crab.userData.b = null;
+  toffee.visible = true; toffee.scale.set(1.1, .8, 1); pile.visible = false;
+}
+const crabCross = (dur, toX = 13.2) => new Promise(res => { crab.userData.b = null; crab.rotation.y = 1.2; const x0 = crab.position.x; anim(dur, k => { crab.position.x = x0 + (toX - x0) * k; crab.position.y = bridgeY(crab.position.x) + Math.abs(Math.sin(k * 30)) * .15; }, res); });
+
+/* ---------- The Moon ---------- */
+const moon = group(); ground(moon, '#c9cbe0');
+mesh(sph(14, 32, 20), '#b9bcd6', moon, -5, -13.3, -17).castShadow = false; mesh(sph(12, 32, 20), '#b9bcd6', moon, 12, -11.6, -18).castShadow = false;
+{ const n = 240, pos = new Float32Array(n * 3); for (let i = 0; i < n; i++) { pos[i * 3] = (Math.random() - .5) * 80; pos[i * 3 + 1] = 2 + Math.random() * 24; pos[i * 3 + 2] = -20 - Math.random() * 6; }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); moon.add(new THREE.Points(g, new THREE.PointsMaterial({ color: '#ffffff', size: .2, fog: false }))); }
+[[-3, 4.8, .9], [1.8, 5.4, .7], [-6.5, 1, 1.1], [10.5, 4.4, .8], [2.5, -3.5, 1.3]].forEach(([x, z, r], i) => {
+  const c = group(moon, x, 0, z); mesh(new THREE.TorusGeometry(r, .16, 8, 24), '#aeb1cc', c, 0, .02, 0).rotation.x = Math.PI / 2; mesh(cyl(r, r, .04, 24), '#9a9dbb', c, 0, .01, 0).castShadow = false;
+  const m = group(c, 0, -.6, 0); mesh(sph(.24, 12, 10), '#f1eff8', m, 0, .22, 0); [-1, 1].forEach(s => mesh(sph(.11, 8, 6), '#ffb8dc', m, s * .18, .46, 0).scale.z = .4); face(m, .27, .2, .8, .1); m.visible = false;
+  tappable(c, () => { if (m.visible) return; m.visible = true; sfx.tweet(); anim(1.4, k => { m.position.y = -.6 + Math.sin(k * Math.PI) * 1; }, () => { m.visible = false; }); });
+});
+const earth = group(moon, -9, 10.5, -17); mesh(sph(2.2, 24, 16), toon('#4aa3ff', { fog: false }), earth).castShadow = false;
+[[.9, .8, 1.7], [-1, .2, 1.8], [.2, -1, 1.8], [-1.6, 1, -1]].forEach(([x, y, z]) => mesh(sph(.7, 10, 8), toon('#6fd36f', { fog: false }), earth, x, y, z).castShadow = false);
+tappable(earth, () => { spin(earth, 1, 1.5); sfx.ding(); });
+const starGeo = (() => { const s = new THREE.Shape(); for (let i = 0; i < 10; i++) { const r = i % 2 ? .45 : 1, a = i * Math.PI / 5 + Math.PI / 2; s[i ? 'lineTo' : 'moveTo'](Math.cos(a) * r, Math.sin(a) * r); } s.closePath(); return new THREE.ExtrudeGeometry(s, { depth: .3, bevelEnabled: true, bevelSize: .08, bevelThickness: .08, bevelSegments: 2 }).translate(0, 0, -.15); })();
+const sSky = group(moon, 5.5, 8.6, -11), sMat = glowMat('#ffe38a', .9);
+const S_PTS = [[1.5, 3], [.4, 3.6], [-.9, 3.2], [-1.4, 2.2], [-.6, 1.2], [.6, .5], [1.4, -.5], [.9, -1.6], [-.4, -2.1], [-1.5, -1.6]];
+const sStars = S_PTS.map(([x, y], i) => { const st = mesh(starGeo, sMat, sSky, x, y, 0); st.scale.setScalar(.42); st.castShadow = false; st.userData.i = i; tappable(st, () => { wobble(st, .5, .6); sfx.note(i); }); return st; });
+const GAP = 1; sStars[GAP].visible = false;
+const gapPos = () => P3(5.5 + S_PTS[GAP][0], 8.6 + S_PTS[GAP][1], -11);
+const ladder = [0, 1, 2, 3, 4, 5, 6].map(i => { const st = mesh(starGeo, sMat, moon); st.scale.setScalar(.22); st.castShadow = false; st.visible = false; return st; });
+const twMat = toon('#9a9dbb'), twinkle = group(moon); mesh(starGeo, twMat, twinkle).scale.setScalar(.55); face(twinkle, .08, .22, 1.2, .14);
+tappable(twinkle, () => { wobble(twinkle, .3, .6); tone(700, { d: .3, to: 640, vol: .2 }); });
+function lightTwinkle(c) { twMat.color.set(c || '#9a9dbb'); twMat.emissive.set(c || '#000000'); twMat.emissiveIntensity = c ? .7 : 0; }
+const moonRock = mesh(sph(.9, 10, 8), '#aeb1cc', moon, 4.5, .5, 1.5); moonRock.scale.set(1.25, .95, .8); tappable(moonRock, () => { wobble(moonRock, .1, .5); sfx.bonk(); });
+const rocks = [0, 1, 2, 3, 4].map(i => { const r = mesh(sph(.42, 8, 6), i % 2 ? '#b9bcd6' : '#a3a6c4', moon); r.scale.set(1.2, .85, 1); r.userData.home = P3(8.4 + (i % 3) * .9, .3, 2.6 + Math.floor(i / 3) * .9 + (i % 2) * .3); tappable(r, () => { jump(r, .4, .4); sfx.note(i); }); return r; });
+const comet = group(moon), cometBody = mesh(sph(.8, 20, 14), glowMat('#ffe9a8', .5), comet);
+[[1, 0, 0], [.8, .35, .15], [.8, -.3, -.1]].forEach(([x, y, z], i) => { const t = mesh(new THREE.ConeGeometry(.4 - i * .06, 1.6, 10), glowMat(['#ffd84d', '#ff8fc7', '#5fd0ff'][i], .5), comet, x + .6, y, z); t.rotation.z = Math.PI / 2; t.castShadow = false; });
+const cometShut = [-.25, .25].map(x => { const e = mesh(new THREE.TorusGeometry(.1, .025, 6, 10, Math.PI), '#2b1b3d', comet, -.45, .12, x + .0); e.rotation.set(0, -Math.PI / 2, Math.PI); return e; });
+const cometOpen = [-.25, .25].map(x => mesh(sph(.09, 8, 6), '#2b1b3d', comet, -.74, .14, x));
+tappable(comet, () => { wobble(comet, .15, .8); tone(120, { d: .6, to: 90, type: 'sawtooth', vol: .1, wob: 6 }); });
+const rocket = group(moon); mesh(cyl(.6, .7, 1.6, 20), '#ffffff', rocket, 0, 1.3, 0); mesh(new THREE.ConeGeometry(.6, .9, 20), '#ff5fa2', rocket, 0, 2.55, 0);
+mesh(sph(.28, 14, 10), '#5fd0ff', rocket, 0, 1.5, .55).scale.z = .4; [0, 1, 2].forEach(i => { const f = mesh(new THREE.BoxGeometry(.12, .8, .6), '#ff5fa2', rocket, Math.sin(i * 2.09) * .75, .5, Math.cos(i * 2.09) * .75); f.rotation.y = i * 2.09; });
+tappable(rocket, () => { jump(rocket, .4, .4); sfx.fanfare(); });
+function resetMoon() {
+  twinkle.position.set(4.9, .55, .8); twinkle.rotation.set(0, 0, 0); moon.add(twinkle); lightTwinkle(null); twinkle.userData.b = null;
+  rocks.forEach(r => { r.position.copy(r.userData.home); r.userData.b = null; });
+  moon.add(comet); comet.position.set(9.2, .75, -1.2); comet.rotation.set(0, 0, 0); cometShut.forEach(e => e.visible = true); cometOpen.forEach(e => e.visible = false); comet.userData.b = null;
+  rocket.position.set(-4.6, 0, .8); sStars[GAP].visible = false; ladder.forEach(l => l.visible = false);
+}
+tick.push((t, dt) => { if (!moon.visible) return; earth.rotation.y += dt * .12; sStars.forEach((s, i) => { if (!s.userData.b) s.scale.setScalar(.42 + Math.sin(t * 2 + i) * .04); }); cometBody.scale.setScalar(1 + Math.sin(t * 1.5) * .04); twinkle.rotation.z = Math.sin(t * 1.3) * .12; });
+
+/* ---------- Under the sea ---------- */
+const deep = group(); ground(deep, '#f3dca0');
+const kelpSegs = [];
+function kelp(x, z, h, col) { const k = group(deep, x, 0, z); let p = k; for (let i = 0; i < h; i++) { const seg = group(p, 0, i ? .7 : 0, 0); mesh(cap(.08, .6), col, seg, 0, .35, 0).castShadow = false; [-1, 1].forEach(s => { const l = mesh(sph(.16, 8, 6), col, seg, s * .2, .4, 0); l.scale.set(1.2, .5, .3); l.castShadow = false; }); seg.userData.ph = i * .5 + x; kelpSegs.push(seg); p = seg; } tappable(k, () => { sway(k, .4, 1.2); sfx.whoosh(); }); return k; }
+[[-8, -2.5, 6], [-5, -5, 8], [-1.5, -6.5, 6], [2, -7, 8], [13.5, -4, 7], [-10, 1.5, 5]].forEach(([x, z, h], i) => kelp(x, z, h, i % 2 ? '#3fae7a' : '#2f9b6a'));
+const forest = [[9.2, 2.3], [10.1, 1.2], [11, 2.6], [10.6, .2], [11.8, 1.3], [9.6, .6], [12.4, 2.4]].map(([x, z], i) => kelp(x, z, 7, i % 2 ? '#2f9b6a' : '#278a5c'));
+const seaBubbles = group(deep); for (let i = 0; i < 26; i++) { const b = mesh(sph(.08 + Math.random() * .14, 10, 8), toon('#ffffff', { transparent: true, opacity: .5 }), seaBubbles, -12 + Math.random() * 28, 0, -6 + Math.random() * 11); b.castShadow = false; b.userData.o = Math.random(); }
+function makeFish(col, s = 1) { const f = group(deep); const b = mesh(sph(.4, 14, 10), col, f); b.scale.set(1.4, .8, .5); const t = mesh(new THREE.ConeGeometry(.3, .5, 4), col, f, -.7, 0, 0); t.rotation.z = -Math.PI / 2; t.scale.z = .3; [-1, 1].forEach(z => { mesh(sph(.08, 8, 6), '#ffffff', f, .3, .08, z * .17); mesh(sph(.04, 6, 6), '#2b1b3d', f, .34, .08, z * .22); }); f.scale.setScalar(s); f.userData.tail = t; return f; }
+const fish = ['#ff5a5a', '#ffd84d', '#5fa8ff'].map((c, i) => { const f = makeFish(c, .8); f.userData = { ...f.userData, i, boost: 0, x: -6 + i * 5 }; tappable(f, () => { f.userData.boost = 1; sfx.pop(); after(1, () => f.userData.boost = 0); }); return f; });
+const shells = [0, 1, 2, 3, 4].map(i => { const s = group(deep, -3.6 + i * .95, 0, 5.2 - Math.abs(i - 2) * .15); mesh(new THREE.SphereGeometry(.34, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2), CANDY[(i + 2) % 6], s).scale.set(1, .7, 1); for (let j = 0; j < 5; j++) mesh(cap(.02, .3), '#ffffff', s, (j - 2) * .1, .16, .05).rotation.x = -.9; tappable(s, () => { jump(s, .4, .35); wobble(s, .3, .5); sfx.note(i); }); return s; });
+const clam = group(deep, -6, 0, 3.6), clamTop = group(clam, 0, .3, -.4); mesh(new THREE.SphereGeometry(.55, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2), '#d9c7ff', clamTop, 0, 0, .4).scale.y = .6; { const b = mesh(new THREE.SphereGeometry(.55, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2), '#b98bff', clam, 0, .3, 0); b.scale.y = .5; b.rotation.x = Math.PI; } mesh(sph(.16, 12, 10), glowMat('#ffffff', .6), clam, 0, .36, 0);
+tappable(clam, () => { if (clam.userData.busy) return; clam.userData.busy = true; sfx.ding(); anim(1.6, k => { clamTop.rotation.x = -Math.sin(k * Math.PI) * 1.1; }, () => { clam.userData.busy = false; }); });
+function makeWhale(col, belly) {
+  const w = group(deep), body = mesh(sph(2.6, 32, 20), col, w); body.scale.set(1.5, .85, .95); const bl = mesh(sph(2.5, 24, 16), belly, w, -.2, -.45, 0); bl.scale.set(1.45, .7, .9);
+  [-1, 1].forEach(z => { mesh(sph(.3, 12, 10), '#ffffff', w, -2.5, .35, z * 1.75); mesh(sph(.15, 10, 8), '#2b1b3d', w, -2.62, .35, z * 1.95); });
+  const mouth = mesh(sph(.5, 14, 10), '#2b1b3d', w, -3.55, -.6, 0); mouth.scale.set(.5, .12, 1.4);
+  const tail = group(w, 3.6, .2, 0); [-1, 1].forEach(z => { const f = mesh(sph(.9, 12, 8), col, tail, .9, .1, z * .7); f.scale.set(1.1, .25, .7); f.rotation.y = z * .5; });
+  const fin = mesh(sph(.8, 12, 8), col, w, -.6, -1.3, 2.1); fin.scale.set(1, .25, .6); fin.rotation.x = .6;
+  w.traverse(m => { if (m.isMesh) m.castShadow = false; }); w.userData = { mouth, tail, fin }; return w;
+}
+const whale = makeWhale('#5b86c9', '#cfe0f5'), baby = makeWhale('#7fa8e0', '#e3eefb'); baby.scale.setScalar(.3);
+tappable(whale, () => { wobble(whale, .06, .8); const p = wpos(whale); p.y += 2.4; burst(p, 12, { shape: 'ball', colors: ['#ffffff', '#bfefff'], up: 4, spread: 1.5, g: 5, life: 1.4, size: 1.4 }); sfx.whoosh(); });
+tappable(baby, () => { jump(baby, .5, .5); tone(900, { d: .3, to: 1300, vol: .2 }); });
+const babyEyes = group(deep, 9.7, 1.5, 2.9); [-.22, .22].forEach(x => { mesh(sph(.16, 12, 10), '#ffffff', babyEyes, x, 0, 0); mesh(sph(.08, 10, 8), '#2b1b3d', babyEyes, x, 0, .12); });
+const octo = group(deep, 3.2, 0, 5), octoArms = []; mesh(sph(.5, 18, 14), '#b98bff', octo, 0, .75, 0).scale.y = 1.15; face(octo, .78, .46, 1.3, .13);
+for (let i = 0; i < 8; i++) { const a = group(octo, Math.cos(i * .785) * .3, .4, Math.sin(i * .785) * .3); a.rotation.y = -i * .785; const l = mesh(cap(.07, .5), '#9b7fe0', a, .3, -.15, 0); l.rotation.z = 1.1; octoArms.push(a); }
+tappable(octo, () => { wobble(octo, .3, .8); octoArms.forEach((a, i) => after(i * .06, () => { jump(a, .25, .2); tone(200 + i * 30, { d: .08, type: 'triangle', vol: .3 }); })); });
+const lanterns = [0, 1, 2, 3, 4, 5].map(i => { const f = makeFish('#3a4fa0', .45); f.rotation.y = Math.PI; mesh(cyl(.015, .015, .5, 6), '#3a4fa0', f, .45, .4, 0).rotation.z = -.6; mesh(sph(.16, 10, 8), glowMat('#fff27a', 1), f, .62, .62, 0).castShadow = false; f.userData.home = P3(9 - i * .75, 2.5 + (i % 2) * .4, 2.2 - i * .12); return f; });
+const bigBubble = mesh(sph(2, 24, 16), toon('#ffffff', { transparent: true, opacity: .28 }), deep); bigBubble.castShadow = false;
+function resetSea() {
+  whale.position.set(7.2, 2.5, -3.4); whale.rotation.set(0, 0, 0); whale.userData.b = null; whale.userData.mouth.scale.set(.5, .12, 1.4);
+  baby.position.set(10.3, 1.3, 1.6); baby.visible = false; baby.userData.b = null; babyEyes.visible = false;
+  lanterns.forEach(l => { l.position.copy(l.userData.home); l.visible = false; }); bigBubble.visible = false;
+}
+tick.push((t, dt) => { if (!deep.visible) return;
+  kelpSegs.forEach(s => { s.rotation.z = Math.sin(t * 1.1 + s.userData.ph) * .07; });
+  seaBubbles.children.forEach(b => { b.position.y = ((t * .07 + b.userData.o) % 1) * 11; });
+  fish.forEach(f => { const u = f.userData; u.x += dt * (1.3 + u.i * .3 + u.boost * 6); if (u.x > 16) u.x = -14; f.position.set(u.x, 3.2 + u.i * .9 + Math.sin(t * 2 + u.i) * .25, -1.5 - u.i * 1.2); u.tail.rotation.y = Math.sin(t * 10 + u.i) * .5; });
+  [whale, baby].forEach((w, i) => { w.userData.tail.rotation.z = Math.sin(t * 1.4 + i) * .18; w.userData.fin.rotation.z = Math.sin(t * 1.8 + i) * .2; });
+  lanterns.forEach((l, i) => { if (l.visible) l.position.y = l.userData.home.y + Math.sin(t * 2 + i) * .12; });
+  babyEyes.scale.y = (t % 2.6) < .12 ? .1 : 1;
+});
+
+/* ---------- The Dark Woods ---------- */
+const woods = group(); ground(woods, '#3f7a4f');
+{ const p = mesh(new THREE.BoxGeometry(34, .04, 2.6), '#8a7a5a', woods, 2, .0, 3.4); p.castShadow = false; p.receiveShadow = true; }
+const trees = [[-8, -2], [-5, -5], [-1.5, -6.5], [2.2, -5], [6, -6.5], [9.5, -4.5], [13, -2], [-11, 2], [15, 2.5]].map(([x, z], i) => { const t = group(woods, x, 0, z); mesh(cyl(.45, .65, 7, 12), '#6b4a33', t, 0, 3.5, 0); [[0, 7.6, 0, 2.2], [1.3, 6.6, .3, 1.6], [-1.3, 6.7, -.2, 1.7], [0, 6.2, 1, 1.5]].forEach(([a, b, c, r]) => mesh(sph(r, 14, 10), i % 2 ? '#2f7a4a' : '#27693f', t, a, b, c));
+  tappable(t, () => { sway(t, .06, 1.2); sfx.whoosh(); burst(P3(x, 6, z + 1.5), 10, { shape: 'disc', colors: ['#6fcf5f', '#3f9b5a'], up: .5, spread: 3, g: 1.5, life: 2.4, size: .8 }); }); return t; });
+const owl = group(woods, 3.3, 4.3, -4.4); mesh(new THREE.BoxGeometry(1.6, .16, .2), '#6b4a33', owl, -.5, -.42, 0); mesh(sph(.42, 14, 12), '#a57c48', owl).scale.y = 1.15;
+const owlHead = group(owl, 0, .5, 0); mesh(sph(.34, 14, 12), '#b98a55', owlHead); [-.14, .14].forEach(x => { mesh(sph(.13, 10, 8), '#ffffff', owlHead, x, .04, .26); mesh(sph(.06, 8, 6), '#2b1b3d', owlHead, x, .04, .37); }); mesh(new THREE.ConeGeometry(.06, .14, 6), '#ff8f3d', owlHead, 0, -.06, .36).rotation.x = Math.PI / 2;
+tappable(owl, () => { sfx.hoot(); spin(owlHead, 1, 1); });
+function mush(parent, x, z, s, col, glow) { const m = group(parent, x, 0, z); m.scale.setScalar(s); mesh(cyl(.16, .2, .45, 12), '#fff8ee', m, 0, .22, 0); mesh(new THREE.SphereGeometry(.42, 18, 10, 0, Math.PI * 2, 0, Math.PI / 2), glow ? glowMat(col, .9) : mat(col), m, 0, .38, 0).scale.y = .8; if (!glow) [[0, .7, 0], [.22, .56, .18], [-.22, .56, .15]].forEach(([a, b, c]) => mesh(sph(.07, 8, 6), '#ffffff', m, a, b, c).scale.y = .5); return m; }
+const sizeMush = [[-1.2, .7], [0, 1.1], [1.6, 1.6]].map(([x, s], i) => { const m = mush(woods, x, 5.2, s, '#ff5a5a'); face(m, .26, .19, .8, .08); m.userData.x = x; return m; });
+tappable(sizeMush[1], () => { wobble(sizeMush[1], .3, .7); sfx.note(2); }); tappable(sizeMush[2], () => { wobble(sizeMush[2], .3, .7); sfx.note(0); });
+tappable(sizeMush[0], () => { const m = sizeMush[0]; if (m.userData.busy) return; m.userData.busy = true; voice('hi'); bubble(m, 'Hi!'); jump(m, .5, .35);
+  after(.8, () => { voice('bye'); bubble(m, 'Bye bye!'); anim(1.6, k => { m.position.x = -1.2 - ease(k) * 11; m.position.y = Math.abs(Math.sin(k * 18)) * .4; }, () => after(2.5, () => anim(1.6, k => { m.position.x = -12.2 + ease(k) * 11; m.position.y = Math.abs(Math.sin(k * 18)) * .4; }, () => { m.position.y = 0; m.userData.busy = false; }))); }); });
+const glowMush = [0, 1, 2, 3, 4].map(i => { const m = mush(woods, 3.4 + i * .55, 5.6 + (i % 2) * .35, .55, '#7af0d0', true); m.userData.home = m.position.clone(); tappable(m, () => { jump(m, .3, .3); sfx.note(i); }); return m; });
+const pathMush = [0, 1, 2, 3, 4, 5, 6, 7].map(i => { const m = mush(woods, -3 + i * 1.8, 4.9 + (i % 2) * .5, .6, '#7af0d0', true); m.visible = false; return m; });
+const logMat = toon('#6b4a33', { side: THREE.DoubleSide }), log = mesh(new THREE.CylinderGeometry(.7, .7, 2.6, 16, 1, true), logMat, woods, 2.4, .7, 3.9); log.rotation.z = Math.PI / 2; log.rotation.y = .5;
+tappable(log, () => { wobble(log, .05, .5); sfx.giggle(); });
+const gBush = group(woods, 6.6, 0, 1.2); [[0, .9, 0, 1.2], [1, .7, .2, .9], [-1, .7, .2, .9], [0, 1.6, -.2, .9]].forEach(([x, y, z, r]) => mesh(sph(r, 16, 12), '#2f7a4a', gBush, x, y, z));
+const bushEyes = group(gBush, 0, 1.25, 1.15); [-.3, .3].forEach(x => { mesh(sph(.17, 12, 10), glowMat('#ffe14d', 1), bushEyes, x, 0, 0).castShadow = false; mesh(sph(.07, 8, 6), '#2b1b3d', bushEyes, x, 0, .14); });
+tappable(gBush, () => { sway(gBush, .12, .8); sfx.whoosh(); });
+const grumble = group(woods); mesh(sph(1.5, 28, 20), '#9b7fe0', grumble, 0, 1.75, 0).scale.set(1, 1.1, .9);
+for (let i = 0; i < 9; i++) mesh(sph(.28, 10, 8), '#b39af0', grumble, Math.cos(i * .7) * .9, 3.2 + Math.sin(i * 2) * .12, Math.sin(i * .7) * .7);
+[-.45, .45].forEach(x => { mesh(sph(.3, 14, 12), '#ffffff', grumble, x, 2.35, 1.12); mesh(sph(.13, 10, 8), '#2b1b3d', grumble, x, 2.33, 1.38); mesh(new THREE.ConeGeometry(.13, .35, 8), '#ffd84d', grumble, x * 1.5, 3.45, 0); });
+const grMouth = mesh(sph(.16, 10, 8), '#2b1b3d', grumble, 0, 1.85, 1.33); grMouth.scale.set(1, .7, .4);
+{ const t = canvasTex((g, n) => { g.clearRect(0, 0, n, n); g.fillStyle = '#ffffff'; g.font = 'bold ' + n * .9 + 'px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('G', n / 2, n * .55); }, 128); const p = mesh(new THREE.PlaneGeometry(.8, .8), new THREE.MeshBasicMaterial({ map: t, transparent: true }), grumble, 0, 1.15, 1.32); p.rotation.x = .25; p.castShadow = false; }
+const grArms = [-1, 1].map(s => { const a = group(grumble, s * 1.45, 2, .1); mesh(cap(.24, .8), '#9b7fe0', a, 0, -.55, 0); mesh(sph(.3, 10, 8), '#b39af0', a, 0, -1.1, 0); a.rotation.z = s * .35; return a; });
+[-.6, .6].forEach(x => mesh(sph(.42, 12, 10), '#8567cf', grumble, x, .25, .3).scale.set(1, .6, 1.3));
+tappable(grumble, () => { wobble(grumble, .12, .8); sfx.hehe(); });
+const bunnies = [0, 1, 2].map(i => { const b = group(woods); mesh(sph(.26, 12, 10), '#ffffff', b, 0, .26, 0); mesh(sph(.19, 12, 10), '#ffffff', b, 0, .6, .08); [-1, 1].forEach(s => mesh(cap(.05, .3), '#ffffff', b, s * .09, .95, .05).rotation.z = -s * .15); face(b, .63, .25, .7, .09); b.userData.home = P3(10 + i * .7, 0, 3.2 + (i % 2) * .6); tappable(b, () => { jump(b, .6, .4); sfx.note(i + 3); }); return b; });
+const jar = group(woods), jarGlow = mesh(sph(.28, 12, 10), glowMat('#7af0d0', 1), jar, 0, .3, 0); mesh(cyl(.36, .36, .7, 16), toon('#ffffff', { transparent: true, opacity: .3 }), jar, 0, .35, 0).castShadow = false; mesh(cyl(.38, .38, .08, 16), '#c9953f', jar, 0, .74, 0);
+const jarLight = new THREE.PointLight('#aaffdd', 0, 12); jarLight.position.y = .5; jar.add(jarLight);
+const ffMat = new THREE.MeshBasicMaterial({ color: '#fff27a', fog: false });
+const flies = []; for (let i = 0; i < 40; i++) { const f = mesh(sph(.075, 8, 6), ffMat, woods); f.castShadow = false; f.userData = { c: P3(-9 + Math.random() * 24, 1 + Math.random() * 5, -4 + Math.random() * 9), ph: Math.random() * 6, tgt: null }; f.position.copy(f.userData.c); flies.push(f); }
+let night = 0;
+function setNight(k) { if (curPage !== 'woods') return; night = k; const c = new THREE.Color('#2f6b66').lerp(new THREE.Color('#121c38'), k); scene.background.copy(c); scene.fog.color.copy(c); hemi.intensity = 1.15 - k * .65; sunLight.intensity = 1.3 - k * .85; }
+const fade = (to, dur = 1.2) => { const from = night; anim(dur, k => setNight(from + (to - from) * k)); };
+const fliesTo = fn => flies.forEach((f, i) => { f.visible = true; f.userData.tgt = fn ? fn(i) : null; });
+function resetWoods() {
+  grumble.position.set(6.6, 0, -.6); grumble.scale.setScalar(.6); grumble.rotation.set(0, 0, 0); grumble.userData.b = null; grArms.forEach((a, i) => a.rotation.z = (i ? 1 : -1) * .35); grMouth.scale.set(1, .7, .4);
+  bushEyes.visible = false; bunnies.forEach(b => { b.position.copy(b.userData.home); b.userData.b = null; });
+  glowMush.forEach(m => { m.position.copy(m.userData.home); m.visible = true; m.userData.b = null; }); pathMush.forEach(m => m.visible = false);
+  woods.add(jar); jar.visible = false; jarLight.intensity = 0; jarGlow.scale.setScalar(.2); fliesTo(null); night = 0;
+}
+tick.push((t, dt) => { if (!woods.visible) return;
+  flies.forEach((f, i) => { const u = f.userData, d = u.tgt || P3(u.c.x + Math.sin(t * .5 + u.ph) * 1.6, u.c.y + Math.sin(t * .9 + u.ph * 2) * .6, u.c.z + Math.cos(t * .4 + u.ph) * 1.2); f.position.lerp(d, u.tgt ? .06 : .03); if (u.tgt) { f.position.x += Math.sin(t * 5 + i) * .01; f.position.y += Math.cos(t * 6 + i) * .01; } f.scale.setScalar(.8 + Math.sin(t * 6 + u.ph) * .3); });
+  bushEyes.scale.y = (t % 2.2) < .12 ? .1 : 1;
+});
+scene.add(moon, deep, woods);
+
+/* ---------- pages ---------- */
+const GROUPS = { candy, field, moon, sea: deep, woods };
+const PAGES = {
+  blank: { bg: '#ffd9e6', pan: 0, look: 1.7, label: '' },
+  field: { bg: '#9fe0ff', pan: 0, look: 3.5, label: 'The castle', sky: true },
+  home: { bg: '#ffc7a1', pan: 0, look: 3.5, label: 'Home again', sky: true, show: 'field', sun: 1.8 },
+  candy: { bg: '#9fe0ff', pan: 3.1, look: 1.7, label: 'Candy Island', sky: true },
+  moon: { bg: '#15153a', pan: 2.4, look: 2.6, label: 'The Moon', hemi: 1, sun: 1.7 },
+  sea: { bg: '#2b9fc4', pan: 2.6, look: 2.2, label: 'Under the sea', hemi: 1.35, sun: 1.5 },
+  woods: { bg: '#2f6b66', pan: 2.4, look: 2.2, label: 'The Dark Woods', hemi: 1.15, sun: 1.3 }
+};
 let panTo = 0, pan = 0, hinted = false, lookY = 1.7, lookTo = 1.7;
 function setPage(name) {
-  const P = PAGES[name]; curPage = name; floaters.visible = name === 'blank'; candy.visible = name === 'candy'; field.visible = name === 'field'; floorShadow.visible = name === 'blank';
-  sun.visible = name !== 'blank'; clouds.forEach(c => c.visible = name !== 'blank');
-  lookY = lookTo = name === 'field' ? 3.5 : 1.7; scene.background.set(P.bg); scene.fog.color.set(P.bg); pan = panTo = P.pan;
+  const P = PAGES[name], show = P.show || name; curPage = name;
+  for (const k in GROUPS) GROUPS[k].visible = k === show;
+  floaters.visible = floorShadow.visible = name === 'blank';
+  sun.visible = !!P.sky; clouds.forEach(c => c.visible = !!P.sky);
+  scene.background.set(P.bg); scene.fog.color.set(P.bg); hemi.intensity = P.hemi || 1.5; sunLight.intensity = P.sun || 2.2;
+  lookY = lookTo = P.look; pan = panTo = P.pan;
   $('world').textContent = P.label; $('world').hidden = !P.label; $('hint').hidden = name === 'blank' || hinted;
 }
 
 /* ================= The storyteller ================= */
-const CLIPS = {"p1": {"text": "Once upon a time, there was a beautiful peach who loved to dress up as a", "dur": 5.995, "words": [[0.057, 0.39], [0.39, 0.78], [0.78, 1.002], [1.002, 1.336], [2.116, 2.412], [2.412, 2.649], [2.649, 2.885], [2.885, 3.536], [3.536, 3.95], [3.95, 4.246], [4.246, 4.601], [4.601, 4.837], [4.837, 5.192], [5.192, 5.429], [5.429, 5.606], [5.606, 5.843]]}, "p2": {"text": "She had a best friend and little sister, a potato, who loved to dress up as a", "dur": 6.549, "words": [[0.037, 0.251], [0.251, 0.518], [0.518, 0.732], [0.732, 1.053], [1.053, 1.427], [1.427, 1.641], [1.641, 2.015], [2.015, 2.389], [3.34, 3.595], [3.595, 4.233], [4.646, 4.916], [4.916, 5.239], [5.239, 5.455], [5.455, 5.779], [5.779, 5.995], [5.995, 6.156], [6.156, 6.372]]}, "c_pirate": {"text": "pirate!", "dur": 1.088, "words": [[0.086, 0.856]]}, "c_princess": {"text": "princess!", "dur": 1.024, "words": [[0.084, 0.879]]}, "c_fairy": {"text": "fairy!", "dur": 0.917, "words": [[0.061, 0.762]]}, "c_dragon": {"text": "dragon!", "dur": 0.939, "words": [[0.053, 0.787]]}, "c_bee": {"text": "bumblebee!", "dur": 1.109, "words": [[0.121, 0.952]]}, "c_chef": {"text": "chef!", "dur": 0.853, "words": [[0.055, 0.694]]}, "p3": {"text": "They lived together in a beautiful castle made of", "dur": 3.605, "words": [[0.091, 0.348], [0.348, 0.735], [0.735, 1.25], [1.25, 1.508], [1.508, 1.766], [1.766, 2.475], [2.475, 2.926], [2.926, 3.312], [3.312, 3.506]]}, "p4": {"text": "On Candy Island, five gumdrops sat in a row. Pink, yellow, green, blue, and purple.", "dur": 8.235, "words": [[0.093, 0.344], [0.344, 0.784], [0.784, 1.286], [1.635, 1.967], [1.967, 2.574], [2.574, 2.85], [2.85, 3.071], [3.071, 3.292], [3.292, 3.568], [4.707, 5.134], [5.398, 5.934], [6.08, 6.646], [6.779, 7.219], [7.33, 7.527], [7.527, 7.921]]}, "p5": {"text": "One day, Peach said to Potato, “We should go on an adventure!”", "dur": 4.587, "words": [[0.053, 0.358], [0.358, 0.663], [0.8, 1.18], [1.18, 1.451], [1.451, 1.668], [1.668, 2.211], [2.927, 3.123], [3.123, 3.369], [3.369, 3.614], [3.614, 3.811], [3.811, 3.958], [3.958, 4.449]]}, "p6": {"text": "“Nobody crosses my bridge!” said Pinch.", "dur": 3.093, "words": [[0.074, 0.663], [0.663, 1.134], [1.134, 1.428], [1.428, 1.841], [2.222, 2.503], [2.503, 2.896]]}, "p7": {"text": "So Peach and Potato decided to", "dur": 3.008, "words": [[0.038, 0.396], [0.396, 0.896], [0.896, 1.182], [1.182, 1.897], [1.897, 2.611], [2.611, 2.897]]}, "i_pirate": {"text": "shout, “Look! Treasure!”", "dur": 1.685, "words": [[0.059, 0.544], [0.544, 0.948], [0.948, 1.515]]}, "i_princess": {"text": "blow the royal trumpet.", "dur": 1.749, "words": [[0.08, 0.455], [0.455, 0.643], [0.643, 1.081], [1.081, 1.644]]}, "i_fairy": {"text": "wave the magic wand.", "dur": 1.771, "words": [[0.091, 0.501], [0.501, 0.706], [0.706, 1.253], [1.253, 1.664]]}, "i_dragon": {"text": "do a dragon roar.", "dur": 1.472, "words": [[0.109, 0.351], [0.351, 0.544], [0.544, 0.931], [0.931, 1.221]]}, "i_bee": {"text": "buzz in circles.", "dur": 1.472, "words": [[0.049, 0.418], [0.418, 0.713], [0.713, 1.378]]}, "i_chef": {"text": "make a sandwich.", "dur": 1.365, "words": [[0.09, 0.443], [0.443, 0.679], [0.679, 1.268]]}, "i_kind": {"text": "pull the toffee off his claw.", "dur": 2.112, "words": [[0.053, 0.363], [0.363, 0.549], [0.549, 1.045], [1.045, 1.292], [1.292, 1.602], [1.602, 1.974]]}, "r_pirate": {"text": "Pinch spun around to look. And around. And around. He got so dizzy that he fell on his bottom. Bonk!", "dur": 8.875, "words": [[0.051, 0.428], [0.428, 0.752], [0.752, 1.183], [1.183, 1.399], [1.399, 1.669], [2.113, 2.387], [2.387, 2.934], [3.264, 3.52], [3.52, 4.031], [4.835, 5.039], [5.039, 5.345], [5.345, 5.601], [5.601, 5.907], [5.907, 6.163], [6.163, 6.367], [6.367, 6.622], [6.622, 6.827], [6.827, 7.082], [7.082, 7.491], [8.287, 8.754]]}, "r_princess": {"text": "Toot! It was so loud that Pinch jumped right up in the air. “Yes, Your Princess-ness!” he squeaked.", "dur": 8.747, "words": [[0.059, 0.517], [0.756, 0.925], [0.925, 1.149], [1.149, 1.431], [1.431, 1.768], [1.768, 2.049], [2.049, 2.443], [2.443, 2.892], [2.892, 3.23], [3.23, 3.454], [3.454, 3.679], [3.679, 3.848], [3.848, 4.073], [5.276, 5.864], [6.127, 6.437], [6.437, 7.367], [7.868, 8.058], [8.058, 8.487]]}, "r_fairy": {"text": "Oops! Wrong spell. Now everybody is floating. Even Pinch. Even Pinch’s bottom.", "dur": 7.211, "words": [[0.027, 0.527], [0.527, 0.944], [0.944, 1.444], [1.444, 1.861], [1.861, 2.862], [2.862, 3.112], [3.112, 3.863], [3.863, 4.446], [4.446, 5.03], [5.03, 5.614], [5.614, 6.364], [6.364, 7.031]]}, "r_dragon": {"text": "Potato roared. It came out as “rawr.” A tiny heart of smoke popped out. “Awwww,” said Pinch.", "dur": 8.64, "words": [[0.055, 0.649], [0.649, 1.065], [1.447, 1.642], [1.642, 2.034], [2.034, 2.361], [2.361, 2.557], [2.557, 2.949], [3.897, 4.139], [4.139, 4.563], [4.563, 4.987], [4.987, 5.169], [5.169, 5.593], [5.593, 6.016], [6.016, 6.319], [6.946, 7.629], [7.849, 8.146], [8.146, 8.563]]}, "r_bee": {"text": "Bzzzzz! Round and round went Potato. Pinch watched until his eyes went swirly. Plop. He sat down.", "dur": 10.773, "words": [[0.099, 1.546], [2.008, 2.437], [2.437, 2.682], [2.682, 3.11], [3.11, 3.477], [3.477, 4.089], [4.961, 5.399], [5.399, 5.899], [5.899, 6.336], [6.336, 6.649], [6.649, 6.961], [6.961, 7.337], [7.337, 7.837], [8.604, 9.151], [9.736, 9.978], [9.978, 10.281], [10.281, 10.645]]}, "r_chef": {"text": "It was a seaweed and sprinkle sandwich. Pinch took one bite. “Mmm. Yuck. Mmm!” He ate the whole thing.", "dur": 9.963, "words": [[0.067, 0.242], [0.242, 0.477], [0.477, 0.711], [0.711, 1.238], [1.238, 1.473], [1.473, 2.059], [2.059, 2.645], [3.608, 4.009], [4.009, 4.296], [4.296, 4.583], [4.583, 4.928], [5.634, 6.401], [6.724, 7.175], [7.433, 8.173], [8.718, 8.914], [8.914, 9.158], [9.158, 9.305], [9.305, 9.598], [9.598, 9.842]]}, "r_kind": {"text": "They pulled. And pulled. Pop! Off it came. Pinch did a happy wiggle dance. “Snip snap hooray!”", "dur": 8.021, "words": [[0.087, 0.418], [0.418, 0.915], [0.915, 1.246], [1.246, 1.743], [1.743, 2.24], [2.24, 2.571], [2.571, 2.819], [2.819, 3.316], [3.316, 3.896], [3.896, 4.31], [4.31, 4.641], [4.641, 5.138], [5.138, 5.717], [5.717, 6.214], [6.214, 6.711], [6.711, 7.207], [7.207, 7.87]]}, "end": {"text": "Then they all crossed the bridge together. The end, for now!", "dur": 4.501, "words": [[0.072, 0.324], [0.324, 0.526], [0.526, 0.778], [0.778, 1.132], [1.132, 1.283], [1.283, 1.636], [1.636, 2.04], [2.888, 3.135], [3.135, 3.546], [3.753, 4.052], [4.052, 4.35]]}, "m_jelly": {"text": "wobbly jelly!", "dur": 1.344, "words": [[0.084, 0.676], [0.676, 1.193]]}, "m_cookies": {"text": "crunchy cookies!", "dur": 1.323, "words": [[0.053, 0.703], [0.703, 1.209]]}, "m_marsh": {"text": "squishy marshmallows!", "dur": 1.749, "words": [[0.054, 0.638], [0.638, 1.659]]}, "p5b": {"text": "But Pinch the grumpy crab was standing on the bridge.", "dur": 3.563, "words": [[0.062, 0.369], [0.369, 0.797], [0.797, 0.981], [0.981, 1.471], [1.471, 1.839], [1.839, 2.084], [2.084, 2.635], [2.635, 2.88], [2.88, 3.064], [3.064, 3.493]]}, "p5c": {"text": "So off they went, all the way to Candy Island.", "dur": 3.84, "words": [[0.033, 0.352], [0.352, 0.607], [0.607, 0.863], [0.863, 1.246], [1.806, 2.107], [2.107, 2.288], [2.288, 2.588], [2.588, 2.829], [2.829, 3.25], [3.25, 3.731]]}, "rp1": {"text": "Pinch spun around to look. And around. And around.", "dur": 4.117, "words": [[0.069, 0.435], [0.435, 0.75], [0.75, 1.169], [1.169, 1.378], [1.378, 1.64], [2.165, 2.42], [2.42, 2.931], [3.267, 3.515], [3.515, 4.01]]}, "rp2": {"text": "He got so dizzy that he fell on his bottom.", "dur": 3.2, "words": [[0.076, 0.303], [0.303, 0.644], [0.644, 0.928], [0.928, 1.269], [1.269, 1.553], [1.553, 1.78], [1.78, 2.064], [2.064, 2.292], [2.292, 2.576], [2.576, 3.03]]}, "rq1": {"text": "Peach blew her royal trumpet.", "dur": 2.091, "words": [[0.073, 0.48], [0.48, 0.829], [0.829, 1.062], [1.062, 1.469], [1.469, 1.993]]}, "rq2": {"text": "It was so loud that Pinch jumped right up in the air.", "dur": 3.861, "words": [[0.042, 0.23], [0.23, 0.481], [0.481, 0.794], [0.794, 1.17], [1.17, 1.484], [1.484, 1.923], [1.923, 2.424], [2.424, 2.801], [2.801, 3.051], [3.051, 3.302], [3.302, 3.49], [3.49, 3.741]]}, "rq3": {"text": "“Yes, Your Princess-ness!” he squeaked.", "dur": 2.965, "words": [[0.068, 0.464], [0.464, 0.781], [0.781, 1.731], [1.731, 2.048], [2.048, 2.76]]}, "rf1": {"text": "Peach waved her magic wand.", "dur": 2.389, "words": [[0.052, 0.539], [0.539, 1.027], [1.027, 1.306], [1.306, 1.863], [1.863, 2.28]]}, "rf2": {"text": "Oops! Wrong spell. Now everybody is floating. Even Pinch. Even Pinch’s bottom.", "dur": 7.211, "words": [[0.027, 0.527], [0.527, 0.944], [0.944, 1.444], [1.444, 1.861], [1.861, 2.862], [2.862, 3.112], [3.112, 3.863], [3.863, 4.446], [4.446, 5.03], [5.03, 5.614], [5.614, 6.364], [6.364, 7.031]]}, "rd1": {"text": "Potato took a big breath and roared.", "dur": 2.645, "words": [[0.05, 0.657], [0.657, 0.961], [0.961, 1.204], [1.204, 1.508], [1.508, 1.873], [1.873, 2.116], [2.116, 2.541]]}, "rd2": {"text": "A tiny heart of smoke popped out. Pinch thought it was the cutest thing ever.", "dur": 5.931, "words": [[0.045, 0.317], [0.317, 0.791], [0.791, 1.266], [1.266, 1.47], [1.47, 1.945], [1.945, 2.42], [2.42, 2.759], [3.638, 3.989], [3.989, 4.29], [4.29, 4.44], [4.44, 4.641], [4.641, 4.791], [4.791, 5.293], [5.293, 5.544], [5.544, 5.794]]}, "rb1": {"text": "Potato buzzed round and round his head.", "dur": 3.029, "words": [[0.058, 0.71], [0.71, 1.102], [1.102, 1.558], [1.558, 1.819], [1.819, 2.276], [2.276, 2.602], [2.602, 2.929]]}, "rb2": {"text": "Pinch watched until his eyes went swirly. Then he sat down.", "dur": 5.312, "words": [[0.055, 0.464], [0.464, 0.931], [0.931, 1.34], [1.34, 1.632], [1.632, 1.924], [1.924, 2.275], [2.275, 2.742], [3.672, 4.029], [4.029, 4.314], [4.314, 4.671], [4.671, 5.099]]}, "rc1": {"text": "Potato made a seaweed and sprinkle sandwich.", "dur": 3.499, "words": [[0.055, 0.689], [0.689, 1.07], [1.07, 1.324], [1.324, 1.896], [1.896, 2.15], [2.15, 2.785], [2.785, 3.419]]}, "rc2": {"text": "Pinch took one bite.", "dur": 1.621, "words": [[0.088, 0.513], [0.513, 0.816], [0.816, 1.119], [1.119, 1.483]]}, "rc3": {"text": "He loved it! He ate the whole thing.", "dur": 2.731, "words": [[0.056, 0.348], [0.348, 0.786], [0.786, 1.005], [1.357, 1.573], [1.573, 1.842], [1.842, 2.004], [2.004, 2.327], [2.327, 2.596]]}, "rk1": {"text": "They pulled. And pulled.", "dur": 1.877, "words": [[0.108, 0.395], [0.395, 0.827], [0.997, 1.307], [1.307, 1.772]]}, "rk2": {"text": "Off it came! Pinch did a happy wiggle dance.", "dur": 3.691, "words": [[0.108, 0.354], [0.354, 0.539], [0.539, 0.908], [1.48, 1.876], [1.876, 2.159], [2.159, 2.385], [2.385, 2.725], [2.725, 3.121], [3.121, 3.46]]}};
-const IDEA_TITLE = { pirate: 'Shout, “Look! Treasure!”', princess: 'Blow the royal trumpet', fairy: 'Wave the magic wand', dragon: 'Do a dragon roar', bee: 'Buzz in circles', chef: 'Make a sandwich', kind: 'Pull the toffee off his claw' };
+const CLIPS = {"p1": {"text": "Once upon a time, there was a beautiful peach who loved to dress up as a", "dur": 5.995, "words": [[0.057, 0.39], [0.39, 0.78], [0.78, 1.002], [1.002, 1.336], [2.116, 2.412], [2.412, 2.649], [2.649, 2.885], [2.885, 3.536], [3.536, 3.95], [3.95, 4.246], [4.246, 4.601], [4.601, 4.837], [4.837, 5.192], [5.192, 5.429], [5.429, 5.606], [5.606, 5.843]]}, "p2": {"text": "She had a best friend and little sister, a potato, who loved to dress up as a", "dur": 6.549, "words": [[0.037, 0.251], [0.251, 0.518], [0.518, 0.732], [0.732, 1.053], [1.053, 1.427], [1.427, 1.641], [1.641, 2.015], [2.015, 2.389], [3.34, 3.595], [3.595, 4.233], [4.646, 4.916], [4.916, 5.239], [5.239, 5.455], [5.455, 5.779], [5.779, 5.995], [5.995, 6.156], [6.156, 6.372]]}, "p3": {"text": "They lived together in a beautiful castle made of", "dur": 3.605, "words": [[0.091, 0.348], [0.348, 0.735], [0.735, 1.25], [1.25, 1.508], [1.508, 1.766], [1.766, 2.475], [2.475, 2.926], [2.926, 3.312], [3.312, 3.506]]}, "p4": {"text": "On Candy Island, five gumdrops sat in a row. Pink, yellow, green, blue, and purple.", "dur": 8.235, "words": [[0.093, 0.344], [0.344, 0.784], [0.784, 1.286], [1.635, 1.967], [1.967, 2.574], [2.574, 2.85], [2.85, 3.071], [3.071, 3.292], [3.292, 3.568], [4.707, 5.134], [5.398, 5.934], [6.08, 6.646], [6.779, 7.219], [7.33, 7.527], [7.527, 7.921]]}, "p6": {"text": "“Nobody crosses my bridge!” said Pinch.", "dur": 3.093, "words": [[0.074, 0.663], [0.663, 1.134], [1.134, 1.428], [1.428, 1.841], [2.222, 2.503], [2.503, 2.896]]}, "p7": {"text": "So Peach and Potato decided to", "dur": 3.008, "words": [[0.038, 0.396], [0.396, 0.896], [0.896, 1.182], [1.182, 1.897], [1.897, 2.611], [2.611, 2.897]]}, "c_pirate": {"text": "pirate!", "dur": 1.088, "words": [[0.086, 0.856]]}, "c_princess": {"text": "princess!", "dur": 1.024, "words": [[0.084, 0.879]]}, "c_fairy": {"text": "fairy!", "dur": 0.917, "words": [[0.061, 0.762]]}, "c_dragon": {"text": "dragon!", "dur": 0.939, "words": [[0.053, 0.787]]}, "c_bee": {"text": "bumblebee!", "dur": 1.109, "words": [[0.121, 0.952]]}, "c_chef": {"text": "chef!", "dur": 0.853, "words": [[0.055, 0.694]]}, "m_jelly": {"text": "wobbly jelly!", "dur": 1.344, "words": [[0.084, 0.676], [0.676, 1.193]]}, "m_cookies": {"text": "crunchy cookies!", "dur": 1.323, "words": [[0.053, 0.703], [0.703, 1.209]]}, "m_marsh": {"text": "squishy marshmallows!", "dur": 1.749, "words": [[0.054, 0.638], [0.638, 1.659]]}, "go": {"text": "They loved to go on adventures. One day, Peach said to Potato, “We should go to", "dur": 7.019, "words": [[0.091, 0.315], [0.315, 0.65], [0.65, 0.873], [0.873, 1.153], [1.153, 1.376], [1.376, 1.991], [3.003, 3.332], [3.332, 3.661], [3.9, 4.284], [4.284, 4.558], [4.558, 4.778], [4.778, 5.327], [5.84, 6.074], [6.074, 6.366], [6.366, 6.658], [6.658, 6.892]]}, "d_candy": {"text": "Candy Island!", "dur": 1.323, "words": [[0.057, 0.6], [0.6, 1.221]]}, "d_moon": {"text": "the Moon!", "dur": 0.96, "words": [[0.069, 0.321], [0.321, 0.824]]}, "d_sea": {"text": "under the sea!", "dur": 1.237, "words": [[0.117, 0.54], [0.54, 0.751], [0.751, 1.104]]}, "d_woods": {"text": "the Dark Woods!", "dur": 1.429, "words": [[0.133, 0.331], [0.331, 0.795], [0.795, 1.192]]}, "off": {"text": "So off they went.", "dur": 1.579, "words": [[0.054, 0.399], [0.399, 0.675], [0.675, 0.952], [0.952, 1.366]]}, "dec2": {"text": "So they decided to", "dur": 1.685, "words": [[0.051, 0.37], [0.37, 0.625], [0.625, 1.262], [1.262, 1.517]]}, "home": {"text": "Then Peach and Potato went home to their castle made of", "dur": 4.395, "words": [[0.09, 0.428], [0.428, 0.901], [0.901, 1.171], [1.171, 1.846], [1.846, 2.251], [2.251, 2.657], [2.657, 2.927], [2.927, 3.197], [3.197, 3.67], [3.67, 4.075], [4.075, 4.277]]}, "theend": {"text": "The end.", "dur": 0.981, "words": [[0.072, 0.348], [0.348, 0.809]]}, "c_unicorn": {"text": "unicorn!", "dur": 1.152, "words": [[0.057, 1.022]]}, "c_doctor": {"text": "doctor!", "dur": 1.024, "words": [[0.055, 0.875]]}, "c_astronaut": {"text": "astronaut!", "dur": 1.259, "words": [[0.095, 1.007]]}, "c_mermaid": {"text": "mermaid!", "dur": 0.96, "words": [[0.115, 0.852]]}, "c_superhero": {"text": "superhero!", "dur": 1.216, "words": [[0.044, 1.074]]}, "c_kitty": {"text": "kitty cat!", "dur": 1.088, "words": [[0.086, 0.558], [0.558, 0.951]]}, "i_pirate": {"text": "sing a pirate song.", "dur": 1.536, "words": [[0.042, 0.345], [0.345, 0.587], [0.587, 1.072], [1.072, 1.375]]}, "i_princess": {"text": "do a royal wave.", "dur": 1.6, "words": [[0.133, 0.418], [0.418, 0.645], [0.645, 1.044], [1.044, 1.386]]}, "i_fairy": {"text": "wave the magic wand.", "dur": 1.771, "words": [[0.091, 0.501], [0.501, 0.706], [0.706, 1.253], [1.253, 1.664]]}, "i_unicorn": {"text": "gallop in a rainbow.", "dur": 1.643, "words": [[0.101, 0.507], [0.507, 0.738], [0.738, 0.97], [0.97, 1.492]]}, "i_doctor": {"text": "listen with the stethoscope.", "dur": 2.091, "words": [[0.061, 0.563], [0.563, 0.851], [0.851, 1.066], [1.066, 2.0]]}, "i_dragon": {"text": "do a tiny roar.", "dur": 1.493, "words": [[0.13, 0.407], [0.407, 0.63], [0.63, 1.018], [1.018, 1.352]]}, "i_bee": {"text": "buzz in circles.", "dur": 1.472, "words": [[0.049, 0.418], [0.418, 0.713], [0.713, 1.378]]}, "i_chef": {"text": "cook something yummy.", "dur": 1.515, "words": [[0.062, 0.402], [0.402, 0.947], [0.947, 1.355]]}, "i_astronaut": {"text": "do a slow moon jump.", "dur": 1.728, "words": [[0.091, 0.35], [0.35, 0.557], [0.557, 0.868], [0.868, 1.178], [1.178, 1.54]]}, "i_mermaid": {"text": "blow a big bubble.", "dur": 1.451, "words": [[0.126, 0.446], [0.446, 0.659], [0.659, 0.925], [0.925, 1.298]]}, "i_superhero": {"text": "zoom to the rescue.", "dur": 1.643, "words": [[0.073, 0.471], [0.471, 0.735], [0.735, 0.934], [0.934, 1.53]]}, "i_kitty": {"text": "purr and cuddle.", "dur": 1.472, "words": [[0.067, 0.464], [0.464, 0.783], [0.783, 1.339]]}, "ca2": {"text": "But the littlest gumdrop was crying. She was lost, and her family lived far across the lemonade river.", "dur": 8.555, "words": [[0.065, 0.374], [0.374, 0.559], [0.559, 1.177], [1.177, 1.795], [1.795, 2.042], [2.042, 2.537], [3.737, 4.021], [4.021, 4.305], [4.305, 4.731], [5.221, 5.451], [5.451, 5.681], [5.681, 6.14], [6.14, 6.485], [6.485, 6.83], [6.83, 7.289], [7.289, 7.461], [7.461, 8.093], [8.093, 8.438]]}, "ca3": {"text": "The only way across was the liquorice bridge. But Pinch the grumpy crab was standing on it.", "dur": 7.659, "words": [[0.067, 0.277], [0.277, 0.768], [0.768, 1.118], [1.118, 1.679], [1.679, 1.959], [1.959, 2.169], [2.169, 2.8], [2.8, 3.29], [4.346, 4.674], [4.674, 5.134], [5.134, 5.33], [5.33, 5.856], [5.856, 6.249], [6.249, 6.512], [6.512, 7.102], [7.102, 7.365], [7.365, 7.562]]}, "i_ca": {"text": "ask what is wrong.", "dur": 1.472, "words": [[0.096, 0.439], [0.439, 0.782], [0.782, 0.987], [0.987, 1.33]]}, "ca_ask": {"text": "They sat down beside him. “Are you all right?” asked Potato.", "dur": 4.971, "words": [[0.106, 0.315], [0.315, 0.576], [0.576, 0.889], [0.889, 1.308], [1.308, 1.569], [2.44, 2.642], [2.642, 2.844], [2.844, 3.097], [3.097, 3.401], [3.668, 4.07], [4.07, 4.738]]}, "ca_re": {"text": "Pinch was so surprised that he sat down with a bump.", "dur": 4.096, "words": [[0.053, 0.511], [0.511, 0.773], [0.773, 1.101], [1.101, 1.756], [1.756, 2.083], [2.083, 2.345], [2.345, 2.673], [2.673, 3.066], [3.066, 3.328], [3.328, 3.59], [3.59, 3.983]]}, "ca5": {"text": "And then they saw it. A big lump of sticky toffee was stuck on his claw.", "dur": 5.632, "words": [[0.046, 0.249], [0.249, 0.502], [0.502, 0.704], [0.704, 0.958], [0.958, 1.11], [1.976, 2.22], [2.22, 2.524], [2.524, 2.89], [2.89, 3.072], [3.072, 3.498], [3.498, 3.985], [3.985, 4.229], [4.229, 4.594], [4.594, 4.838], [4.838, 5.142], [5.142, 5.507]]}, "ca6": {"text": "“It has been stuck for three days,” sniffed Pinch. “One, two, three.”", "dur": 5.248, "words": [[0.068, 0.296], [0.296, 0.675], [0.675, 1.055], [1.055, 1.51], [1.51, 1.89], [1.89, 2.346], [2.346, 2.801], [2.801, 3.332], [3.332, 3.864], [3.864, 4.244], [4.244, 4.623], [4.623, 5.079]]}, "o_ca_pull": {"text": "pull all together.", "dur": 1.515, "words": [[0.069, 0.425], [0.425, 0.781], [0.781, 1.35]]}, "o_ca_drops": {"text": "ask the gumdrops to help.", "dur": 1.877, "words": [[0.07, 0.366], [0.366, 0.544], [0.544, 1.195], [1.195, 1.431], [1.431, 1.787]]}, "ca_pull": {"text": "Peach held the toffee. Potato held Peach. And they pulled. One, two, three!", "dur": 6.464, "words": [[0.055, 0.621], [0.621, 1.107], [1.107, 1.35], [1.35, 1.997], [1.997, 2.806], [2.806, 3.292], [3.292, 3.858], [3.858, 4.182], [4.182, 4.505], [4.505, 4.991], [4.991, 5.395], [5.395, 5.8], [5.8, 6.285]]}, "ca_drops": {"text": "The gumdrops hopped over, one by one, and nibbled the toffee all up.", "dur": 5.632, "words": [[0.079, 0.246], [0.246, 0.858], [0.858, 1.247], [1.247, 1.581], [2.303, 2.584], [2.584, 2.866], [2.866, 3.147], [3.621, 3.862], [3.862, 4.345], [4.345, 4.526], [4.526, 5.009], [5.009, 5.311], [5.311, 5.553]]}, "ca7": {"text": "Pinch clapped his claws. He had not clapped in three whole days. “Thank you,” he said. “What can I do for you?”", "dur": 8.981, "words": [[0.073, 0.502], [0.502, 0.932], [0.932, 1.238], [1.238, 1.668], [2.146, 2.356], [2.356, 2.619], [2.619, 2.934], [2.934, 3.302], [3.302, 3.512], [3.512, 3.827], [3.827, 4.142], [4.142, 4.457], [5.592, 5.945], [5.945, 6.18], [6.464, 6.67], [6.67, 6.928], [7.507, 7.734], [7.734, 7.962], [7.962, 8.144], [8.144, 8.372], [8.372, 8.6], [8.6, 8.782]]}, "ca8": {"text": "Peach and Potato said,", "dur": 1.941, "words": [[0.074, 0.551], [0.551, 0.824], [0.824, 1.505], [1.505, 1.846]]}, "o_ca_come": {"text": "“Come with us!”", "dur": 1.259, "words": [[0.125, 0.459], [0.459, 0.727], [0.727, 0.995]]}, "o_ca_all": {"text": "“Let everybody cross.”", "dur": 1.771, "words": [[0.091, 0.436], [0.436, 1.264], [1.264, 1.678]]}, "ca_e1": {"text": "Pinch put the littlest gumdrop on his back and marched across the bridge. Her family cheered. And Pinch was invited to stay for tea.", "dur": 11.051, "words": [[0.056, 0.486], [0.486, 0.793], [0.793, 0.977], [0.977, 1.591], [1.591, 2.204], [2.204, 2.45], [2.45, 2.757], [2.757, 3.064], [3.064, 3.309], [3.309, 3.862], [3.862, 4.353], [4.353, 4.537], [4.537, 4.966], [6.136, 6.43], [6.43, 7.018], [7.018, 7.532], [8.351, 8.572], [8.572, 8.96], [8.96, 9.181], [9.181, 9.735], [9.735, 9.956], [9.956, 10.288], [10.288, 10.565], [10.565, 10.842]]}, "ca_e2": {"text": "Pinch painted a new sign. It said, Everybody crosses my bridge. And everybody did.", "dur": 7.36, "words": [[0.051, 0.453], [0.453, 0.97], [0.97, 1.199], [1.199, 1.486], [1.486, 1.831], [2.572, 2.777], [2.777, 3.118], [3.441, 4.157], [4.157, 4.633], [4.633, 4.932], [4.932, 5.349], [6.073, 6.294], [6.294, 6.955], [6.955, 7.231]]}, "ca_e3": {"text": "All the gumdrops climbed onto Pinch. He carried them over the bridge, every single one.", "dur": 6.869, "words": [[0.108, 0.405], [0.405, 0.584], [0.584, 1.237], [1.237, 1.713], [1.713, 2.129], [2.129, 2.545], [3.523, 3.738], [3.738, 4.113], [4.113, 4.382], [4.382, 4.703], [4.703, 4.864], [4.864, 5.24], [5.608, 5.967], [5.967, 6.446], [6.446, 6.745]]}, "ca_e4": {"text": "Pinch had a secret. Under his bridge was a great big pile of sweets. He shared them all, right in the middle of the bridge.", "dur": 10.475, "words": [[0.069, 0.416], [0.416, 0.664], [0.664, 0.863], [0.863, 1.309], [2.1, 2.497], [2.497, 2.828], [2.828, 3.291], [3.291, 3.556], [3.556, 3.821], [3.821, 4.284], [4.284, 4.615], [4.615, 5.012], [5.012, 5.211], [5.211, 5.74], [6.897, 7.13], [7.13, 7.481], [7.481, 7.773], [7.773, 8.065], [8.494, 8.841], [8.841, 9.072], [9.072, 9.246], [9.246, 9.651], [9.651, 9.824], [9.824, 9.998], [9.998, 10.403]]}, "mo0": {"text": "They flew up, up, up in their little rocket, and landed on the Moon.", "dur": 5.099, "words": [[0.113, 0.336], [0.336, 0.67], [0.67, 0.893], [1.042, 1.37], [1.524, 1.724], [1.724, 1.925], [1.925, 2.126], [2.126, 2.477], [2.477, 2.878], [3.546, 3.774], [3.774, 4.229], [4.229, 4.457], [4.457, 4.628], [4.628, 4.969]]}, "mo1": {"text": "On the Moon, everything was slow and bouncy.", "dur": 3.307, "words": [[0.088, 0.288], [0.288, 0.438], [0.438, 0.738], [1.065, 1.723], [1.723, 1.986], [1.986, 2.381], [2.381, 2.645], [2.645, 3.171]]}, "mo2": {"text": "Behind a moon rock, somebody was crying. It was a tiny star. She had fallen out of the sky, and her light had gone out.", "dur": 10.197, "words": [[0.064, 0.533], [0.533, 0.741], [0.741, 1.054], [1.054, 1.366], [1.628, 2.234], [2.234, 2.476], [2.476, 2.961], [3.939, 4.116], [4.116, 4.352], [4.352, 4.588], [4.588, 5.002], [5.002, 5.415], [6.43, 6.645], [6.645, 6.914], [6.914, 7.345], [7.345, 7.614], [7.614, 7.776], [7.776, 7.937], [7.937, 8.26], [8.61, 8.816], [8.816, 9.022], [9.022, 9.332], [9.332, 9.59], [9.59, 9.848], [9.848, 10.106]]}, "i_mo": {"text": "sit beside her.", "dur": 1.344, "words": [[0.057, 0.395], [0.395, 0.937], [0.937, 1.208]]}, "mo_ask": {"text": "They did not say anything. They just sat down next to her.", "dur": 4.139, "words": [[0.089, 0.293], [0.293, 0.548], [0.548, 0.853], [0.853, 1.108], [1.108, 1.566], [2.291, 2.478], [2.478, 2.803], [2.803, 3.036], [3.036, 3.316], [3.316, 3.642], [3.642, 3.828], [3.828, 4.014]]}, "mo_re": {"text": "The little star peeped out, and almost smiled.", "dur": 3.413, "words": [[0.074, 0.239], [0.239, 0.624], [0.624, 1.008], [1.008, 1.393], [1.393, 1.667], [2.069, 2.294], [2.294, 2.857], [2.857, 3.308]]}, "mo3": {"text": "“I fell,” said Twinkle. “And look. Up there is the hole where I belong.”", "dur": 5.739, "words": [[0.069, 0.358], [0.358, 0.719], [0.864, 1.132], [1.132, 1.614], [2.167, 2.414], [2.414, 2.722], [3.391, 3.63], [3.63, 3.929], [3.929, 4.108], [4.108, 4.287], [4.287, 4.645], [4.645, 4.944], [4.944, 5.183], [5.183, 5.601]]}, "mo4": {"text": "The stars made a great big S. S for star. But one piece was missing.", "dur": 6.229, "words": [[0.052, 0.226], [0.226, 0.689], [0.689, 1.036], [1.036, 1.267], [1.267, 1.672], [1.672, 1.961], [1.961, 2.192], [2.954, 3.232], [3.232, 3.581], [3.581, 4.069], [4.596, 4.871], [4.871, 5.146], [5.146, 5.477], [5.477, 5.697], [5.697, 6.082]]}, "o_mo_rocks": {"text": "stack the moon rocks.", "dur": 1.515, "words": [[0.044, 0.42], [0.42, 0.608], [0.608, 0.984], [0.984, 1.422]]}, "o_mo_comet": {"text": "wake the sleepy comet.", "dur": 1.749, "words": [[0.054, 0.437], [0.437, 0.629], [0.629, 1.139], [1.139, 1.65]]}, "mo_rocks": {"text": "Peach lifted. Potato held them still. One rock, two rocks, three rocks, four rocks, five.", "dur": 8.235, "words": [[0.055, 0.638], [0.638, 1.304], [1.304, 2.136], [2.136, 2.636], [2.636, 3.052], [3.052, 3.551], [3.551, 3.968], [3.968, 4.467], [4.467, 4.883], [4.883, 5.466], [5.466, 5.966], [5.966, 6.548], [6.548, 7.048], [7.048, 7.631], [7.631, 8.13]]}, "mo_comet": {"text": "In the biggest crater, a comet was fast asleep. They hummed very softly, until he opened one eye.", "dur": 8.597, "words": [[0.038, 0.247], [0.247, 0.404], [0.404, 0.822], [0.822, 1.241], [1.6, 1.878], [1.878, 2.434], [2.434, 2.711], [2.711, 3.128], [3.128, 3.683], [4.804, 5.079], [5.079, 5.491], [5.491, 5.902], [5.902, 6.452], [6.936, 7.304], [7.304, 7.514], [7.514, 7.934], [7.934, 8.196], [8.196, 8.406]]}, "mo5": {"text": "Now they were high enough. But Twinkle's light was still out. And a star cannot go home without her light.", "dur": 8.597, "words": [[0.051, 0.372], [0.372, 0.628], [0.628, 0.885], [0.885, 1.205], [1.205, 1.59], [2.391, 2.705], [2.705, 3.333], [3.333, 3.71], [3.71, 3.961], [3.961, 4.337], [4.337, 4.651], [5.522, 5.738], [5.738, 5.954], [5.954, 6.333], [6.333, 6.765], [6.765, 7.036], [7.036, 7.36], [7.36, 7.793], [7.793, 8.009], [8.009, 8.334]]}, "o_mo_hug": {"text": "give her a hug.", "dur": 1.173, "words": [[0.105, 0.356], [0.356, 0.558], [0.558, 0.759], [0.759, 1.01]]}, "o_mo_stars": {"text": "ask all the stars to shine on her.", "dur": 2.496, "words": [[0.049, 0.35], [0.35, 0.651], [0.651, 0.832], [0.832, 1.313], [1.313, 1.554], [1.554, 1.916], [1.916, 2.156], [2.156, 2.397]]}, "mo_e1": {"text": "They hugged her tight. Twinkle glowed pink, all the way to her points. Then she hopped off the top of the tower, and into the sky.", "dur": 10.923, "words": [[0.091, 0.313], [0.313, 0.646], [0.646, 0.868], [0.868, 1.202], [2.146, 2.755], [2.755, 3.23], [3.23, 3.636], [4.009, 4.287], [4.287, 4.454], [4.454, 4.732], [4.732, 4.954], [4.954, 5.177], [5.177, 5.622], [6.641, 6.957], [6.957, 7.211], [7.211, 7.653], [7.653, 7.907], [7.907, 8.096], [8.096, 8.476], [8.476, 8.666], [8.666, 8.856], [8.856, 9.235], [9.633, 9.871], [9.871, 10.227], [10.227, 10.405], [10.405, 10.761]]}, "mo_e2": {"text": "Every star leaned down and held hands, all the way to the tower. Twinkle climbed up the ladder of stars.", "dur": 9.131, "words": [[0.042, 0.447], [0.447, 0.92], [0.92, 1.393], [1.393, 1.798], [1.798, 2.069], [2.069, 2.474], [2.474, 2.947], [3.525, 3.818], [3.818, 3.993], [3.993, 4.286], [4.286, 4.52], [4.52, 4.696], [4.696, 5.047], [6.254, 6.871], [6.871, 7.419], [7.419, 7.693], [7.693, 7.898], [7.898, 8.309], [8.309, 8.515], [8.515, 9.063]]}, "mo_e3": {"text": "They hugged her tight, and Twinkle began to glow. The comet flew once around the Moon, and set her gently in her place.", "dur": 9.728, "words": [[0.091, 0.332], [0.332, 0.694], [0.694, 0.935], [0.935, 1.297], [1.823, 2.054], [2.054, 2.574], [2.574, 2.978], [2.978, 3.209], [3.209, 3.556], [4.907, 5.078], [5.078, 5.535], [5.535, 5.878], [5.878, 6.221], [6.221, 6.678], [6.678, 6.849], [6.849, 7.192], [7.602, 7.824], [7.824, 8.102], [8.102, 8.324], [8.324, 8.823], [8.823, 9.045], [9.045, 9.267], [9.267, 9.656]]}, "mo_e4": {"text": "The stars all shone on Twinkle, until she shone too. Then the comet had an idea. He would be a taxi for any star who ever fell.", "dur": 12.16, "words": [[0.077, 0.3], [0.3, 0.896], [0.896, 1.269], [1.269, 1.715], [1.715, 2.013], [2.013, 2.684], [3.248, 3.651], [3.651, 3.88], [3.88, 4.225], [4.225, 4.512], [5.771, 6.141], [6.141, 6.363], [6.363, 6.954], [6.954, 7.324], [7.324, 7.546], [7.546, 8.064], [9.051, 9.257], [9.257, 9.513], [9.513, 9.77], [9.77, 9.976], [9.976, 10.336], [10.336, 10.593], [10.593, 10.85], [10.85, 11.21], [11.21, 11.467], [11.467, 11.724], [11.724, 11.98]]}, "mo_h": {"text": "And every night, one little star winked at them.", "dur": 3.349, "words": [[0.08, 0.311], [0.311, 0.657], [0.657, 1.004], [1.442, 1.696], [1.696, 2.052], [2.052, 2.408], [2.408, 2.763], [2.763, 2.916], [2.916, 3.17]]}, "se0": {"text": "They climbed inside a great big bubble, and floated down, down, down.", "dur": 5.952, "words": [[0.111, 0.321], [0.321, 0.74], [0.74, 1.159], [1.159, 1.368], [1.368, 1.735], [1.735, 1.996], [1.996, 2.363], [3.224, 3.465], [3.465, 4.007], [4.007, 4.369], [4.686, 5.166], [5.36, 5.843]]}, "se1": {"text": "Under the sea, everything was blue and green. Three little fish swam by. A red fish, a yellow fish, and a blue fish.", "dur": 10.496, "words": [[0.038, 0.401], [0.401, 0.583], [0.583, 0.885], [1.117, 1.759], [1.759, 2.016], [2.016, 2.401], [2.401, 2.658], [2.658, 3.107], [4.083, 4.46], [4.46, 4.901], [4.901, 5.216], [5.216, 5.594], [5.594, 5.908], [6.927, 7.213], [7.213, 7.571], [7.571, 7.928], [8.201, 8.462], [8.462, 8.917], [8.917, 9.243], [9.476, 9.675], [9.675, 9.874], [9.874, 10.173], [10.173, 10.422]]}, "se2": {"text": "Down in the deep, a great big whale lay very still. She opened her mouth to sing. But no song came out.", "dur": 9.003, "words": [[0.087, 0.42], [0.42, 0.642], [0.642, 0.809], [0.809, 1.142], [1.471, 1.715], [1.715, 2.144], [2.144, 2.45], [2.45, 2.817], [2.817, 3.123], [3.123, 3.49], [3.49, 3.857], [4.773, 5.004], [5.004, 5.466], [5.466, 5.697], [5.697, 6.043], [6.043, 6.274], [6.274, 6.562], [7.392, 7.683], [7.683, 7.975], [7.975, 8.267], [8.267, 8.617], [8.617, 8.908]]}, "i_se": {"text": "listen closely.", "dur": 1.365, "words": [[0.07, 0.574], [0.574, 1.221]]}, "se_ask": {"text": "They swam right up to her, and listened.", "dur": 2.773, "words": [[0.11, 0.328], [0.328, 0.656], [0.656, 0.984], [0.984, 1.202], [1.202, 1.421], [1.421, 1.639], [1.968, 2.204], [2.204, 2.677]]}, "se_re": {"text": "The whale wiggled her great big tail.", "dur": 2.667, "words": [[0.108, 0.296], [0.296, 0.672], [0.672, 1.172], [1.172, 1.423], [1.423, 1.861], [1.861, 2.174], [2.174, 2.549]]}, "se3": {"text": "“I called for my baby all night long,” she whispered. “Now my voice is gone. And he is lost in the kelp forest.”", "dur": 9.365, "words": [[0.093, 0.3], [0.3, 0.662], [0.662, 0.921], [0.921, 1.179], [1.179, 1.542], [1.542, 1.801], [1.801, 2.111], [2.111, 2.37], [2.737, 2.978], [2.978, 3.46], [4.64, 5.011], [5.011, 5.381], [5.381, 5.827], [5.827, 6.049], [6.049, 6.42], [6.965, 7.203], [7.203, 7.441], [7.441, 7.62], [7.62, 7.977], [7.977, 8.215], [8.215, 8.393], [8.393, 8.75], [8.75, 9.286]]}, "o_se_sing": {"text": "sing her song for her.", "dur": 1.472, "words": [[0.054, 0.333], [0.333, 0.557], [0.557, 0.837], [0.837, 1.117], [1.117, 1.341]]}, "o_se_look": {"text": "go and look for him.", "dur": 1.664, "words": [[0.095, 0.393], [0.393, 0.63], [0.63, 0.928], [0.928, 1.225], [1.225, 1.522]]}, "se_sing": {"text": "The shells rang. The octopus drummed with all eight arms. One, two, three, four, five, six, seven, eight. And Peach and Potato sang.", "dur": 12.843, "words": [[0.075, 0.363], [0.363, 0.939], [0.939, 1.418], [1.418, 1.706], [1.706, 2.666], [2.666, 3.338], [3.338, 3.722], [3.722, 4.201], [4.201, 4.681], [4.681, 5.353], [5.353, 5.833], [5.833, 6.312], [6.312, 6.888], [6.888, 7.464], [7.464, 8.04], [8.04, 8.616], [8.616, 9.287], [9.287, 9.767], [9.767, 10.151], [10.151, 10.823], [10.823, 11.207], [11.207, 12.166], [12.166, 12.646]]}, "se_look": {"text": "They swam into the kelp forest. It was tall and dark and tickly.", "dur": 5.483, "words": [[0.086, 0.309], [0.309, 0.643], [0.643, 0.976], [0.976, 1.143], [1.143, 1.477], [1.477, 1.977], [2.785, 3.003], [3.003, 3.293], [3.293, 3.728], [3.728, 4.019], [4.019, 4.527], [4.527, 4.817], [4.817, 5.325]]}, "se4": {"text": "There he was. Two little eyes peeped out of the kelp. But Baby Whale was too scared to swim out in the dark.", "dur": 8.64, "words": [[0.084, 0.414], [0.414, 0.678], [0.678, 0.941], [1.637, 1.913], [1.913, 2.3], [2.3, 2.576], [2.576, 2.963], [2.963, 3.239], [3.239, 3.405], [3.405, 3.57], [3.57, 3.902], [4.866, 5.158], [5.158, 5.566], [5.566, 5.916], [5.916, 6.149], [6.149, 6.441], [6.441, 6.849], [6.849, 7.083], [7.083, 7.433], [7.433, 7.724], [7.724, 7.958], [7.958, 8.133], [8.133, 8.541]]}, "o_se_fin": {"text": "hold his fin.", "dur": 1.216, "words": [[0.037, 0.467], [0.467, 0.774], [0.774, 1.081]]}, "o_se_lights": {"text": "ask the lantern fish to light the way.", "dur": 2.603, "words": [[0.068, 0.375], [0.375, 0.56], [0.56, 1.051], [1.051, 1.358], [1.358, 1.604], [1.604, 1.972], [1.972, 2.157], [2.157, 2.464]]}, "se_e1": {"text": "Peach held one fin, and Potato held the other. Baby Whale sang the whole way home. And when his mother heard him, her own song came back.", "dur": 11.776, "words": [[0.055, 0.496], [0.496, 0.875], [0.875, 1.191], [1.191, 1.506], [1.796, 2.025], [2.025, 2.599], [2.599, 2.943], [2.943, 3.115], [3.115, 3.402], [4.753, 5.216], [5.216, 5.613], [5.613, 5.944], [5.944, 6.143], [6.143, 6.54], [6.54, 6.871], [6.871, 7.268], [8.291, 8.461], [8.461, 8.672], [8.672, 8.884], [8.884, 9.138], [9.138, 9.392], [9.392, 9.603], [10.035, 10.296], [10.296, 10.623], [10.623, 10.95], [10.95, 11.343], [11.343, 11.67]]}, "se_e2": {"text": "The lantern fish lit up, one by one. Baby Whale followed the lights and the music, and the whole sea came to listen.", "dur": 10.091, "words": [[0.072, 0.276], [0.276, 0.82], [0.82, 1.16], [1.16, 1.5], [1.5, 1.772], [2.253, 2.584], [2.584, 2.916], [2.916, 3.247], [4.577, 5.005], [5.005, 5.372], [5.372, 5.922], [5.922, 6.106], [6.106, 6.534], [6.534, 6.779], [6.779, 6.962], [6.962, 7.513], [7.994, 8.22], [8.22, 8.39], [8.39, 8.729], [8.729, 9.012], [9.012, 9.351], [9.351, 9.577], [9.577, 9.973]]}, "se_e3": {"text": "Peach held Potato. Potato held Baby Whale. And they swam out together, slowly, slowly, into the light.", "dur": 9.451, "words": [[0.054, 0.447], [0.447, 0.784], [0.784, 1.346], [2.386, 3.021], [3.021, 3.402], [3.402, 3.847], [3.847, 4.228], [4.867, 5.072], [5.072, 5.278], [5.278, 5.585], [5.585, 5.842], [5.842, 6.253], [6.614, 7.35], [7.601, 8.336], [8.546, 8.869], [8.869, 9.03], [9.03, 9.353]]}, "se_e4": {"text": "The lantern fish made a path of little lights, all the way home. And after that, they lit the kelp forest every single night.", "dur": 10.453, "words": [[0.084, 0.272], [0.272, 0.773], [0.773, 1.087], [1.087, 1.463], [1.463, 1.714], [1.714, 2.028], [2.028, 2.216], [2.216, 2.655], [2.655, 3.094], [3.645, 3.928], [3.928, 4.098], [4.098, 4.381], [4.381, 4.721], [5.985, 6.226], [6.226, 6.587], [6.587, 6.887], [7.353, 7.609], [7.609, 7.928], [7.928, 8.12], [8.12, 8.503], [8.503, 9.078], [9.078, 9.461], [9.461, 9.972], [9.972, 10.355]]}, "wo1": {"text": "The woods were tall and green and twinkly with fireflies. Three mushrooms stood by the path. A small one, a medium one, and a big one.", "dur": 11.904, "words": [[0.077, 0.292], [0.292, 0.723], [0.723, 1.01], [1.01, 1.441], [1.441, 1.728], [1.728, 2.23], [2.23, 2.518], [2.518, 3.164], [3.164, 3.451], [3.451, 4.24], [5.302, 5.646], [5.646, 6.219], [6.219, 6.563], [6.563, 6.849], [6.849, 7.021], [7.021, 7.308], [8.509, 8.731], [8.731, 9.12], [9.12, 9.398], [9.772, 9.994], [9.994, 10.496], [10.496, 10.774], [11.123, 11.256], [11.256, 11.389], [11.389, 11.555], [11.555, 11.721]]}, "wo2": {"text": "Then, all at once, the fireflies went out. Something big was rustling in the bushes.", "dur": 7.147, "words": [[0.086, 1.43], [1.83, 2.332], [2.332, 2.632], [2.632, 3.234], [3.37, 3.375], [3.375, 3.392], [3.392, 3.402], [3.402, 3.409], [4.365, 4.906], [4.906, 5.245], [5.245, 5.515], [5.515, 6.124], [6.124, 6.395], [6.395, 6.598], [6.598, 7.071]]}, "i_wo": {"text": "say hello.", "dur": 1.216, "words": [[0.043, 0.42], [0.42, 0.947]]}, "wo_ask": {"text": "Potato took a big breath. “Hello,” she said. “Are you all right in there?”", "dur": 5.803, "words": [[0.076, 0.571], [0.571, 0.818], [0.818, 1.017], [1.017, 1.264], [1.264, 1.561], [2.535, 3.228], [3.406, 3.661], [3.661, 3.98], [4.464, 4.638], [4.638, 4.812], [4.812, 5.03], [5.03, 5.29], [5.29, 5.464], [5.464, 5.682]]}, "wo_re": {"text": "The gBush stopped shaking.", "dur": 1.749, "words": [[0.101, 0.288], [0.288, 0.599], [0.599, 1.096], [1.096, 1.593]]}, "wo3": {"text": "Out came a great big furry Grumble. And he was shaking. “I am scared of the dark,” he said.", "dur": 7.808, "words": [[0.08, 0.387], [0.387, 0.755], [0.755, 1.0], [1.0, 1.43], [1.43, 1.737], [1.737, 2.166], [2.166, 2.718], [3.389, 3.59], [3.59, 3.79], [3.79, 3.991], [3.991, 4.393], [5.494, 5.709], [5.709, 5.869], [5.869, 6.244], [6.244, 6.405], [6.405, 6.566], [6.566, 6.941], [7.21, 7.425], [7.425, 7.694]]}, "wo4": {"text": "“The fireflies hid because I am so big. Now nobody can see the way home. Not me. Not the bunnies. Nobody.”", "dur": 10.304, "words": [[0.09, 0.291], [0.291, 1.03], [1.03, 1.365], [1.365, 1.835], [1.835, 2.104], [2.104, 2.305], [2.305, 2.641], [2.641, 2.977], [4.019, 4.304], [4.304, 4.872], [4.872, 5.157], [5.157, 5.441], [5.441, 5.612], [5.612, 5.896], [5.896, 6.238], [7.112, 7.479], [7.479, 7.786], [8.146, 8.5], [8.5, 8.678], [8.678, 9.091], [9.478, 10.157]]}, "o_wo_find": {"text": "find the fireflies.", "dur": 1.579, "words": [[0.133, 0.588], [0.588, 0.783], [0.783, 1.499]]}, "o_wo_make": {"text": "make their own light.", "dur": 1.451, "words": [[0.097, 0.454], [0.454, 0.692], [0.692, 0.99], [0.99, 1.347]]}, "wo_find": {"text": "They looked high, and they looked low. And there, inside a hollow log, were all the fireflies. “He is too big,” they whispered. “He will squash us.”", "dur": 12.139, "words": [[0.089, 0.428], [0.428, 0.937], [0.937, 1.361], [1.361, 1.701], [1.701, 2.04], [2.04, 2.549], [2.549, 2.973], [2.973, 3.312], [3.312, 3.737], [3.737, 4.415], [4.415, 4.754], [4.754, 5.433], [5.433, 5.857], [5.857, 6.197], [6.197, 6.621], [6.621, 6.875], [6.875, 7.808], [7.808, 8.148], [8.148, 8.402], [8.402, 8.826], [8.826, 9.25], [9.25, 9.59], [9.59, 10.268], [10.268, 10.608], [10.608, 11.032], [11.032, 11.71], [11.71, 12.05]]}, "wo_make": {"text": "They picked five glowing mushrooms, and put them in a jar. One, two, three, four, five.", "dur": 7.851, "words": [[0.083, 0.42], [0.42, 0.925], [0.925, 1.431], [1.431, 2.105], [2.105, 2.947], [2.947, 3.284], [3.284, 3.706], [3.706, 4.127], [4.127, 4.464], [4.464, 4.801], [4.801, 5.391], [5.391, 5.812], [5.812, 6.233], [6.233, 6.739], [6.739, 7.244], [7.244, 7.75]]}, "wo5": {"text": "It was only a little light. And the woods were very big.", "dur": 4.16, "words": [[0.088, 0.233], [0.233, 0.425], [0.425, 0.762], [0.762, 0.955], [0.955, 1.292], [1.292, 1.581], [2.258, 2.513], [2.513, 2.704], [2.704, 3.086], [3.086, 3.34], [3.34, 3.722], [3.722, 4.041]]}, "o_wo_gentle": {"text": "show the Grumble how to be gentle.", "dur": 2.517, "words": [[0.041, 0.335], [0.335, 0.511], [0.511, 1.039], [1.039, 1.332], [1.332, 1.567], [1.567, 1.861], [1.861, 2.389]]}, "o_wo_high": {"text": "let the Grumble hold the light up high.", "dur": 2.624, "words": [[0.077, 0.363], [0.363, 0.535], [0.535, 1.051], [1.051, 1.451], [1.451, 1.623], [1.623, 1.967], [1.967, 2.196], [2.196, 2.482]]}, "wo_e1": {"text": "The Grumble held out one finger, very, very still. One firefly landed on it. Then another. Then all of them.", "dur": 10.347, "words": [[0.089, 0.24], [0.24, 0.696], [0.696, 0.999], [0.999, 1.252], [1.252, 1.505], [1.505, 1.859], [2.115, 2.63], [2.818, 3.225], [3.225, 3.632], [4.681, 5.046], [5.046, 5.775], [5.775, 6.358], [6.358, 6.65], [6.65, 6.868], [7.586, 7.91], [7.91, 8.364], [9.11, 9.39], [9.39, 9.67], [9.67, 9.838], [9.838, 10.118]]}, "wo_e2": {"text": "The fireflies rode in the Grumble's fur, right up at the top. He stood as tall as he could. And everybody in the woods could see the way home.", "dur": 11.84, "words": [[0.078, 0.274], [0.274, 0.995], [0.995, 1.388], [1.388, 1.651], [1.651, 1.847], [1.847, 2.503], [2.503, 2.83], [3.353, 3.695], [3.695, 3.923], [3.923, 4.094], [4.094, 4.265], [4.265, 4.607], [5.651, 5.904], [5.904, 6.283], [6.283, 6.472], [6.472, 6.851], [6.851, 7.041], [7.041, 7.294], [7.294, 7.609], [8.606, 8.834], [8.834, 9.516], [9.516, 9.743], [9.743, 9.913], [9.913, 10.254], [10.254, 10.539], [10.539, 10.823], [10.823, 10.993], [10.993, 11.277], [11.277, 11.618]]}, "wo_e3": {"text": "The Grumble tiptoed down the path and planted the mushrooms, one by one, as softly as he could. The fireflies saw how gentle he was. And they all came back.", "dur": 13.995, "words": [[0.08, 0.263], [0.263, 0.813], [0.813, 1.362], [1.362, 1.728], [1.728, 1.911], [1.911, 2.216], [2.216, 2.461], [2.461, 3.01], [3.01, 3.193], [3.193, 3.803], [4.325, 4.643], [4.643, 4.962], [4.962, 5.28], [5.796, 6.019], [6.019, 6.616], [6.616, 6.839], [6.839, 7.138], [7.138, 7.51], [8.856, 9.071], [9.071, 9.856], [9.856, 10.213], [10.213, 10.57], [10.57, 11.212], [11.212, 11.498], [11.498, 11.783], [12.542, 12.763], [12.763, 12.984], [12.984, 13.26], [13.26, 13.592], [13.592, 13.868]]}, "wo_e4": {"text": "The Grumble lifted the jar up high. Peach and Potato led the way, and the bunnies held on to his fur. It was the brightest parade the woods had ever seen.", "dur": 13.355, "words": [[0.056, 0.223], [0.223, 0.724], [0.724, 1.169], [1.169, 1.336], [1.336, 1.726], [1.726, 1.948], [1.948, 2.226], [3.505, 3.993], [3.993, 4.272], [4.272, 4.97], [4.97, 5.318], [5.318, 5.527], [5.527, 5.876], [6.43, 6.679], [6.679, 6.866], [6.866, 7.302], [7.302, 7.676], [7.676, 7.926], [7.926, 8.175], [8.175, 8.486], [8.486, 8.798], [9.933, 10.114], [10.114, 10.355], [10.355, 10.535], [10.535, 11.137], [11.137, 11.618], [11.618, 11.799], [11.799, 12.16], [12.16, 12.461], [12.461, 12.762], [12.762, 13.123]]}, "wo_h": {"text": "And the Grumble was never scared of the dark again. He was too busy being the light.", "dur": 6.421, "words": [[0.083, 0.321], [0.321, 0.5], [0.5, 1.035], [1.035, 1.273], [1.273, 1.631], [1.631, 2.047], [2.047, 2.226], [2.226, 2.404], [2.404, 2.821], [2.821, 3.178], [4.193, 4.436], [4.436, 4.679], [4.679, 4.983], [4.983, 5.347], [5.347, 5.772], [5.772, 5.954], [5.954, 6.318]]}, "k_peach_pirate": {"text": "Peach sang a pirate song.", "dur": 1.813, "words": [[0.071, 0.447], [0.447, 0.716], [0.716, 0.931], [0.931, 1.362], [1.362, 1.63]]}, "k_peach_princess": {"text": "Peach did a royal wave.", "dur": 2.005, "words": [[0.07, 0.48], [0.48, 0.772], [0.772, 1.006], [1.006, 1.415], [1.415, 1.766]]}, "k_peach_fairy": {"text": "Peach waved her magic wand.", "dur": 2.389, "words": [[0.052, 0.539], [0.539, 1.027], [1.027, 1.306], [1.306, 1.863], [1.863, 2.28]]}, "k_peach_unicorn": {"text": "Peach galloped in a rainbow.", "dur": 2.069, "words": [[0.071, 0.477], [0.477, 0.942], [0.942, 1.174], [1.174, 1.406], [1.406, 1.928]]}, "k_peach_doctor": {"text": "Peach listened with her stethoscope.", "dur": 2.688, "words": [[0.05, 0.544], [0.544, 1.109], [1.109, 1.391], [1.391, 1.673], [1.673, 2.591]]}, "k_peach_dragon": {"text": "Peach did her tiniest roar.", "dur": 2.155, "words": [[0.074, 0.501], [0.501, 0.806], [0.806, 1.051], [1.051, 1.661], [1.661, 2.028]]}, "k_peach_bee": {"text": "Peach buzzed round and round.", "dur": 2.197, "words": [[0.05, 0.511], [0.511, 0.906], [0.906, 1.367], [1.367, 1.63], [1.63, 2.091]]}, "k_peach_chef": {"text": "Peach cooked something yummy.", "dur": 1.771, "words": [[0.07, 0.471], [0.471, 0.814], [0.814, 1.272], [1.272, 1.616]]}, "k_peach_astronaut": {"text": "Peach did a slow moon jump.", "dur": 2.005, "words": [[0.071, 0.443], [0.443, 0.708], [0.708, 0.92], [0.92, 1.239], [1.239, 1.557], [1.557, 1.929]]}, "k_peach_mermaid": {"text": "Peach blew a great big bubble.", "dur": 2.048, "words": [[0.068, 0.425], [0.425, 0.731], [0.731, 0.936], [0.936, 1.293], [1.293, 1.548], [1.548, 1.905]]}, "k_peach_superhero": {"text": "Peach zoomed to the rescue.", "dur": 2.069, "words": [[0.053, 0.496], [0.496, 0.938], [0.938, 1.191], [1.191, 1.38], [1.38, 1.949]]}, "k_peach_kitty": {"text": "Peach purred, and gave a cuddle.", "dur": 2.133, "words": [[0.075, 0.54], [0.54, 0.94], [1.134, 1.294], [1.294, 1.533], [1.533, 1.692], [1.692, 1.971]]}, "k_potato_pirate": {"text": "Potato sang a pirate song.", "dur": 2.048, "words": [[0.058, 0.605], [0.605, 0.879], [0.879, 1.098], [1.098, 1.536], [1.536, 1.81]]}, "k_potato_princess": {"text": "Potato did a royal wave.", "dur": 2.219, "words": [[0.054, 0.703], [0.703, 1.027], [1.027, 1.287], [1.287, 1.741], [1.741, 2.13]]}, "k_potato_fairy": {"text": "Potato waved her magic wand.", "dur": 2.667, "words": [[0.054, 0.771], [0.771, 1.273], [1.273, 1.559], [1.559, 2.132], [2.132, 2.562]]}, "k_potato_unicorn": {"text": "Potato galloped in a rainbow.", "dur": 2.453, "words": [[0.075, 0.715], [0.715, 1.227], [1.227, 1.483], [1.483, 1.739], [1.739, 2.315]]}, "k_potato_doctor": {"text": "Potato listened with her stethoscope.", "dur": 2.901, "words": [[0.055, 0.759], [0.759, 1.323], [1.323, 1.605], [1.605, 1.886], [1.886, 2.802]]}, "k_potato_dragon": {"text": "Potato did her tiniest roar.", "dur": 2.411, "words": [[0.055, 0.697], [0.697, 1.019], [1.019, 1.276], [1.276, 1.919], [1.919, 2.304]]}, "k_potato_bee": {"text": "Potato buzzed round and round.", "dur": 2.453, "words": [[0.053, 0.732], [0.732, 1.139], [1.139, 1.614], [1.614, 1.885], [1.885, 2.36]]}, "k_potato_chef": {"text": "Potato cooked something yummy.", "dur": 2.048, "words": [[0.053, 0.67], [0.67, 1.039], [1.039, 1.532], [1.532, 1.902]]}, "k_potato_astronaut": {"text": "Potato did a slow moon jump.", "dur": 2.283, "words": [[0.058, 0.619], [0.619, 0.899], [0.899, 1.123], [1.123, 1.46], [1.46, 1.796], [1.796, 2.189]]}, "k_potato_mermaid": {"text": "Potato blew a great big bubble.", "dur": 2.432, "words": [[0.072, 0.642], [0.642, 0.983], [0.983, 1.211], [1.211, 1.61], [1.61, 1.895], [1.895, 2.293]]}, "k_potato_superhero": {"text": "Potato zoomed to the rescue.", "dur": 2.517, "words": [[0.058, 0.748], [0.748, 1.232], [1.232, 1.508], [1.508, 1.715], [1.715, 2.336]]}, "k_potato_kitty": {"text": "Potato purred, and gave a cuddle.", "dur": 2.517, "words": [[0.072, 0.772], [0.772, 1.192], [1.52, 1.68], [1.68, 1.921], [1.921, 2.082], [2.082, 2.363]]}};
 const RATE = 1.07; // narration speed
 const nar = new Audio(); nar.defaultPlaybackRate = nar.playbackRate = RATE; nar.preservesPitch = true; let token = 0, last = null, thumbs = {};
 const storyEl = $('story'), cardsEl = $('cards');
-const wait = (s, my) => new Promise((res, rej) => setTimeout(() => my === token ? res() : rej('cancel'), s * 1000));
+const wait = (s, my) => new Promise((res, rej) => setTimeout(() => my === token ? res() : rej('cancel'), s * (FAST ? 40 : 1000)));
+const norm = w => w.toLowerCase().replace(/[^a-z]/g, '');
+const cues = map => (i, w) => { const f = map[norm(w)]; f && f(i); };
+const titleOf = id => { const t = CLIPS[id].text.replace(/[.!]$/, ''); return t[0].toUpperCase() + t.slice(1); };
 
 // read one clip aloud and light up each word as it is spoken
 function say(id, my, o = {}) {
@@ -700,37 +937,38 @@ function speak(id, spans, my, cue) {
   skipNow = false;
   const clip = CLIPS[id]; let real = true, t0 = performance.now(), done = -1;
   spans.forEach(s => s.classList.remove('now', 'said'));
+  if (FAST) { spans.forEach((s, i) => { s.classList.add('said'); cue && cue(i, s.textContent); }); return new Promise((res, rej) => setTimeout(() => my === token ? res() : rej('cancel'), 60)); }
   nar.pause(); nar.src = 'audio/' + id + '.mp3'; nar.muted = !soundOn;
   const p = nar.play(); if (p && p.catch) p.catch(() => { real = false; t0 = performance.now(); });
   return new Promise((res, rej) => {
-    (function tick() {
+    (function tickWords() {
       if (my !== token) { nar.pause(); return rej('cancel'); }
       const t = real ? nar.currentTime : (performance.now() - t0) / 1000 * RATE;
-      clip.words.forEach(([a, b], i) => { spans[i].classList.toggle('now', t >= a && t < b); spans[i].classList.toggle('said', t >= b); if (t >= a && i > done) { done = i; cue && cue(i); } });
+      clip.words.forEach(([a, b], i) => { spans[i].classList.toggle('now', t >= a && t < b); spans[i].classList.toggle('said', t >= b); if (t >= a && i > done) { done = i; cue && cue(i, spans[i].textContent); } });
       if (skipNow) { nar.pause(); spans.forEach(sp => { sp.classList.remove('now'); sp.classList.add('said'); }); return res(); }
-      if ((real && nar.ended) || t > clip.dur + .2) { spans.forEach(s => { s.classList.remove('now'); s.classList.add('said'); }); return setTimeout(() => my === token ? res() : rej('cancel'), 350); }
-      requestAnimationFrame(tick);
+      if ((real && nar.ended) || t > clip.dur + .2) { spans.forEach(s => { s.classList.remove('now'); s.classList.add('said'); }); for (let i = done + 1; i < spans.length; i++) cue && cue(i, spans[i].textContent); return setTimeout(() => my === token ? res() : rej('cancel'), 350); }
+      requestAnimationFrame(tickWords);
     })();
   });
 }
 function blank() { const b = document.createElement('span'); b.className = 'blank'; b.textContent = '?'; storyEl.append(' ', b); return b; }
 
-// picture cards that rise up; tap one to fill the blank
-function pick(opts, my, big, lead) {
-  cardsEl.classList.toggle('big', !!big);
-  cardsEl.innerHTML = opts.map((o, i) => `<button class="card" type="button" style="--i:${i}" data-i="${i}"><b>${o.title}</b><img alt="" src="${o.img[0]}"></button>`).join('');
+// picture cards that rise up; tap one to fill the blank. Story choices are read aloud, one card at a time.
+function pick(opts, my, mode, lead) {
+  cardsEl.className = 'cards' + (mode ? ' ' + mode : '');
+  cardsEl.innerHTML = opts.map((o, i) => `<button class="card" type="button" style="--i:${i}" data-i="${i}"><b>${o.title || titleOf(o.clip)}</b><img alt="" src="${o.img[0]}"></button>`).join('');
   const imgs = [...cardsEl.querySelectorAll('img')]; let beat = 0; clearInterval(pick.dance);
   pick.dance = setInterval(() => { beat++; imgs.forEach((im, i) => { im.src = opts[i].img[(beat + i) % 2]; }); }, 420);
   cardsEl.hidden = false; sfx.whoosh();
-  // once the sentence is read, she reads each choice aloud while its card lights up
   const cards = [...cardsEl.querySelectorAll('.card')]; let picked = false;
   const nap = s => new Promise(r => setTimeout(r, s * 1000));
   (async () => {
+    if (FAST) return;
     try { await lead; } catch (e) { return; }
     for (let round = 0; round < 3; round++) {
       for (let i = 0; i < opts.length; i++) {
         if (picked || my !== token) return;
-        const cl = CLIPS[opts[i].clip]; if (!cl) continue;
+        const cl = CLIPS[opts[i].clip]; if (!cl || mode === 'grid') continue;
         cards.forEach((c, j) => c.classList.toggle('reading', j === i));
         nar.pause(); nar.src = 'audio/' + opts[i].clip + '.mp3'; nar.muted = !soundOn; const p = nar.play(); if (p && p.catch) p.catch(() => {});
         await nap(cl.dur / RATE + .35);
@@ -741,12 +979,13 @@ function pick(opts, my, big, lead) {
   })();
   return new Promise((res, rej) => {
     const stop = setInterval(() => { if (my !== token) { clearInterval(stop); cardsEl.hidden = true; rej('cancel'); } }, 200);
-    cardsEl.onclick = e => {
-      const c = e.target.closest('.card'); if (!c) return;
+    const choose = c => {
       cardsEl.onclick = null; clearInterval(stop); picked = true; nar.pause(); cards.forEach(x => x.classList.remove('reading')); sfx.pop(); skipNow = true;
-      cardsEl.querySelectorAll('.card').forEach(x => x.classList.add(x === c ? 'picked' : 'dropped'));
-      setTimeout(() => { cardsEl.hidden = true; my === token ? res(opts[+c.dataset.i]) : rej('cancel'); }, 450);
+      cards.forEach(x => x.classList.add(x === c ? 'picked' : 'dropped'));
+      setTimeout(() => { cardsEl.hidden = true; clearInterval(pick.dance); my === token ? res(opts[+c.dataset.i]) : rej('cancel'); }, FAST ? 30 : 450);
     };
+    cardsEl.onclick = e => { const c = e.target.closest('.card'); if (c) choose(c); };
+    if (AUTO.length) setTimeout(() => choose(cards[Math.min(AUTO.shift(), cards.length - 1)]), FAST ? 40 : 2500);
   });
 }
 const tcam = new THREE.PerspectiveCamera(30, .8, .1, 60);
@@ -754,99 +993,262 @@ function thumb(obj, cy, dist) {
   const p = obj.getWorldPosition(new THREE.Vector3());
   tcam.position.set(p.x + dist * .22, p.y + cy + dist * .12, p.z + dist); tcam.lookAt(p.x, p.y + cy, p.z);
   renderer.setPixelRatio(1); renderer.setSize(240, 300, false); renderer.render(scene, tcam);
-  const url = renderer.domElement.toDataURL('image/jpeg', .85);
-  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2)); resize(); return url;
+  const url = renderer.domElement.toDataURL('image/jpeg', .8);
+  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2)); resize(); renderer.render(scene, camera); return url;
 }
 // every card picture is two frames, so the choices dance
 function two(obj, fn, lift = .16, tilt = .09) { const a = fn(), y = obj.position.y, z = obj.rotation.z; obj.position.y += lift; obj.rotation.z += tilt; const b = fn(); obj.position.y = y; obj.rotation.z = z; return [a, b]; }
-const shot1 = { castle: () => thumb(castle, 6.2, 30), peach: () => thumb(peach.root, 1.75, 6.8), potato: () => thumb(potato.root, 1.1, 4.6), crab: () => thumb(crab, .7, 3.6) };
-const shot = { castle: () => two(castle, shot1.castle, .25, .03), peach: () => two(peach.root, shot1.peach), potato: () => two(potato.root, shot1.potato), crab: () => two(crab, shot1.crab, .22, .15) };
+const snap2 = (obj, cy, dist) => { const v = obj.visible; obj.visible = true; const r = two(obj, () => thumb(obj, cy, dist)); obj.visible = v; return r; };
+const shot = { castle: () => two(castle, () => thumb(castle, 6.2, 30), .25, .03), peach: () => two(peach.root, () => thumb(peach.root, 1.75, 6.8)), potato: () => two(potato.root, () => thumb(potato.root, 1.1, 4.6)) };
+const lightWindows = on => wins.forEach(f => f(on));
+function resetWorld() {
+  dress('peach', null, true); dress('potato', null, true); peach.root.visible = potato.root.visible = false;
+  cardsEl.hidden = true; $('curtain').classList.remove('on');
+  resetCandy(); resetMoon(); resetSea(); resetWoods();
+  setCastle('stone'); castle.scale.setScalar(2.75); castle.userData.b = null; lightWindows(false); setPage('blank');
+}
 function makeThumbs() {
   setPage('blank');
-  for (const who of ['peach', 'potato']) { const c = girls[who]; put(c, 0, 2.6); girls[who === 'peach' ? 'potato' : 'peach'].root.visible = false; for (const id in COSTUMES[who]) { dress(who, id, true); thumbs[id] = shot[who](); } }
+  for (const who of ['peach', 'potato']) { const c = girls[who]; put(c, 0, 2.6); girls[who === 'peach' ? 'potato' : 'peach'].root.visible = false; for (const id in COSTUMES) { dress(who, id, true); thumbs[who + id] = shot[who](); } }
   peach.root.visible = potato.root.visible = false; setPage('field');
   for (const k in CASTLES) if (k !== 'stone') { setCastle(k); thumbs[k] = shot.castle(); }
   resetWorld();
+  [['candy', lighthouse, 1.4, 16], ['moon', moonRock, 2.6, 14], ['sea', whale, -.6, 14], ['woods', sizeMush[2], 2.8, 14]].forEach(([w, o, cy, d]) => { setPage(w); thumbs['d_' + w] = two(o, () => thumb(o, cy, d), .3, 0); });
+  setPage('blank');
 }
-function resetWorld() {
-  dress('peach', null, true); dress('potato', null, true); peach.root.visible = potato.root.visible = false;
-  toffee.visible = true; cardsEl.hidden = true; $('curtain').classList.remove('on');
-  crab.position.copy(crabHome); crab.rotation.set(0, -.75, 0); crab.scale.setScalar(1); crab.userData.b = null;
-  setCastle('stone'); castle.scale.setScalar(2.75); castle.userData.b = null; setPage('blank');
-}
-const costumeCards = who => Object.entries(COSTUMES[who]).map(([id, c]) => ({ id, title: c.label, img: thumbs[id], clip: 'c_' + id }));
+const costumeCards = who => Object.keys(COSTUMES).map(id => ({ id, title: COSTUMES[id].label, img: thumbs[who + id] }));
 function popIn(c) { c.root.visible = true; sfx.pop(); wobble(c.root, .4, .7); burst(headPos(c), 12, { shape: 'ball', colors: ['#ffffff', '#ffd84d'], up: 2, spread: 2.5, size: .7 }); }
-async function turnPage(name, my, arrange) { $('curtain').classList.add('on'); await wait(.35, my); setPage(name); arrange(); $('curtain').classList.remove('on'); await wait(.25, my); }
+async function turnPage(name, my, arrange) { $('curtain').classList.add('on'); await wait(.35, my); setPage(name); arrange && arrange(); $('curtain').classList.remove('on'); await wait(.25, my); }
+const land = c => { c.root.position.y = 0; c.home.y = 0; c.root.userData.b = null; };
+const bothJump = () => { jump(peach.root, .5, .45); jump(potato.root, .4, .45); sfx.giggle(); };
 
-// what happens after each idea: lines to read, with the action playing while or after she reads
-const floatAll = () => { sfx.whoosh(); [peach.root, potato.root, crab, ...drops].forEach((o, i) => { const b = base(o); anim(5, k => { o.position.y = b.p.y + Math.sin(k * Math.PI) * (1.3 + (i % 3) * .3); o.rotation.z = b.r.z + Math.sin(k * 9 + i) * .25 * Math.sin(k * Math.PI); }); }); };
-const beeCircle = () => new Promise(res => { sfx.buzz(2.6); const h = potato.home.clone(); anim(2.6, k => { const a = k * Math.PI * 6, m = Math.min(1, Math.sin(k * Math.PI) * 2.5);
-  potato.root.position.set(THREE.MathUtils.lerp(h.x, crab.position.x + Math.cos(a) * 1.3, m), m * 1.5, THREE.MathUtils.lerp(h.z, crab.position.z + Math.sin(a) * 1.3, m)); stalks.forEach(st => st.rotation.z = Math.sin(a) * .5); },
-  () => { potato.root.position.copy(h); stalks.forEach(st => st.rotation.z = 0); res(); }); });
-const crabDance = () => { sfx.tada(); const b = base(crab); anim(2.8, k => { crab.position.x = b.p.x + Math.sin(k * 25) * .3 * (1 - k); crab.position.y = b.p.y + Math.abs(Math.sin(k * 25)) * .3 * (1 - k); }); snap(8); };
-const sitDown = () => { sfx.bonk(); wobble(crab, .5, 1); };
-const RESULT = {
-  pirate: [{ say: 'rp1', during: () => spin(crab, 4, 3.4) }, { say: 'rp2', then: sitDown }],
-  princess: [{ say: 'rq1', then: () => { sfx.fanfare(); jump(peach.root, .4, .4); }, pause: 1.1 }, { say: 'rq2', during: () => after(1.2, () => { jump(crab, 2.2, .9); sfx.boing(); }) }, { say: 'rq3', during: () => wobble(crab, .2, .8) }],
-  fairy: [{ say: 'rf1', then: () => { sfx.sparkle(); jump(peach.root, .5, .5); burst(headPos(peach), 24, { shape: 'ball', colors: ['#ffffff', '#ffd84d'], up: 2, spread: 5, g: 1, life: 2.5, size: .7 }); }, pause: .8 }, { say: 'rf2', during: floatAll }],
-  dragon: [{ say: 'rd1', then: () => COSTUMES.potato.dragon.tap(potato), pause: 1.4 }, { say: 'rd2', during: () => after(1.8, () => { wobble(crab, .2, .8); sfx.hehe(); }) }],
-  bee: [{ say: 'rb1', then: beeCircle }, { say: 'rb2', then: sitDown }],
-  chef: [{ say: 'rc1', then: () => { sfx.ding(); jump(potato.root, .4, .4); burst(headPos(potato), 14, { up: 3, spread: 2 }); }, pause: .8 }, { say: 'rc2', then: () => { sfx.nom(); snap(5); wobble(crab, .15, 1); }, pause: 1.1 }, { say: 'rc3' }],
-  kind: [{ say: 'rk1', during: () => { [peach.root, potato.root].forEach(o => sway(o, .3, 1.6)); sfx.twang(); after(.9, sfx.twang); }, then: () => { sfx.pop(); toffee.visible = false; burst(toffee.getWorldPosition(new THREE.Vector3()), 30, { up: 4, spread: 4 }); }, pause: .7 }, { say: 'rk2', during: crabDance }]
-};
+// "So Peach and Potato decided to ...": her costume idea, her sister's, or a plain kind idea
+async function firstIdea(my, plainClip, obj, cy, dist) {
+  await say('p7', my, { fresh: true }); const b = blank();
+  const o = await pick([
+    { who: 'peach', clip: 'i_' + wearing.peach, img: shot.peach() },
+    { who: 'potato', clip: 'i_' + wearing.potato, img: shot.potato() },
+    { plain: true, clip: plainClip, img: snap2(obj, cy, dist) }], my);
+  await say(o.clip, my, { into: b }); await wait(.4, my);
+  if (o.who) { const l = say('k_' + o.who + '_' + wearing[o.who], my, { fresh: true }); COSTUMES[wearing[o.who]].tap(girls[o.who]); await l; await wait(.8, my); }
+  return o;
+}
+async function choose(my, lead, opts) {
+  await say(lead, my, { fresh: true }); const b = blank();
+  const o = await pick(opts.map(([id, clip, obj, cy, dist]) => ({ id, clip, img: snap2(obj, cy, dist) })), my);
+  await say(o.clip, my, { into: b }); await wait(.4, my); return o.id;
+}
+
+/* ---------- Candy Island: the crab on the bridge ---------- */
+const overBridge = (o, toX, dur, z = 2.5) => new Promise(res => { const f = o.position.clone(); o.userData.b = null; anim(dur, k => { const x = f.x + (toX - f.x) * k; o.position.set(x, bridgeY(x) + Math.abs(Math.sin(k * 14)) * .35, f.z + (z - f.z) * Math.min(1, k * 3)); }, res); });
+async function candyStory(my) {
+  await turnPage('candy', my, () => { put(peach, -8, 2.4); put(potato, -9.6, 3.1); });
+  const walks = Promise.all([walk(peach, -.8, 2.4, 2.8), walk(potato, 1.1, 3.1, 3.2)]);
+  await say('p4', my, { fresh: true, cue: cues({ pink: () => drops[0].userData.tap(), yellow: () => drops[1].userData.tap(), green: () => drops[2].userData.tap(), blue: () => drops[3].userData.tap(), purple: () => drops[4].userData.tap() }) });
+  await walks;
+  await say('ca2', my, { fresh: true, cue: cues({ crying: () => { sfx.sad(); wobble(drops[4], .3, 1); const p = wpos(drops[4]); p.y += .4; burst(p, 8, { shape: 'ball', colors: ['#7fd4ff'], up: 1.5, spread: 1.2, g: 6, life: 1 }); }, family: () => family.forEach((d, i) => after(i * .15, () => jump(d, .6, .5))) }) });
+  await say('ca3', my, { fresh: true, cue: cues({ pinch: () => crab.userData.tap() }) });
+  crab.userData.tap(); await say('p6', my);
+  const c1 = await firstIdea(my, 'i_ca', crab, .7, 3.6);
+  if (c1.plain) { await Promise.all([walk(peach, 4.3, 2.3, 1.6), walk(potato, 5.2, 3.3, 1.8)]); await say('ca_ask', my, { fresh: true }); wobble(crab, .2, .6); }
+  else { await say('ca_re', my); sfx.bonk(); wobble(crab, .5, 1); }
+  await wait(.5, my);
+  await say('ca5', my, { fresh: true, cue: cues({ toffee: () => { sfx.twang(); jump(crab, .25, .3); snap(1); } }) });
+  let n = 0; const count = () => { sfx.note(n++); snap(1); burst(P3(crab.position.x, 2.2, crab.position.z), 1, { shape: 'disc', colors: ['#ffd84d'], up: 2, spread: .4, g: 3, life: 1, size: 2 }); };
+  await say('ca6', my, { cue: cues({ one: count, two: count, three: count }) });
+  const c2 = await choose(my, 'dec2', [['pull', 'o_ca_pull', crab, .7, 3.6], ['drops', 'o_ca_drops', drops[2], .3, 3.2]]);
+  if (c2 === 'pull') {
+    await Promise.all([walk(peach, 5.5, 2.8, 1.4), walk(potato, 4.5, 3.2, 1.6)]);
+    let k = 0; const tug = () => { k++; [peach.root, potato.root].forEach(o => sway(o, .25, .5)); sfx.twang(); if (k === 3) after(.35, () => { sfx.pop(); toffee.visible = false; burst(wpos(toffee), 30, { up: 4, spread: 4 }); jump(peach.root, .6, .5); jump(potato.root, .5, .5); sfx.giggle(); }); };
+    await say('ca_pull', my, { fresh: true, cue: cues({ one: tug, two: tug, three: tug }) });
+  } else {
+    const l = say('ca_drops', my, { fresh: true });
+    for (let i = 0; i < 5; i++) { sfx.note(i); await glide(drops[i], P3(5.1 + i * .36, 0, 3.5 + (i % 2) * .5), .45, .7); toffee.scale.multiplyScalar(.72); sfx.nom(); }
+    toffee.visible = false; sfx.hehe(); wobble(crab, .2, .8); await l;
+  }
+  await wait(.6, my);
+  await say('ca7', my, { fresh: true, cue: cues({ clapped: () => { snap(6); sfx.tada(); const b = base(crab); anim(2.4, k => { crab.position.x = b.p.x + Math.sin(k * 25) * .25 * (1 - k); crab.position.y = b.p.y + Math.abs(Math.sin(k * 25)) * .3 * (1 - k); }); } }) });
+  const c3 = await choose(my, 'ca8', [['come', 'o_ca_come', crab, .7, 3.6], ['all', 'o_ca_all', family[1], .3, 4.5]]);
+  const cheer = () => { family.forEach((d, i) => after(i * .12, () => jump(d, .8, .5))); sfx.tada(); burst(P3(12, 3.5, 2.5), 40, { up: 3, spread: 6, g: 4, life: 2.2 }); };
+  const across = () => Promise.all([walk(peach, 10.2, 2.5, 3.6, bridgeY), walk(potato, 9.2, 2.5, 3.9, bridgeY)]);
+  let go;
+  if (c2 === 'pull' && c3 === 'come') {
+    await say('ca_e1', my, { fresh: true, cue: cues({ back: () => { crab.attach(drops[4]); glide(drops[4], P3(0, 1, 0), .6, .8); sfx.boing(); }, marched: () => { go = Promise.all([crabCross(4), across()]); }, cheered: cheer }) });
+  } else if (c2 === 'pull') {
+    await say('ca_e2', my, { fresh: true, cue: cues({ sign: () => { jump(sign, .6, .5); sfx.ding(); burst(P3(5.5, 2.2, 1.1), 16, { up: 3, spread: 2 }); glide(crab, P3(6, 0, 4.3), .7, .4); }, did: () => { snap(4); go = (async () => { for (let i = 0; i < 5; i++) { sfx.note(i); overBridge(drops[i], 11.4 + i * .45, 1.8, 2 + (i % 2)); await sleep(.35); } await across(); cheer(); })(); } }) });
+  } else if (c3 === 'come') {
+    await say('ca_e3', my, { fresh: true, cue: cues({ climbed: () => drops.forEach((d, i) => { crab.attach(d); after(i * .12, () => { glide(d, P3(i === 4 ? 0 : (i % 2 ? .28 : -.28), i === 4 ? 1.8 : .95 + Math.floor(i / 2) * .42, 0), .5, .8); sfx.note(i); }); }), carried: () => { go = Promise.all([crabCross(4.5), across()]).then(cheer); } }) });
+  } else {
+    await say('ca_e4', my, { fresh: true, cue: cues({ pile: () => { pile.visible = true; sfx.sparkle(); burst(wpos(pile), 24, { up: 3, spread: 3 }); glide(crab, P3(7.6, bridgeY(7.6), 2.5), .8, .3); }, shared: () => { go = (async () => { family.forEach((d, i) => overBridge(d, 9.5 + i * .5, 1.6, 2.1 + i * .35)); drops.forEach((d, i) => after(i * .2, () => { sfx.note(i); overBridge(d, 6.3 + i * .25, 1.4, 1.9 + (i % 3) * .45); })); await Promise.all([walk(peach, 5.4, 2.2, 2), walk(potato, 4.7, 3.3, 2.2)]); sfx.nom(); cheer(); })(); } }) });
+  }
+  await go; await wait(1.6, my);
+}
+
+/* ---------- The Moon: the littlest star ---------- */
+async function moonStory(my) {
+  await turnPage('moon', my, () => { peach.root.visible = potato.root.visible = false; rocket.position.y = 14; });
+  let line = say('mo0', my, { fresh: true }); sfx.whoosh();
+  await glide(rocket, P3(-4.6, 0, .8), 2.6); sfx.bonk(); burst(P3(-4.6, .3, 1.8), 14, { shape: 'ball', colors: ['#e8e6f2'], up: 1.5, spread: 4, size: 1.3 });
+  put(peach, -3.2, 2.4); put(potato, -2.3, 3.2); popIn(peach); popIn(potato); await line;
+  const bounce = x => Math.abs(Math.sin(x * 1.3)) * .55;
+  line = say('mo1', my, { fresh: true }); await Promise.all([walk(peach, -.4, 2.4, 2.6, bounce), walk(potato, 1.2, 3.2, 3, bounce), line]); land(peach); land(potato);
+  await say('mo2', my, { fresh: true, cue: cues({ crying: () => { sfx.sad(); wobble(moonRock, .08, .6); }, star: () => glide(twinkle, P3(6, .65, 1.9), .8, .4) }) });
+  const c1 = await firstIdea(my, 'i_mo', twinkle, .1, 3);
+  if (c1.plain) { await Promise.all([walk(peach, 4, 2.7, 1.6), walk(potato, 5, 3.4, 1.8)]); await say('mo_ask', my, { fresh: true }); await wait(.8, my); jump(twinkle, .25, .4); }
+  else { await say('mo_re', my); jump(twinkle, .3, .4); tone(880, { d: .3, vol: .2 }); }
+  await wait(.4, my); lookTo = 4.8;
+  await say('mo3', my, { fresh: true, cue: cues({ look: () => sStars.forEach((s, i) => after(i * .1, () => { if (s.visible) { wobble(s, .5, .5); sfx.note(i); } })) }) });
+  await say('mo4', my, { cue: cues({ missing: () => { const s = sStars[GAP]; anim(1.4, k => { s.visible = Math.sin(k * 22) > 0; }, () => { s.visible = false; }); sfx.sad(); } }) });
+  const c2 = await choose(my, 'dec2', [['rocks', 'o_mo_rocks', rocks[0], .2, 4], ['comet', 'o_mo_comet', comet, .2, 5.5]]);
+  const top = P3(7.3, .45 + 5 * .78 + .3, 1.4);
+  if (c2 === 'rocks') {
+    await Promise.all([walk(peach, 5.4, 2.7, 1.4), walk(potato, 6.3, 3.5, 1.6)]);
+    let n = 0; const stack = () => { const i = n++; if (i > 4) return; sfx.note(i); jump(peach.root, .3, .3); glide(rocks[i], P3(7.3, .4 + i * .78, 1.4), .5, 1.2); };
+    await say('mo_rocks', my, { fresh: true, cue: cues({ rock: stack, rocks: stack, five: stack }) });
+    await sleep(.6); sfx.boing(); await glide(twinkle, top, .9, 1.5);
+  } else {
+    await Promise.all([walk(peach, 6.2, 1.8, 1.6), walk(potato, 7, 2.7, 1.8)]);
+    await say('mo_comet', my, { fresh: true, cue: cues({ hummed: () => [392, 440, 392, 330].forEach((f, i) => tone(f, { d: .28, at: i * .3, vol: .18 })), eye: () => { cometShut.forEach(e => e.visible = false); cometOpen.forEach(e => e.visible = true); wobble(comet, .2, .8); sfx.hehe(); } }) });
+    await sleep(.5); sfx.boing(); await glide(twinkle, P3(9.2, 1.8, -1.2), .8, 1.2); comet.attach(twinkle);
+    sfx.whoosh(); await glide(comet, P3(7.6, 4, 0), 1.6, .5);
+  }
+  await say('mo5', my, { fresh: true, cue: cues({ out: () => sfx.sad() }) });
+  const c3 = await choose(my, 'p7', [['hug', 'o_mo_hug', twinkle, .1, 3.2], ['stars', 'o_mo_stars', sStars[5], .4, 10]]);
+  const toSky = async (dur = 1.8, arc = 1.5) => { moon.attach(twinkle); sfx.sparkle(); await glide(twinkle, gapPos(), dur, arc); sStars.forEach((s, i) => after(i * .06, () => wobble(s, .6, .6))); sfx.tada(); burst(gapPos(), 30, { shape: 'ball', colors: ['#fff27a', '#ffffff'], up: 2, spread: 5, g: 2, life: 2 }); };
+  const hug = () => { jump(peach.root, .9, .6); jump(potato.root, .8, .6); burst(wpos(twinkle), 12, { shape: 'heart', colors: ['#ff5fa2', '#ffb8dc'], up: 2, spread: 2.5, g: 2, life: 1.8 }); sfx.giggle(); after(.5, () => { lightTwinkle('#ff8fc7'); sfx.sparkle(); }); };
+  let shone = false; const shine = () => { if (shone) return; shone = true; sStars.forEach((s, i) => after(i * .1, () => { if (s.visible) { wobble(s, .6, .5); sfx.note(i); burst(wpos(s), 2, { shape: 'ball', colors: ['#fff27a'], up: -2, spread: 1, g: 3, life: 1.2 }); } })); after(1, () => lightTwinkle('#ffd84d')); };
+  const orbit = () => new Promise(res => { sfx.whoosh(); const c0 = comet.position.clone(); anim(2.8, k => { const a = k * Math.PI * 2; comet.position.set(c0.x + Math.sin(a) * 7, c0.y + Math.sin(a * .5) * 3.5, c0.z - (1 - Math.cos(a)) * 4); }, res); });
+  let go;
+  if (c2 === 'rocks' && c3 === 'hug') await say('mo_e1', my, { fresh: true, cue: cues({ hugged: hug, hopped: () => { go = toSky(); } }) });
+  else if (c2 === 'rocks') await say('mo_e2', my, { fresh: true, cue: cues({ leaned: () => { shine(); ladder.forEach((l, i) => { l.position.lerpVectors(top, gapPos(), (i + 1) / 8); after(i * .15, () => { l.visible = true; sfx.note(i); }); }); }, climbed: () => { go = toSky(2.6, .2); } }) });
+  else if (c3 === 'hug') await say('mo_e3', my, { fresh: true, cue: cues({ hugged: hug, flew: () => { go = (async () => { await orbit(); await toSky(1.2, .3); glide(comet, P3(9.2, .75, -1.2), 1.6, 1); })(); } }) });
+  else await say('mo_e4', my, { fresh: true, cue: cues({ shone: shine, taxi: () => { go = (async () => { await toSky(1.8, 1); await orbit(); sfx.tada(); })(); } }) });
+  await go; await wait(1.6, my);
+}
+
+/* ---------- Under the sea: the whale who lost her song ---------- */
+async function seaStory(my) {
+  const swimY = () => .45, dart = i => { fish[i].userData.boost = 1; after(1, () => fish[i].userData.boost = 0); sfx.note(i); };
+  await turnPage('sea', my, () => { put(peach, -3.2, 2.4); put(potato, -2.2, 3.1); peach.root.position.y = potato.root.position.y = 10; bigBubble.visible = true; bigBubble.position.set(-2.7, 11.2, 2.7); });
+  let line = say('se0', my, { fresh: true });
+  await new Promise(r => anim(3, k => { const y = 10 * (1 - ease(k)) + .45; peach.root.position.y = potato.root.position.y = y; bigBubble.position.y = y + 1.2; }, r));
+  sfx.pop(); bigBubble.visible = false; burst(P3(-2.7, 1.6, 2.7), 16, { shape: 'ball', colors: ['#ffffff', '#bfefff'], up: 2, spread: 4, g: -1, life: 1.6, size: 1.4 }); await line;
+  line = say('se1', my, { fresh: true, cue: cues({ red: () => dart(0), yellow: () => dart(1), fish: () => {}, blue: () => dart(2) }) });
+  await Promise.all([walk(peach, -.4, 2.4, 2.8, swimY), walk(potato, 1.2, 3.1, 3.1, swimY), line]);
+  await say('se2', my, { fresh: true, cue: cues({ mouth: () => { const m = whale.userData.mouth; anim(1.8, k => { m.scale.y = .12 + Math.sin(k * Math.PI) * .6; }); after(.7, () => { tone(1500, { d: .15, to: 1700, vol: .12 }); burst(wpos(m), 5, { shape: 'ball', colors: ['#ffffff'], up: 1.5, spread: 1, g: -1, life: 1.5 }); }); } }) });
+  const c1 = await firstIdea(my, 'i_se', whale, .2, 12);
+  if (c1.plain) { await Promise.all([walk(peach, 2.2, 2, 1.6, swimY), walk(potato, 3.1, 2.9, 1.8, swimY)]); await say('se_ask', my, { fresh: true }); await wait(1, my); }
+  else { const l = say('se_re', my); anim(1.5, k => { whale.userData.tail.rotation.y = Math.sin(k * 18) * .4; }); await l; }
+  await say('se3', my, { fresh: true, cue: cues({ whispered: () => burst(wpos(whale.userData.mouth), 8, { shape: 'ball', colors: ['#ffffff', '#bfefff'], up: 1.5, spread: 1.5, g: -1, life: 1.8 }), kelp: () => forest.forEach((k, i) => after(i * .1, () => sway(k, .3, 1.2))) }) });
+  const c2 = await choose(my, 'dec2', [['sing', 'o_se_sing', octo, .7, 4], ['look', 'o_se_look', forest[0], 2.4, 9]]);
+  if (c2 === 'sing') {
+    let n = 0; const drum = () => { const a = octoArms[n % 8]; jump(a, .3, .2); tone(180 + (n % 8) * 25, { d: .1, type: 'triangle', vol: .35 }); n++; };
+    await say('se_sing', my, { fresh: true, cue: cues({ rang: () => shells.forEach((s, i) => after(i * .12, () => s.userData.tap())), one: drum, two: drum, three: drum, four: drum, five: drum, six: drum, seven: drum, eight: drum, sang: () => { [peach.root, potato.root].forEach(o => sway(o, .3, 1.6)); [523, 659, 784, 659, 523].forEach((f, i) => tone(f, { d: .3, at: i * .28, vol: .2, type: 'triangle' })); } }) });
+    await sleep(1.2); tone(1200, { d: .35, to: 1500, vol: .2 }); babyEyes.visible = true; await sleep(.6);
+    await Promise.all([walk(peach, 6.6, 2.5, 2.2, swimY), walk(potato, 7.4, 3.3, 2.4, swimY)]);
+  } else {
+    const l = say('se_look', my, { fresh: true, cue: cues({ tickly: () => { forest.forEach((k, i) => after(i * .08, () => sway(k, .3, 1))); sfx.giggle(); } }) });
+    await Promise.all([walk(peach, 6.6, 2.5, 2.6, swimY), walk(potato, 7.4, 3.3, 2.8, swimY), l]);
+  }
+  babyEyes.visible = true;
+  await say('se4', my, { fresh: true, cue: cues({ eyes: () => tone(1200, { d: .3, to: 1000, vol: .18 }), scared: () => sfx.sad() }) });
+  const c3 = await choose(my, 'p7', [['fin', 'o_se_fin', babyEyes, 0, 3.5], ['lights', 'o_se_lights', lanterns[0], .1, 3]]);
+  let go, isOut = false;
+  const out = () => { if (isOut) return; isOut = true; babyEyes.visible = false; baby.visible = true; jump(baby, .3, .4); tone(1000, { d: .3, to: 1400, vol: .2 }); };
+  const swimHome = (dur = 3.2) => Promise.all([glide(baby, P3(4.6, 1.5, .6), dur, .3), walk(peach, 3.2, 2.1, dur, swimY), walk(potato, 5.6, 3, dur, swimY)]);
+  const reunion = () => { sfx.whale(); wobble(whale, .05, 1.2); burst(P3(4.6, 2.8, .4), 14, { shape: 'heart', colors: ['#ff8fa8', '#ffffff'], up: 1.5, spread: 3, g: -.5, life: 2.4, size: 1.3 }); fish.forEach(f => f.userData.boost = 1); after(1.5, () => fish.forEach(f => f.userData.boost = 0)); };
+  const lightUp = () => lanterns.forEach((l, i) => after(i * .3, () => { l.visible = true; sfx.ding(); }));
+  const babySong = () => [784, 988, 1175].forEach((f, i) => tone(f, { d: .3, at: i * .25, vol: .18 }));
+  if (c2 === 'sing' && c3 === 'fin') await say('se_e1', my, { fresh: true, cue: cues({ fin: () => { out(); go = go || swimHome(); }, sang: babySong, back: reunion }) });
+  else if (c2 === 'sing') await say('se_e2', my, { fresh: true, cue: cues({ lit: lightUp, followed: () => { out(); go = swimHome(); babySong(); }, listen: () => { reunion(); shells.forEach((s, i) => after(i * .12, () => s.userData.tap())); } }) });
+  else if (c3 === 'fin') await say('se_e3', my, { fresh: true, cue: cues({ baby: out, swam: () => { go = swimHome(4.5); }, light: reunion }) });
+  else await say('se_e4', my, { fresh: true, cue: cues({ path: lightUp, home: () => { out(); go = swimHome(); }, night: reunion }) });
+  await go; await wait(1.8, my);
+}
+
+/* ---------- The Dark Woods: the night the fireflies went out ---------- */
+async function woodsStory(my) {
+  const bob = i => { wobble(sizeMush[i], .3, .6); jump(sizeMush[i], .3, .3); sfx.note(2 - i); };
+  await turnPage('woods', my, () => { put(peach, -8, 2.8); put(potato, -9.6, 3.6); setNight(0); });
+  const walks = Promise.all([walk(peach, -1, 2.8, 2.8), walk(potato, .8, 3.6, 3.2)]);
+  await say('wo1', my, { fresh: true, cue: cues({ small: () => bob(0), medium: () => bob(1), big: () => bob(2) }) }); await walks;
+  await say('wo2', my, { fresh: true, cue: cues({ out: () => { sfx.dark(); flies.forEach(f => f.visible = false); fade(1); }, rustling: () => { bushEyes.visible = true; sway(gBush, .15, 2); noise(.8, { freq: 600, vol: .15 }); after(.9, () => tone(500, { d: .1, to: 700, vol: .2 })); } }) });
+  const c1 = await firstIdea(my, 'i_wo', gBush, 1.2, 6);
+  if (c1.plain) { jump(potato.root, .3, .4); await say('wo_ask', my, { fresh: true }); }
+  await say('wo_re', my); await wait(.5, my);
+  await say('wo3', my, { fresh: true, cue: cues({ came: () => { bushEyes.visible = false; sfx.boing(); anim(.9, k => grumble.scale.setScalar(.6 + .4 * ease(k))); glide(grumble, P3(5.4, 0, 2.6), .9, .6); }, shaking: () => { anim(2.2, k => { grumble.rotation.z = Math.sin(k * 60) * .04; }, () => { grumble.rotation.z = 0; }); [0, .15, .3, .45].forEach(at => tone(300, { d: .05, at, vol: .12, type: 'square' })); } }) });
+  await say('wo4', my, { cue: cues({ bunnies: () => bunnies.forEach((b, i) => after(i * .15, () => jump(b, .5, .4))) }) });
+  const c2 = await choose(my, 'dec2', [['find', 'o_wo_find', log, 0, 4.5], ['make', 'o_wo_make', glowMush[2], .2, 3]]);
+  if (c2 === 'find') {
+    const l = say('wo_find', my, { fresh: true, cue: cues({ log: () => { fliesTo(i => P3(2.4 + (i % 8 - 3.5) * .22, .5 + (i % 5) * .09, 3.9 + (Math.floor(i / 8) - 2) * .12)); sfx.sparkle(); }, squash: () => sfx.sad() }) });
+    await Promise.all([walk(peach, .4, 3, 1.8), walk(potato, 1.4, 4.6, 2), l]);
+  } else {
+    await walk(peach, 2.1, 4.2, 1.6); jar.position.set(3.1, 0, 4.7); jar.visible = true; sfx.pop();
+    let n = 0; const drop = () => { const i = n++; if (i > 4) return; sfx.note(i); const m = glowMush[i]; glide(m, P3(3.1, .5, 4.7), .45, .9).then(() => { m.visible = false; jarGlow.scale.setScalar(.4 + i * .18); jarLight.intensity = 2 + i * 1.5; }); };
+    await say('wo_make', my, { fresh: true, cue: cues({ one: drop, two: drop, three: drop, four: drop, five: drop }) });
+  }
+  await wait(.5, my);
+  await say('wo5', my, { fresh: true });
+  const c3 = await choose(my, 'p7', [['gentle', 'o_wo_gentle', grumble, 2, 9], ['high', 'o_wo_high', c2 === 'find' ? log : jar, c2 === 'find' ? 0 : .3, c2 === 'find' ? 4.5 : 3]]);
+  const gx = grumble.position.x; let go;
+  const hopAlong = (x = gx + 2) => bunnies.forEach((b, i) => glide(b, P3(x + i * .6, 0, 3.6 + (i % 2) * .5), 1.2, .6));
+  if (c2 === 'find' && c3 === 'gentle') {
+    let n = 0; const one = () => { const f = flies[n++]; f.visible = true; f.userData.tgt = P3(gx - 2.5 + n * .1, 2.4 + n * .1, 2.8); sfx.ding(); };
+    await say('wo_e1', my, { fresh: true, cue: cues({ finger: () => anim(.8, k => { grArms[0].rotation.z = -.35 - ease(k) * 1.5; }), landed: one, another: one, all: () => { fliesTo(i => { const a = i * .6; return P3(gx + Math.cos(a) * 1.9, .6 + i / 40 * 3.4, 2.6 + Math.sin(a) * 1.4); }); sfx.sparkle(); fade(.3, 2); hopAlong(); sfx.tada(); } }) });
+  } else if (c2 === 'find') {
+    await say('wo_e2', my, { fresh: true, cue: cues({ rode: () => { fliesTo(i => { const a = i * .9; return P3(gx + Math.cos(a) * (.3 + (i % 4) * .2), 3.7 + (i % 6) * .13, 2.6 + Math.sin(a) * (.3 + (i % 3) * .2)); }); sfx.sparkle(); }, tall: () => { sfx.boing(); anim(.8, k => { grumble.scale.y = 1 + ease(k) * .25; }); fade(.25, 2); }, home: () => { hopAlong(); sfx.tada(); } }) });
+  } else if (c3 === 'gentle') {
+    await say('wo_e3', my, { fresh: true, cue: cues({ tiptoed: () => { go = (async () => { for (let i = 0; i < 8; i++) { pathMush[i].visible = true; wobble(pathMush[i], .4, .5); sfx.note(i); jump(grumble, .18, .3); await sleep(.45); } })(); }, came: () => { fliesTo(null); sfx.sparkle(); fade(.25, 2); hopAlong(); sfx.tada(); } }) });
+  } else {
+    await say('wo_e4', my, { fresh: true, cue: cues({ lifted: () => { grumble.attach(jar); glide(jar, P3(0, 3.95, .3), .9, .5); grArms.forEach((a, i) => anim(.8, k => { a.rotation.z = (i ? 1 : -1) * (.35 + ease(k) * 2.2); })); jarLight.intensity = 12; fade(.25, 2); sfx.sparkle(); }, led: () => { go = Promise.all([walk(peach, 11.6, 3, 4.2), walk(potato, 10.4, 3.9, 4.5), glide(grumble, P3(6.6, 0, 2.2), 4.6), ...bunnies.map((b, i) => glide(b, P3(8.2 + i * .6, 0, 3.8 + (i % 2) * .5), 4.4))]); const t0 = performance.now(); anim(4.4, k => { grumble.position.y = Math.abs(Math.sin(k * 16)) * .2; bunnies.forEach((b, i) => b.position.y = Math.abs(Math.sin(k * 20 + i)) * .4); }); }, parade: () => sfx.tada() }) });
+  }
+  await go; await wait(1.8, my);
+}
+
+/* ---------- home again ---------- */
+async function goHome(my, extra) {
+  await turnPage('home', my, () => { put(peach, -11, 2.6); put(potato, -12.6, 3.2); lightWindows(true); });
+  const walks = Promise.all([walk(peach, -1.6, 2.6, 2.4), walk(potato, .3, 3.2, 2.9)]);
+  await say('home', my, { fresh: true }); const b = blank(); await say('m_' + castleKind, my, { into: b }); await walks;
+  if (extra) await say(extra, my);
+  await say('theend', my); bothJump(); sfx.tada(); burst(P3(0, 6, 2), 60, { up: 3, spread: 10, g: 4, life: 2.6 });
+}
+const STORY = { candy: candyStory, moon: moonStory, sea: seaStory, woods: woodsStory };
 
 async function tell() {
   const my = ++token; anims.length = 0; resetWorld(); $('restart').textContent = 'Start over';
   try {
-    // page 1: a blank canvas and two big choices (the cards come up straight away, so you can pick without waiting)
+    // page 1: a light pink page and twelve costumes for each sister (tap straight away, no waiting)
     let line = say('p1', my, { fresh: true }), b = blank();
-    let c = await pick(costumeCards('peach'), my, true, line); await line;
-    dress('peach', c.id, true); put(peach, -1.3, 2.6); popIn(peach); COSTUMES.peach[c.id].tap(peach); await say('c_' + c.id, my, { into: b });
-
+    let c = await pick(costumeCards('peach'), my, 'grid'); await line;
+    dress('peach', c.id, true); put(peach, -1.3, 2.6); popIn(peach); COSTUMES[c.id].tap(peach); await say('c_' + c.id, my, { into: b });
     line = say('p2', my, { fresh: true }); b = blank();
-    c = await pick(costumeCards('potato'), my, true, line); await line;
-    dress('potato', c.id, true); put(potato, 1.2, 3); popIn(potato); COSTUMES.potato[c.id].tap(potato); await say('c_' + c.id, my, { into: b });
+    c = await pick(costumeCards('potato'), my, 'grid'); await line;
+    dress('potato', c.id, true); put(potato, 1.2, 3); popIn(potato); COSTUMES[c.id].tap(potato); await say('c_' + c.id, my, { into: b });
     await wait(.5, my);
 
-    // page 2: they walk into a grassy field with a huge castle behind them
+    // page 2: the grassy field and the huge castle
     await turnPage('field', my, () => { put(peach, -11, 2.6); put(potato, -12.6, 3.2); });
-    let walks = Promise.all([walk(peach, -1.9, 2.6, 2.4), walk(potato, .2, 3.2, 2.9)]);
+    const walks = Promise.all([walk(peach, -1.9, 2.6, 2.4), walk(potato, .2, 3.2, 2.9)]);
     line = say('p3', my, { fresh: true }); b = blank();
-    c = await pick(Object.entries(CASTLES).filter(([id]) => id !== 'stone').map(([id, k]) => ({ id, title: k.label, img: thumbs[id], clip: 'm_' + id })), my, false, line); await line;
+    c = await pick(Object.keys(CASTLES).filter(id => id !== 'stone').map(id => ({ id, clip: 'm_' + id, img: thumbs[id] })), my, '', line); await line;
     setCastle(c.id); sfx.boing(); { const bs = base(castle); anim(.6, k => castle.scale.setScalar(bs.s.x * (1 + Math.sin(k * Math.PI) * .12))); }
     await say('m_' + c.id, my, { into: b }); CASTLES[c.id].tap(); await walks;
-    await say('p5', my, { fresh: true, cue: i => { if (i === 11) { jump(peach.root, .5, .45); jump(potato.root, .4, .45); sfx.giggle(); } } });
-    line = say('p5c', my, { fresh: true });
-    await Promise.all([walk(peach, 12, 2.6, 2.8), walk(potato, 13, 3.2, 3.2), line]);
 
-    // page 3: Candy Island
-    await turnPage('candy', my, () => { put(peach, -8, 2.4); put(potato, -9.6, 3.1); });
-    walks = Promise.all([walk(peach, -.8, 2.4, 2.8), walk(potato, 1.1, 3.1, 3.2)]);
-    await say('p4', my, { fresh: true, cue: i => { const d = { 9: 0, 10: 1, 11: 2, 12: 3, 14: 4 }[i]; if (d !== undefined) drops[d].userData.tap(); } });
-    await walks;
-    await say('p5b', my, { fresh: true, cue: i => { if (i === 4) crab.userData.tap(); } });
-    crab.userData.tap(); await say('p6', my);
-    await wait(.3, my);
+    // where shall we go?
+    await say('go', my, { fresh: true, cue: cues({ adventures: bothJump }) }); b = blank();
+    const d = await pick(Object.keys(STORY).map(id => ({ id, clip: 'd_' + id, img: thumbs['d_' + id] })), my);
+    await say('d_' + d.id, my, { into: b }); bothJump();
+    line = say('off', my, { fresh: true });
+    await Promise.all([walk(peach, 12, 2.6, 2.6), walk(potato, 13, 3.2, 3), line]);
 
-    await say('p7', my, { fresh: true }); b = blank();
-    const idea = await pick([
-      { id: wearing.peach, title: IDEA_TITLE[wearing.peach], img: shot.peach(), clip: 'i_' + wearing.peach },
-      { id: wearing.potato, title: IDEA_TITLE[wearing.potato], img: shot.potato(), clip: 'i_' + wearing.potato },
-      { id: 'kind', title: IDEA_TITLE.kind, img: shot.crab(), clip: 'i_kind' }], my);
-    await say('i_' + idea.id, my, { into: b }); await wait(.3, my);
-    let first = true;
-    for (const st of RESULT[idea.id]) { st.during && st.during(); await say(st.say, my, { fresh: first }); first = false; if (st.then) await st.then(); if (st.pause) await wait(st.pause, my); }
-    await wait(1, my);
-
-    // everybody crosses the bridge and walks off the page
-    line = say('end', my, { fresh: true }); crab.userData.b = null; crab.rotation.y = 1.2;
-    anim(3, k => { crab.position.x = crabHome.x + k * 6.5; crab.position.y = bridgeY(crab.position.x) + Math.abs(Math.sin(k * 30)) * .15; });
-    await Promise.all([walk(peach, 13, 2.5, 4.2, bridgeY), walk(potato, 14, 2.5, 4.8, bridgeY), line]);
-    sfx.tada(); burst(new THREE.Vector3(2, 5, 2), 50, { up: 3, spread: 9, g: 4, life: 2.4 });
-    $('restart').textContent = 'Tell it again';
+    await STORY[d.id](my);
+    await goHome(my, { moon: 'mo_h', woods: 'wo_h' }[d.id]);
+    $('restart').textContent = 'Tell it again'; window.__done = true;
   } catch (e) { if (e !== 'cancel') throw e; }
 }
 $('begin').addEventListener('click', () => { ctx(); $('start').hidden = true; sfx.tada(); tell(); });
+if (FAST) { $('start').hidden = true; setTimeout(tell, 300); }
 $('restart').addEventListener('click', () => { ctx(); $('start').hidden = true; tell(); });
 $('again').addEventListener('click', () => { if (last && nar.paused) speak(last.id, last.spans, token).catch(() => {}); });
 $('sound').addEventListener('click', () => { soundOn = !soundOn; nar.muted = !soundOn; $('sound').textContent = 'Sound: ' + (soundOn ? 'on' : 'off'); $('sound').setAttribute('aria-pressed', soundOn); if (soundOn) sfx.pop(); });
@@ -878,7 +1280,7 @@ const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const clock = new THREE.Clock(); let camX = 0, camY = 0;
 function frame() {
   const dt = Math.min(clock.getDelta(), .05), t = clock.elapsedTime;
-  for (let i = anims.length - 1; i >= 0; i--) { const a = anims[i]; a.t += dt; a.fn(Math.min(1, a.t / a.dur)); if (a.t >= a.dur) { anims.splice(i, 1); a.done && a.done(); } }
+  for (let i = anims.length - 1; i >= 0; i--) { const a = anims[i]; a.t += dt * (FAST ? 8 : 1); a.fn(Math.min(1, a.t / a.dur)); if (a.t >= a.dur) { anims.splice(i, 1); a.done && a.done(); } }
   for (let i = bits.length - 1; i >= 0; i--) { const b = bits[i]; b.t += dt; b.v.y -= b.g * dt; b.m.position.addScaledVector(b.v, dt); if (b.spinny) { b.m.rotation.x += dt * 6; b.m.rotation.z += dt * 4; } const k = b.t / b.life; b.m.scale.setScalar(b.size * (k > .7 ? (1 - k) / .3 : 1)); if (b.t >= b.life) { scene.remove(b.m); bits.splice(i, 1); } }
   if (!still) {
     // the world never sits still
@@ -895,7 +1297,7 @@ function frame() {
       c.root.rotation.z = Math.sin(p * .5) * .03;
       c.tails.forEach((tl, j) => tl.rotation.z = Math.sin(p + j * 2) * .12);
       const blink = (t + i * 1.3) % 3.4 < .12 ? .1 : 1; c.eyes.forEach(e => e.scale.y = blink);
-      c.wings.forEach(w => w.rotation.y = w.userData.s * (Math.sin(t * (wearing.potato === 'bee' && i ? 40 : 9)) * .5 + .2));
+      c.wings.forEach(w => w.rotation.y = w.userData.s * (Math.sin(t * (wearing[i ? 'potato' : 'peach'] === 'bee' ? 40 : 9)) * .5 + .2));
       const star = c.costume.hand.userData.star; if (star) star.rotation.y = t * 3;
       const tail = c.costume.body.userData.tail; if (tail) tail.rotation.z = Math.sin(t * 4) * .3;
     });
