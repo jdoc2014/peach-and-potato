@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Peach and Potato art test</title>
+<meta name="claude:search" content="An art and layout test for a children's choose-your-own-adventure storybook about two little sisters, Peach, who is a peach, and Potato, who is a potato. It shows one 3D cartoon world, Candy Island, where you can tap lollipops, gumdrops, clouds, a crab and the two girls to make them move and play sounds, swap their silly costumes, and try one story choice. Looks like a bright toy-like 3D cartoon scene with a story panel underneath.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: the 3D world is the big stage on top; the story and three fat choice buttons sit under it
+   like the bottom of a picture-book page. Single theme by choice (one candy-bright world). */
+:root {
+  color-scheme: light;
+  --paper: #e9ecfb;
+  --page: #ffffff;
+  --ink: #2b1b3d;
+  --ink-soft: #5d4f70;
+  --peach: #ff8f6b;
+  --potato: #c9953f;
+  --kind: #ffe38a;
+  --leaf: #3f9b5a;
+  --display: "Bagel Fat One", "Arial Rounded MT Bold", "Trebuchet MS", sans-serif;
+  --body: "Figtree", "Segoe UI", system-ui, sans-serif;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { margin: 0; }
+body { background: var(--paper); color: var(--ink); font-family: var(--body); font-size: 18px; line-height: 1.5; padding: 16px 16px 36px; }
+.wrap { max-width: 1040px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
+header { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 8px 20px; }
+h1 { font-family: var(--display); font-weight: 400; margin: 0; font-size: clamp(26px, 5vw, 44px); line-height: 1; text-wrap: balance; }
+h1 small { display: block; font-family: var(--body); font-weight: 800; font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--ink-soft); margin-bottom: 6px; }
+h1 .pe { color: var(--peach); -webkit-text-stroke: 2px var(--ink); paint-order: stroke fill; }
+h1 .po { color: var(--potato); -webkit-text-stroke: 2px var(--ink); paint-order: stroke fill; }
+button { font: inherit; color: inherit; cursor: pointer; }
+:focus-visible { outline: 4px solid var(--leaf); outline-offset: 3px; }
+
+.book { background: var(--page); border: 4px solid var(--ink); border-radius: 22px; box-shadow: 8px 8px 0 var(--ink); overflow: hidden; }
+.stage { position: relative; aspect-ratio: 16 / 9; background: #9fe0ff; border-bottom: 4px solid var(--ink); touch-action: manipulation; }
+.stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.pill { position: absolute; background: var(--page); border: 3px solid var(--ink); border-radius: 999px; padding: 6px 14px; font-weight: 800; font-size: 15px; box-shadow: 3px 3px 0 var(--ink); }
+#hint { left: 12px; bottom: 12px; pointer-events: none; animation: nudge 1.6s ease-in-out infinite; }
+#sound { right: 12px; top: 12px; }
+#world { left: 12px; top: 12px; pointer-events: none; font-family: var(--display); font-weight: 400; font-size: 18px; }
+@keyframes nudge { 0%,100% { transform: translateY(0) rotate(-2deg); } 50% { transform: translateY(-5px) rotate(2deg); } }
+#fail { position: absolute; inset: 0; display: grid; place-items: center; padding: 24px; text-align: center; font-weight: 600; }
+
+.words { padding: 20px 24px 24px; display: flex; flex-direction: column; gap: 14px; }
+.story { font-size: clamp(20px, 2.6vw, 25px); line-height: 1.4; margin: 0; max-width: 30em; font-weight: 600; }
+.choices { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; }
+.choice { display: grid; grid-template-columns: 46px 1fr; text-align: left; padding: 0; background: var(--page); border: 3px solid var(--ink); border-radius: 16px; overflow: hidden; box-shadow: 4px 4px 0 var(--ink); transition: transform .12s, box-shadow .12s; }
+.choice:hover { transform: translate(-2px, -2px) rotate(-.6deg); box-shadow: 6px 6px 0 var(--ink); }
+.choice:active { transform: translate(3px, 3px); box-shadow: 1px 1px 0 var(--ink); }
+.choice .tab { border-right: 3px solid var(--ink); background: var(--kind); display: grid; place-items: center; }
+.choice.peach .tab { background: var(--peach); } .choice.potato .tab { background: var(--potato); }
+.choice .tab i { display: block; width: 24px; height: 24px; border-radius: 50%; border: 3px solid var(--ink); background: var(--page); }
+.choice.potato .tab i { width: 15px; height: 15px; } .choice.kind .tab i { border-radius: 5px; transform: rotate(45deg); width: 17px; height: 17px; }
+.choice .txt { padding: 10px 14px; display: flex; flex-direction: column; }
+.choice .who { font-size: 12px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-soft); }
+.choice .label { font-weight: 800; font-size: 19px; line-height: 1.25; }
+
+.closet { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px 28px; }
+.rack { display: flex; flex-direction: column; gap: 8px; }
+.rack p { margin: 0; font-weight: 800; font-size: 13px; letter-spacing: .14em; text-transform: uppercase; color: var(--ink-soft); }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { background: transparent; border: 2px solid var(--ink); border-radius: 999px; padding: 6px 16px; font-weight: 600; font-size: 16px; }
+.chip[aria-pressed="true"] { background: var(--ink); color: var(--page); }
+.notes { color: var(--ink-soft); font-size: 15px; margin: 0; max-width: 60em; }
+@media (prefers-reduced-motion: reduce) { #hint { animation: none; } .choice { transition: none; } }
+@media (max-width: 640px) { .stage { aspect-ratio: 4 / 3.4; } .book { box-shadow: 5px 5px 0 var(--ink); } .words { padding: 16px; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1><small>Art test 3 · one world, six costumes</small>The Adventures of <span class="pe">Peach</span> &amp; <span class="po">Potato</span></h1>
+  </header>
+
+  <main class="book">
+    <div class="stage" id="stage">
+      <div id="fail" hidden>The 3D world could not start in this browser. Try opening the page in Chrome, Safari or Edge.</div>
+      <div class="pill" id="world">Candy Island</div>
+      <button class="pill" id="sound" type="button" aria-pressed="true">Sound: on</button>
+      <div class="pill" id="hint">Tap things in the world!</div>
+    </div>
+    <div class="words">
+      <p class="story" id="story" aria-live="polite"></p>
+      <div class="choices" id="choices"></div>
+    </div>
+  </main>
+
+  <div class="closet">
+    <div class="rack"><p>Dress up Peach</p><div class="chips" id="rack-peach"></div></div>
+    <div class="rack"><p>Dress up Potato</p><div class="chips" id="rack-potato"></div></div>
+  </div>
+  <p class="notes">Things to tap: Peach, Potato, Pinch the crab, the gumdrops (they play a tune), the lollipop trees, the candy canes, the big Lighthouse Lollipop, the cotton-candy clouds and the sun. All sounds are made by the page itself, so there is nothing to download.</p>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+<script>
+(function () {
+'use strict';
+const $ = id => document.getElementById(id);
+const stage = $('stage');
+if (!window.THREE) { $('fail').hidden = false; return; }
+let renderer;
+try { renderer = new THREE.WebGLRenderer({ antialias: true }); } catch (e) { $('fail').hidden = false; return; }
+
+/* ================= Sound: little synth, no files ================= */
+let ac = null, master = null, soundOn = true;
+function ctx() {
+  if (!soundOn) return null;
+  try {
+    if (!ac) { ac = new (window.AudioContext || window.webkitAudioContext)(); master = ac.createGain(); master.gain.value = .5; master.connect(ac.destination); }
+    if (ac.state === 'suspended') ac.resume();
+  } catch (e) { return null; }
+  return ac;
+}
+function tone(f, o = {}) {
+  const a = ctx(); if (!a) return;
+  const { d = .2, type = 'sine', to = null, vol = .3, at = 0, wob = 0 } = o;
+  const t = a.currentTime + at, osc = a.createOscillator(), g = a.createGain();
+  osc.type = type; osc.frequency.setValueAtTime(f, t);
+  if (to) osc.frequency.exponentialRampToValueAtTime(to, t + d);
+  if (wob) { const l = a.createOscillator(), lg = a.createGain(); l.frequency.value = wob; lg.gain.value = f * .12; l.connect(lg); lg.connect(osc.frequency); l.start(t); l.stop(t + d); }
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .01); g.gain.exponentialRampToValueAtTime(.001, t + d);
+  osc.connect(g); g.connect(master); osc.start(t); osc.stop(t + d + .02);
+}
+function noise(d, o = {}) {
+  const a = ctx(); if (!a) return;
+  const { freq = 1200, vol = .25, at = 0 } = o, t = a.currentTime + at;
+  const buf = a.createBuffer(1, Math.ceil(a.sampleRate * d), a.sampleRate), ch = buf.getChannelData(0);
+  for (let i = 0; i < ch.length; i++) ch[i] = Math.random() * 2 - 1;
+  const src = a.createBufferSource(), fl = a.createBiquadFilter(), g = a.createGain();
+  src.buffer = buf; fl.type = 'bandpass'; fl.frequency.value = freq;
+  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.001, t + d);
+  src.connect(fl); fl.connect(g); g.connect(master); src.start(t);
+}
+const SCALE = [523, 587, 659, 784, 880, 1047];
+const sfx = {
+  boing: () => { tone(180, { d: .35, to: 520, type: 'triangle', vol: .35 }); tone(520, { d: .25, to: 260, at: .12, type: 'sine', vol: .2 }); },
+  pop: () => { tone(900, { d: .09, to: 200, vol: .4 }); noise(.05, { freq: 2500, vol: .2 }); },
+  note: i => { tone(SCALE[i % SCALE.length], { d: .5, type: 'triangle', vol: .35 }); tone(SCALE[i % SCALE.length] * 2, { d: .25, vol: .1 }); },
+  snip: () => { [0, .12].forEach(at => { noise(.04, { freq: 3500, vol: .4, at }); tone(1400, { d: .04, type: 'square', vol: .12, at }); }); },
+  giggle: () => [660, 880, 740, 990, 830, 1100].forEach((f, i) => tone(f, { d: .09, at: i * .08, vol: .22 })),
+  hehe: () => [520, 700, 600, 780].forEach((f, i) => tone(f, { d: .1, at: i * .09, vol: .22, type: 'triangle' })),
+  roar: () => { tone(300, { d: .5, to: 520, type: 'sawtooth', vol: .16, wob: 28 }); tone(900, { d: .15, to: 1300, at: .45, vol: .15 }); },
+  sparkle: () => { for (let i = 0; i < 8; i++) tone(1200 + Math.random() * 2200, { d: .18, at: i * .05, vol: .12 }); },
+  fanfare: () => [[523, 0], [523, .12], [523, .24], [784, .36]].forEach(([f, at]) => tone(f, { d: at > .3 ? .5 : .1, at, type: 'square', vol: .14 })),
+  buzz: (d = .8) => tone(170, { d, type: 'sawtooth', vol: .12, wob: 45 }),
+  arr: () => tone(140, { d: .6, to: 110, type: 'sawtooth', vol: .2, wob: 16 }),
+  ding: () => { tone(1568, { d: .7, vol: .3 }); tone(2093, { d: .5, vol: .12 }); },
+  bonk: () => { tone(220, { d: .18, to: 70, type: 'triangle', vol: .5 }); noise(.08, { freq: 300, vol: .3 }); },
+  nom: () => [0, .16, .32, .48].forEach(at => { noise(.06, { freq: 700, vol: .3, at }); tone(240, { d: .06, at, type: 'square', vol: .08 }); }),
+  twang: () => tone(330, { d: .6, to: 300, type: 'sawtooth', vol: .14, wob: 9 }),
+  whoosh: () => noise(.5, { freq: 800, vol: .2 }),
+  tada: () => [523, 659, 784, 1047].forEach((f, i) => tone(f, { d: i === 3 ? .6 : .14, at: i * .1, type: 'triangle', vol: .28 })),
+  rain: () => { for (let i = 0; i < 14; i++) tone(1500 + Math.random() * 1500, { d: .06, at: i * .06 + Math.random() * .03, vol: .1 }); }
+};
+
+/* ================= Scene basics ================= */
+const scene = new THREE.Scene();
+scene.background = new THREE.Color('#9fe0ff');
+scene.fog = new THREE.Fog('#9fe0ff', 26, 60);
+const camera = new THREE.PerspectiveCamera(34, 16 / 9, .1, 100);
+renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+stage.prepend(renderer.domElement);
+
+scene.add(new THREE.HemisphereLight('#ffffff', '#ffc9e0', 1.5));
+const sunLight = new THREE.DirectionalLight('#fff4d6', 2.2);
+sunLight.position.set(6, 12, 8); sunLight.castShadow = true;
+sunLight.shadow.mapSize.set(2048, 2048);
+Object.assign(sunLight.shadow.camera, { left: -12, right: 12, top: 12, bottom: -12, near: 1, far: 40 });
+sunLight.shadow.bias = -.0005; sunLight.shadow.radius = 4;
+scene.add(sunLight);
+
+// toy-like shading: three flat bands of light
+const gradTex = new THREE.DataTexture(new Uint8Array([120, 120, 120, 255, 200, 200, 200, 255, 255, 255, 255, 255]), 3, 1, THREE.RGBAFormat);
+gradTex.minFilter = gradTex.magFilter = THREE.NearestFilter; gradTex.needsUpdate = true;
+const toon = (color, o = {}) => new THREE.MeshToonMaterial({ color, gradientMap: gradTex, ...o });
+const M = {}; const mat = c => M[c] || (M[c] = toon(c));
+function mesh(geo, m, parent, x = 0, y = 0, z = 0) {
+  const o = new THREE.Mesh(geo, typeof m === 'string' ? mat(m) : m);
+  o.position.set(x, y, z); o.castShadow = true; (parent || scene).add(o); return o;
+}
+const sph = (r, w = 20, h = 14) => new THREE.SphereGeometry(r, w, h);
+const cyl = (rt, rb, h, s = 20) => new THREE.CylinderGeometry(rt, rb, h, s);
+const cap = (r, l) => new THREE.CapsuleGeometry(r, l, 6, 12);
+const group = (parent, x = 0, y = 0, z = 0) => { const g = new THREE.Group(); g.position.set(x, y, z); (parent || scene).add(g); return g; };
+function canvasTex(draw, size = 256) {
+  const c = document.createElement('canvas'); c.width = c.height = size; draw(c.getContext('2d'), size);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+const swirlTex = (a, b) => canvasTex((g, s) => {
+  g.fillStyle = a; g.fillRect(0, 0, s, s); g.strokeStyle = b; g.lineWidth = s * .09; g.lineCap = 'round'; g.beginPath();
+  for (let t = 0; t < 26; t += .1) { const r = t * s * .019, x = s / 2 + Math.cos(t) * r, y = s / 2 + Math.sin(t) * r; t ? g.lineTo(x, y) : g.moveTo(x, y); }
+  g.stroke();
+});
+const stripeTex = (a, b) => { const t = canvasTex((g, s) => { g.fillStyle = a; g.fillRect(0, 0, s, s); g.fillStyle = b; for (let i = -s; i < s * 2; i += s / 4) { g.beginPath(); g.moveTo(i, 0); g.lineTo(i + s / 8, 0); g.lineTo(i + s / 8 - s / 2, s); g.lineTo(i - s / 2, s); g.fill(); } }, 128); t.wrapS = t.wrapT = THREE.RepeatWrapping; return t; };
+
+/* ================= Tiny animation helpers ================= */
+const anims = [];
+const anim = (dur, fn, done) => anims.push({ t: 0, dur, fn, done });
+const after = (s, fn) => anim(s, () => {}, fn);
+const ease = k => k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+function base(o) { return o.userData.b || (o.userData.b = { s: o.scale.clone(), p: o.position.clone(), r: o.rotation.clone() }); }
+function wobble(o, amt = .3, dur = .8) { const b = base(o); anim(dur, k => { const s = Math.sin(k * 20) * (1 - k) * amt; o.scale.set(b.s.x * (1 + s * .6), b.s.y * (1 - s), b.s.z * (1 + s * .6)); }); }
+function jump(o, h = 1, dur = .6, done) { const b = base(o); anim(dur, k => { o.position.y = b.p.y + Math.sin(k * Math.PI) * h; }, done); }
+function spin(o, turns = 1, dur = .8, axis = 'y') { const b = base(o); anim(dur, k => { o.rotation[axis] = b.r[axis] + ease(k) * turns * Math.PI * 2; }); }
+function sway(o, amt = .4, dur = 1) { const b = base(o); anim(dur, k => { o.rotation.z = b.r.z + Math.sin(k * 16) * (1 - k) * amt; }); }
+
+/* particles: sprinkles, hearts, confetti */
+const bits = [];
+const heartGeo = (() => { const s = new THREE.Shape(); s.moveTo(0, -.12); s.bezierCurveTo(-.25, .05, -.12, .22, 0, .1); s.bezierCurveTo(.12, .22, .25, .05, 0, -.12); return new THREE.ExtrudeGeometry(s, { depth: .05, bevelEnabled: false }); })();
+const bitGeo = { ball: sph(.08, 8, 6), stick: cap(.035, .14), heart: heartGeo, disc: cyl(.16, .16, .04, 14) };
+const CANDY = ['#ff5fa2', '#ffd84d', '#5fd0ff', '#8fe36b', '#b98bff', '#ff8f6b'];
+function burst(pos, n, o = {}) {
+  const { shape = 'stick', colors = CANDY, up = 3, spread = 2, g = 7, life = 1.4, size = 1 } = o;
+  for (let i = 0; i < n; i++) {
+    const m = new THREE.Mesh(bitGeo[shape], mat(colors[i % colors.length])); m.position.copy(pos); m.scale.setScalar(size);
+    m.rotation.set(Math.random() * 6, Math.random() * 6, shape === 'heart' ? 0 : Math.random() * 6);
+    scene.add(m);
+    bits.push({ m, v: new THREE.Vector3((Math.random() - .5) * spread, up * (.6 + Math.random() * .6), (Math.random() - .5) * spread), g, life, t: 0, spinny: shape !== 'heart', size });
+  }
+}
+
+/* ================= The world: Candy Island ================= */
+const taps = [];   // things you can tap
+function tappable(o, fn) { o.userData.tap = fn; taps.push(o); return o; }
+
+// sea and island
+const sea = mesh(new THREE.CircleGeometry(60, 48), toon('#ffe066'), null, 0, -.9, 0); sea.rotation.x = -Math.PI / 2; sea.castShadow = false; sea.receiveShadow = true;
+const waves = [];
+for (let i = 0; i < 4; i++) { const w = mesh(new THREE.TorusGeometry(9 + i * 3.2, .09, 6, 60), toon('#fff7c2'), null, 0, -.86, 0); w.rotation.x = Math.PI / 2; w.castShadow = false; waves.push(w); }
+const sand = mesh(cyl(7.9, 8.4, .5, 48), '#fff0c9', null, 0, -.65, 0); sand.receiveShadow = true;
+const island = mesh(cyl(7.2, 7.6, .9, 48), '#ffb3c7', null, 0, -.45, 0); island.receiveShadow = true;
+// sprinkles scattered on the ground
+for (let i = 0; i < 70; i++) { const a = Math.random() * 6.28, r = Math.sqrt(Math.random()) * 6.8; const s = mesh(bitGeo.stick, CANDY[i % 6], null, Math.cos(a) * r, .03, Math.sin(a) * r); s.rotation.set(Math.PI / 2, 0, Math.random() * 3); s.castShadow = false; }
+
+// hill with the Lighthouse Lollipop
+const hill = mesh(sph(3.2, 32, 20), '#a8ecc8', null, 3.2, -.9, -3.6); hill.scale.y = .95; hill.receiveShadow = true;
+const lighthouse = group(null, 3.2, 2.1, -3.6);
+mesh(cyl(.13, .13, 2.6), '#ffffff', lighthouse, 0, 1.3, 0);
+const bigLolly = mesh(cyl(1.25, 1.25, .3, 40), new THREE.MeshToonMaterial({ map: swirlTex('#ff5fa2', '#ffffff'), gradientMap: gradTex, emissive: '#ff5fa2', emissiveIntensity: .25 }), lighthouse, 0, 3.4, 0);
+bigLolly.rotation.x = Math.PI / 2;
+const glow = new THREE.PointLight('#ff8fc7', 6, 9); glow.position.set(0, 3.4, 1); lighthouse.add(glow);
+tappable(lighthouse, () => { spin(bigLolly, 3, 1.6, 'z'); sfx.tada(); burst(new THREE.Vector3(3.2, 5.6, -3.2), 18, { shape: 'ball', colors: ['#ffffff', '#ffd84d', '#ff8fc7'], up: 2, spread: 4 }); });
+
+// lollipop trees
+[[-5, -2.5, '#5fd0ff', 1.2], [-3.2, -4.4, '#ffd84d', 1.5], [-.6, -5, '#b98bff', 1.1], [5.6, .2, '#8fe36b', 1]].forEach(([x, z, c, s], i) => {
+  const t = group(null, x, 0, z); t.scale.setScalar(s);
+  mesh(cyl(.07, .07, 1.6, 10), '#ffffff', t, 0, .8, 0);
+  const head = mesh(cyl(.62, .62, .2, 30), new THREE.MeshToonMaterial({ map: swirlTex(c, '#ffffff'), gradientMap: gradTex }), t, 0, 1.9, 0); head.rotation.x = Math.PI / 2;
+  t.userData.head = head; t.userData.phase = i;
+  tappable(t, () => { spin(head, 2, 1, 'z'); sway(t, .25, 1.2); sfx.boing(); });
+});
+
+// candy canes
+const caneMat = new THREE.MeshToonMaterial({ map: (() => { const t = stripeTex('#ffffff', '#ff4d6d'); t.repeat.set(8, 1); return t; })(), gradientMap: gradTex });
+[[-6, .8, .3, 1.2], [1.2, -2.2, -.4, 1], [6.2, -1.8, 2.6, .85]].forEach(([x, z, ry, s]) => {
+  const c = group(null, x, 0, z); c.rotation.y = ry; c.scale.setScalar(s);
+  const curve = new THREE.CatmullRomCurve3([[0, 0, 0], [0, 1.6, 0], [.1, 2.1, 0], [.45, 2.35, 0], [.8, 2.1, 0], [.85, 1.75, 0]].map(p => new THREE.Vector3(...p)));
+  mesh(new THREE.TubeGeometry(curve, 40, .14, 10), caneMat, c);
+  tappable(c, () => { sway(c, .5, 1.4); sfx.twang(); });
+});
+
+// singing gumdrops: each one is a note
+const drops = [];
+[['#ff5fa2', -1.2], ['#ffd84d', -.3], ['#8fe36b', .6], ['#5fd0ff', 1.5], ['#b98bff', 2.4]].forEach(([c, x], i) => {
+  const d = group(null, x + 1.3, 0, 5 - Math.abs(i - 2) * .25);
+  mesh(new THREE.SphereGeometry(.4, 24, 12, 0, Math.PI * 2, 0, Math.PI / 2), c, d).scale.y = 1.15;
+  [-.13, .13].forEach(ex => mesh(sph(.05, 8, 6), '#2b1b3d', d, ex, .26, .31));
+  const m = mesh(new THREE.TorusGeometry(.07, .018, 6, 12, Math.PI), '#2b1b3d', d, 0, .17, .37); m.rotation.z = Math.PI;
+  d.userData.i = i; drops.push(d);
+  tappable(d, () => { wobble(d, .45, .7); jump(d, .5, .35); sfx.note(i); });
+});
+
+// cotton-candy clouds
+const clouds = [];
+[[-5.5, 6.2, -4, '#ffc2e0'], [1, 7, -7, '#ffffff'], [7, 5.6, -5, '#d9c7ff']].forEach(([x, y, z, c], i) => {
+  const cl = group(null, x, y, z);
+  [[0, 0, 0, .8], [.8, -.1, 0, .6], [-.8, -.1, .1, .62], [.3, .35, -.1, .6], [-.35, .3, 0, .55]].forEach(([a, b, d, r]) => mesh(sph(r, 16, 12), c, cl, a, b, d).castShadow = false);
+  cl.userData.x0 = x; cl.userData.phase = i * 2; clouds.push(cl);
+  tappable(cl, () => { wobble(cl, .25, .9); sfx.rain(); const p = cl.position.clone(); p.y -= .5; burst(p, 26, { up: -.5, spread: 3, g: 5, life: 1.8 }); });
+});
+
+// the sun
+const sun = group(null, -8.5, 8.2, -10);
+mesh(sph(1.1, 24, 16), toon('#ffd84d', { emissive: '#ffb300', emissiveIntensity: .4 }), sun).castShadow = false;
+const rays = group(sun);
+for (let i = 0; i < 10; i++) { const r = mesh(new THREE.ConeGeometry(.2, .6, 8), '#ffd84d', rays, Math.cos(i * .628) * 1.6, Math.sin(i * .628) * 1.6, 0); r.rotation.z = i * .628 - Math.PI / 2; r.castShadow = false; }
+[-.35, .35].forEach(x => mesh(sph(.1, 8, 6), '#2b1b3d', sun, x, .15, 1.02));
+const sunSmile = mesh(new THREE.TorusGeometry(.3, .05, 6, 14, Math.PI), '#2b1b3d', sun, 0, -.15, 1.02); sunSmile.rotation.z = Math.PI;
+tappable(sun, () => { spin(rays, 1, 1.2, 'z'); wobble(sun, .2, 1); sfx.ding(); });
+
+// liquorice bridge going off to the right
+for (let i = 0; i < 6; i++) { const p = mesh(new THREE.BoxGeometry(.5, .12, 1.6), '#4a3344', null, 6.6 + i * .62, -.02 - i * .02, 2.4); p.rotation.y = .05 * (i % 2 ? 1 : -1); p.receiveShadow = true; }
+
+/* ---------- Pinch the crab ---------- */
+const crab = group(null, 4.3, 0, 2.6); crab.rotation.y = -.5;
+const crabBody = mesh(sph(.7, 24, 16), '#ff6b4a', crab, 0, .6, 0); crabBody.scale.set(1, .62, .8);
+const stalks = [-.28, .28].map(x => { const s = group(crab, x, .95, .2); mesh(cyl(.045, .045, .4, 8), '#ff6b4a', s, 0, .2, 0); mesh(sph(.15, 14, 10), '#ffffff', s, 0, .48, 0); mesh(sph(.07, 10, 8), '#2b1b3d', s, 0, .5, .12); return s; });
+const crabMouth = mesh(new THREE.TorusGeometry(.14, .03, 6, 12, Math.PI), '#2b1b3d', crab, 0, .58, .55);
+for (let s = -1; s <= 1; s += 2) for (let i = 0; i < 3; i++) { const l = mesh(cap(.05, .35), '#e2543a', crab, s * (.62 + i * .04), .28, -.25 + i * .22); l.rotation.z = s * -.9; }
+const claws = [-1, 1].map(s => {
+  const c = group(crab, s * .95, .8, .35); mesh(cap(.07, .3), '#ff6b4a', c, -s * .2, -.12, -.05).rotation.z = s * .9;
+  const top = group(c), bot = group(c);
+  mesh(sph(.26, 14, 10), '#ff6b4a', top, 0, .12, .1).scale.set(.8, .5, 1.2);
+  mesh(sph(.24, 14, 10), '#e2543a', bot, 0, -.08, .1).scale.set(.75, .4, 1.1);
+  c.userData = { top, bot }; return c;
+});
+const toffee = mesh(sph(.24, 12, 10), '#a8672c', claws[1], 0, .02, .3); toffee.scale.set(1.1, .8, 1);
+function snap(times = 2) { for (let i = 0; i < times; i++) after(i * .14, () => claws.forEach(c => anim(.14, k => { const a = Math.sin(k * Math.PI) * .55; c.userData.top.rotation.x = -a; c.userData.bot.rotation.x = a; }))); }
+tappable(crab, () => { snap(2); sfx.snip(); jump(crab, .35, .3); });
+
+/* ================= Peach and Potato ================= */
+// Each sister is one big fruit-or-vegetable body with a face on it, plus little arms and legs.
+// Everything on the body (face, leaf, costume) is built for a ball of radius .64 and then stretched by `fit`.
+function lumpy(r) {
+  const g = sph(r, 40, 28), p = g.attributes.position, v = new THREE.Vector3();
+  for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i); const n = 1 + .06 * Math.sin(v.x * 7 + 1) * Math.sin(v.y * 6) + .05 * Math.sin(v.z * 9 + v.y * 4); p.setXYZ(i, v.x * n, v.y * n, v.z * n); }
+  g.computeVertexNormals(); return g;
+}
+function makeGirl(o) {
+  const g = group(); g.scale.setScalar(o.scale);
+  const legs = [-.2, .2].map(x => { const l = group(g, x, .5, 0); mesh(cap(.1, .3), o.skin, l, 0, -.22, 0); mesh(cyl(.108, .108, .13, 12), '#ffffff', l, 0, -.33, 0); mesh(sph(.15, 12, 10), o.shoe, l, 0, -.44, .05).scale.set(1, .7, 1.35); mesh(sph(.04, 8, 6), '#ffffff', l, 0, -.4, .2); return l; });
+  const arms = [-1, 1].map(s => { const a = group(g, s * o.armX, o.y - .05, 0); a.rotation.z = s * .7; mesh(cap(.085, .36), o.skin, a, 0, -.26, 0); mesh(sph(.11, 10, 8), o.skin, a, 0, -.52, 0); return a; });
+  const head = group(g, 0, o.y, 0); head.scale.copy(o.fit);
+  mesh(o.geo, o.skin, head).scale.set(1, .95, .95);
+  const eyes = [-.23, .23].map(x => {
+    const e = mesh(sph(.105, 18, 12), o.ring ? '#1a1020' : o.iris, head, x, .04, .55);
+    if (o.ring) mesh(sph(.09, 16, 12), o.iris, e, 0, 0, .03).castShadow = false;   // blue inside a dark ring
+    mesh(sph(.048, 12, 10), '#1a1020', e, 0, 0, .088).castShadow = false;
+    mesh(sph(.03, 8, 6), '#ffffff', e, .04, .045, .115).castShadow = false; mesh(sph(.015, 6, 6), '#ffffff', e, -.035, -.035, .125).castShadow = false;
+    const s = Math.sign(x); [0, 1, 2].forEach(i => { const l = mesh(cap(.013, .09), '#2b1b3d', head, x + s * (.055 + i * .05), .16 - i * .04, .55 - i * .03); l.rotation.z = -s * (.4 + i * .45); l.castShadow = false; });
+    return e;
+  });
+  [-.4, .4].forEach(x => { const c = mesh(sph(.14, 12, 8), o.cheek, head, x, -.13, .46); c.scale.set(1, .65, .4); c.castShadow = false; });
+  const mouth = mesh(new THREE.TorusGeometry(.11, .028, 6, 14, Math.PI), '#b0344a', head, 0, -.15, .585); mouth.rotation.z = Math.PI;
+  const hair = group(head), tails = o.top(head, hair);
+  const c = { root: g, head, hair, tails, headY: o.y, arms, legs, eyes, mouth, costume: { head: group(head), body: group(head), hand: group(arms[1], 0, -.52, 0) }, home: null, wings: [] };
+  g.traverse(m => { if (m.isMesh) m.castShadow = true; });
+  return c;
+}
+const peach = makeGirl({ scale: 1, y: 1.27, armX: .62, iris: '#8fd0f7', ring: true, fit: new THREE.Vector3(1.04, 1.4, 1.0), geo: sph(.64, 40, 28), skin: '#ffab7a', cheek: '#ff6f86', shoe: '#ff5fa2', top: (h, hair) => {
+  // the crease every peach has, down one side
+  const cr = group(h); cr.rotation.y = -1.1; const t = mesh(new THREE.TorusGeometry(.625, .03, 8, 30, Math.PI * .85), '#f07f55', cr); t.rotation.z = Math.PI * .08; t.scale.set(1, .95, 1); t.castShadow = false;
+  mesh(cyl(.03, .04, .18, 8), '#8a5a3c', h, 0, .66, 0);
+  const leaf = mesh(sph(.24, 14, 8), '#3f9b5a', h, .2, .72, 0); leaf.scale.set(1.3, .22, .6); leaf.rotation.z = .45;
+  // long, dark brown, slightly wavy hair
+  const HC = '#4a2c1a';
+  mesh(new THREE.SphereGeometry(.665, 28, 16, 0, Math.PI * 2, 0, Math.PI * .5), HC, hair, 0, 0, -.03).rotation.x = -.8;
+  mesh(sph(.6, 24, 16), HC, hair, 0, -.15, -.2).scale.set(1.02, 1.1, .7);
+  [-1, 1].forEach(s => { const f = mesh(sph(.2, 14, 10), HC, hair, s * .16, .5, .36); f.scale.set(1.3, .5, .6); f.rotation.z = s * -.5; });
+  { const clip = group(hair, -.5, .36, .22); clip.rotation.z = .5; [-1, 1].forEach(b => mesh(sph(.085, 10, 8), '#ff8fc7', clip, b * .08, 0, 0).scale.set(1, .75, .5)); mesh(sph(.04, 8, 6), '#e84a8a', clip, 0, 0, .03); }
+  return [-1, 1].map(s => { const t = group(hair, s * .47, .36, -.02);
+    for (let i = 0; i < 7; i++) mesh(sph(.19 - i * .011, 14, 10), HC, t, s * (.1 + Math.sin(i * 1.5) * .06), -.08 - i * .15, -.03 + Math.cos(i * 1.5) * .05);
+    return t; });
+} });
+const potato = makeGirl({ scale: .66, y: 1.3, armX: .55, iris: '#5fa8e6', ring: false, fit: new THREE.Vector3(.94, 1.45, .9), geo: lumpy(.64), skin: '#e8c684', cheek: '#f08a7a', shoe: '#b98bff', top: (h, hair) => {
+  [[-.45, .3, .38], [.5, .25, .3], [.42, -.33, .34], [-.38, -.36, .4], [.05, .45, .45], [-.55, -.02, -.3], [.3, .35, -.5]].forEach(([x, y, z]) => { const s = mesh(sph(.045, 8, 6), '#a87430', h, x, y, z); s.scale.set(1.3, .8, .6); s.lookAt(0, 0, 0); s.castShadow = false; });
+  mesh(cyl(.02, .025, .14, 6), '#6fcf5f', h, 0, .64, 0);
+  [-1, 1].forEach(s => { const l = mesh(sph(.11, 10, 8), '#6fcf5f', h, s * .1, .74, 0); l.scale.set(1.2, .3, .6); l.rotation.z = s * .7; });
+  // short, dirty-blonde hair with curls
+  const HC = '#a57c48';
+  mesh(new THREE.SphereGeometry(.665, 28, 16, 0, Math.PI * 2, 0, Math.PI * .5), HC, hair, 0, 0, -.03).rotation.x = -.8;
+  for (let i = 0; i < 10; i++) { const phi = .95 + i * (Math.PI * 2 - 1.9) / 9; mesh(sph(.15 + .02 * (i % 2), 12, 10), HC, hair, Math.sin(phi) * .6, .16 + Math.sin(i * 2.3) * .09, Math.cos(phi) * .6); }
+  for (let j = 0; j < 5; j++) mesh(sph(.17, 12, 10), HC, hair, Math.cos(j * 1.257) * .3, .58, Math.sin(j * 1.257) * .3 - .12);
+  [[-.24, .47], [0, .54], [.24, .47]].forEach(([x, y]) => mesh(sph(.12, 12, 10), HC, hair, x, y, .42));
+  { const bow = group(hair, .44, .42, .3); bow.rotation.z = -.5; [-1, 1].forEach(b => mesh(sph(.09, 10, 8), '#ff5fa2', bow, b * .085, 0, 0).scale.set(1, .75, .5)); mesh(sph(.045, 8, 6), '#e84a8a', bow, 0, 0, .03); }
+  return [];
+} });
+peach.root.position.set(-2.6, 0, 2.4); peach.root.rotation.y = .35;
+potato.root.position.set(-.7, 0, 3.1); potato.root.rotation.y = .2;
+[peach, potato].forEach(c => { c.home = c.root.position.clone(); });
+
+/* ---------- Costumes (all built around a ball of radius .64) ---------- */
+const wingMat = new THREE.MeshToonMaterial({ color: '#d9f7ff', gradientMap: gradTex, transparent: true, opacity: .75, side: THREE.DoubleSide });
+const ringAt = y => Math.sqrt(.41 - y * y) * .97;   // how wide the ball is at height y
+function tutu(B, color, y = -.34) {
+  const r = ringAt(y);
+  mesh(cyl(r + .02, r + .2, .2, 30, 1, true), toon(color, { side: THREE.DoubleSide }), B, 0, y - .1, 0);
+  mesh(new THREE.TorusGeometry(r + .2, .035, 8, 30), '#ffffff', B, 0, y - .2, 0).rotation.x = Math.PI / 2;
+  mesh(new THREE.TorusGeometry(r + .02, .04, 8, 30), '#ffffff', B, 0, y, 0).rotation.x = Math.PI / 2;
+}
+function addWings(c, size) {
+  c.wings = [-1, 1].map(s => { const piv = group(c.costume.body, s * .1, .16, -.58); const w = mesh(new THREE.CircleGeometry(size, 20), wingMat, piv, s * size * .9, 0, 0); w.scale.y = 1.4; w.castShadow = false; piv.userData.s = s; return piv; });
+}
+const COSTUMES = {
+  peach: {
+    pirate: { label: 'Pirate', build(c) {
+      const H = c.costume.head, B = c.costume.body;
+      mesh(cyl(.9, .9, .06, 28), '#2b1b3d', H, 0, .5, 0).rotation.x = -.12;
+      mesh(cyl(.45, .55, .42, 24), '#2b1b3d', H, 0, .72, -.03);
+      mesh(sph(.1, 10, 8), '#ffffff', H, 0, .72, .5).scale.z = .4;
+      mesh(cyl(.14, .14, .04, 16), '#2b1b3d', H, -.23, .05, .6).rotation.x = Math.PI / 2;
+      const band = mesh(new THREE.TorusGeometry(.625, .022, 6, 30), '#2b1b3d', H, 0, .1, 0); band.rotation.set(Math.PI / 2, .25, 0);
+      tutu(B, '#e84a5f', -.33);
+      mesh(new THREE.BoxGeometry(.14, .14, .05), '#ffd84d', B, 0, -.33, ringAt(-.33) + .06);
+      const sp = mesh(cyl(.06, .09, .5, 12), '#c9953f', c.costume.hand, 0, -.1, .2); sp.rotation.x = Math.PI / 2;
+    }, tap(c) { sfx.arr(); jump(c.root, .6, .5); burst(headPos(c), 8, { shape: 'disc', colors: ['#ffd84d'], up: 3, spread: 2, size: .8 }); } },
+    princess: { label: 'Princess', build(c) {
+      const B = c.costume.body;
+      mesh(cyl(ringAt(-.2) + .03, .78, .42, 30, 1, true), toon('#ff8fc7', { side: THREE.DoubleSide }), B, 0, -.42, 0);
+      mesh(new THREE.TorusGeometry(.78, .06, 8, 30), '#ffffff', B, 0, -.63, 0).rotation.x = Math.PI / 2;
+      mesh(new THREE.TorusGeometry(ringAt(-.2) + .03, .04, 8, 30), '#ffffff', B, 0, -.21, 0).rotation.x = Math.PI / 2;
+      const cr = group(c.costume.head, -.12, .68, .05); cr.rotation.z = .2;
+      mesh(cyl(.26, .22, .16, 20), '#ffd84d', cr);
+      for (let i = 0; i < 6; i++) mesh(new THREE.ConeGeometry(.06, .18, 8), '#ffd84d', cr, Math.cos(i * 1.047) * .23, .15, Math.sin(i * 1.047) * .23);
+      mesh(sph(.05, 8, 6), '#ff4d6d', cr, 0, .02, .26);
+      const tr = group(c.costume.hand); mesh(cyl(.03, .03, .5, 8), '#ffd84d', tr, 0, 0, .25).rotation.x = Math.PI / 2; mesh(new THREE.ConeGeometry(.16, .25, 14, 1, true), '#ffd84d', tr, 0, 0, .55).rotation.x = -Math.PI / 2;
+    }, tap(c) { sfx.fanfare(); spin(c.root, 1, .9); burst(headPos(c), 12, { shape: 'heart', colors: ['#ff5fa2', '#ffb8dc'], up: 2.5, spread: 2.5, g: 3 }); } },
+    fairy: { label: 'Fairy', build(c) {
+      addWings(c, .42);
+      for (let i = 0; i < 9; i++) mesh(sph(.085, 8, 6), CANDY[i % 6], c.costume.head, Math.cos(i * .7) * .5, .42, Math.sin(i * .7) * .5);
+      tutu(c.costume.body, '#9be36b', -.32);
+      mesh(cyl(.025, .025, .7, 8), '#ffffff', c.costume.hand, 0, .25, .1);
+      const star = mesh(new THREE.OctahedronGeometry(.16), toon('#ffd84d', { emissive: '#ffb300', emissiveIntensity: .5 }), c.costume.hand, 0, .66, .1); c.costume.hand.userData.star = star;
+    }, tap(c) { sfx.sparkle(); jump(c.root, 1.3, 1.1); burst(headPos(c), 20, { shape: 'ball', colors: ['#ffffff', '#ffd84d', '#d9f7ff'], up: 2, spread: 3, g: 2, life: 1.8, size: .7 }); } }
+  },
+  potato: {
+    dragon: { label: 'Dragon', hideHair: true, build(c) {
+      const H = c.costume.head, B = c.costume.body;
+      const hood = mesh(new THREE.SphereGeometry(.7, 28, 16, 0, Math.PI * 2, 0, Math.PI * .6), '#5bd17a', H, 0, .03, -.05); hood.rotation.x = -.5;
+      for (let i = 0; i < 5; i++) { const a = -.2 + i * .5; mesh(new THREE.ConeGeometry(.1, .28, 8), '#ffd84d', H, 0, Math.cos(a) * .79, -Math.sin(a) * .79 - .05).rotation.x = -a; }
+      [-.3, .3].forEach(x => mesh(new THREE.ConeGeometry(.06, .16, 8), '#ffffff', H, x, .5, .47).rotation.x = Math.PI);
+      { const bow = group(H, .34, .52, .4); bow.rotation.z = -.5; [-1, 1].forEach(s => mesh(sph(.1, 10, 8), '#ff5fa2', bow, s * .1, 0, 0).scale.set(1, .8, .5)); mesh(sph(.05, 8, 6), '#e84a8a', bow, 0, 0, .03); }
+      tutu(B, '#ff8fc7', -.36);
+      const tail = mesh(new THREE.ConeGeometry(.2, .8, 12), '#5bd17a', B, 0, -.38, -.75); tail.rotation.x = -1.9; B.userData.tail = tail;
+      c.wings = [-1, 1].map(s => { const piv = group(B, s * .12, .12, -.58); const w = mesh(new THREE.ConeGeometry(.3, .5, 3), '#3fae5f', piv, s * .3, .1, 0); w.rotation.z = s * -1.2; w.scale.z = .25; piv.userData.s = s; return piv; });
+    }, tap(c) { sfx.roar(); wobble(c.root, .25, .7); const p = headPos(c); p.z += .7; burst(p, 5, { shape: 'heart', colors: ['#ff8fa8', '#ffffff'], up: 1.6, spread: 1, g: -.3, life: 1.8, size: 1.3 }); } },
+    bee: { label: 'Bumblebee', build(c) {
+      const B = c.costume.body;
+      mesh(new THREE.SphereGeometry(.66, 30, 16, 0, Math.PI * 2, Math.PI * .6, Math.PI * .4), '#ffd84d', B);
+      [-.3, -.5].forEach(y => { const r = Math.sqrt(.4356 - y * y) + .012; mesh(cyl(r, r - .06, .1, 30), '#2b1b3d', B, 0, y, 0); });
+      [-1, 1].forEach(s => { const a = group(c.costume.head, s * .2, .58, .12); a.rotation.z = s * -.35; mesh(cyl(.02, .02, .36, 6), '#2b1b3d', a, 0, .18, 0); mesh(sph(.075, 8, 6), '#2b1b3d', a, 0, .38, 0); });
+      addWings(c, .36);
+    }, tap(c) { sfx.buzz(1); const b = base(c.root); anim(1.1, k => { c.root.position.y = b.p.y + Math.sin(k * Math.PI) * 1.4; c.root.position.x = c.home.x + Math.sin(k * 12.56) * .5; }, () => c.root.position.copy(c.home)); } },
+    chef: { label: 'Chef', build(c) {
+      const H = c.costume.head, B = c.costume.body;
+      mesh(cyl(.4, .38, .45, 20), '#ffffff', H, 0, .72, -.03);
+      [[0, 0], [.26, .1], [-.26, .1], [0, -.24], [.15, .24], [-.15, .24]].forEach(([x, z]) => mesh(sph(.28, 14, 10), '#ffffff', H, x, 1.0, z - .03));
+      const ap = mesh(new THREE.SphereGeometry(.655, 24, 12, Math.PI * .25, Math.PI * .5, Math.PI * .6, Math.PI * .32), toon('#ffffff', { side: THREE.DoubleSide }), B);
+      mesh(new THREE.TorusGeometry(ringAt(-.21) + .015, .025, 6, 30), '#ffffff', B, 0, -.21, 0).rotation.x = Math.PI / 2;
+      mesh(sph(.045, 8, 6), '#ff8f6b', B, 0, -.36, .57);
+      mesh(cyl(.02, .02, .5, 6), '#c9953f', c.costume.hand, 0, .2, .1); mesh(sph(.11, 10, 8), '#c9953f', c.costume.hand, 0, .5, .1).scale.z = .5;
+    }, tap(c) { sfx.ding(); jump(c.root, .4, .4); const p = headPos(c); burst(p, 3, { shape: 'disc', colors: ['#f2c26b'], up: 4.5, spread: .6, g: 8, life: 1.5, size: 1.6 }); after(1.1, () => sfx.pop()); } }
+  }
+};
+const headPos = c => c.head.getWorldPosition(new THREE.Vector3());
+const girls = { peach, potato };
+const wearing = { peach: 'pirate', potato: 'dragon' };
+function dress(who, id, quiet) {
+  const c = girls[who], cos = COSTUMES[who][id]; wearing[who] = id;
+  Object.values(c.costume).forEach(g => { while (g.children.length) g.remove(g.children[0]); g.userData = {}; });
+  c.wings = []; c.hair.visible = !cos.hideHair;
+  cos.build(c);
+  c.root.traverse(m => { if (m.isMesh && m.material !== wingMat) m.castShadow = true; });
+  if (!quiet) { sfx.pop(); wobble(c.root, .3, .6); burst(headPos(c), 10, { shape: 'ball', colors: ['#ffffff', '#ffd84d'], up: 2, spread: 2.5, size: .7 }); }
+  document.querySelectorAll(`#rack-${who} .chip`).forEach(b => b.setAttribute('aria-pressed', b.dataset.id === id));
+  if (story.step === 'ask') showAsk();
+}
+tappable(peach.root, () => { COSTUMES.peach[wearing.peach].tap(peach); after(.3, sfx.giggle); });
+tappable(potato.root, () => { COSTUMES.potato[wearing.potato].tap(potato); after(.3, sfx.hehe); });
+
+/* ================= One story beat, to show how choices play out ================= */
+const BEAT = {
+  ask: '“Snip snap!” said Pinch the crab. “Nobody crosses my bridge!”',
+  peach: {
+    pirate: ['Shout “Look! Treasure!”', 'Pinch spun around to look. And around. And around. He got so dizzy that he fell on his bottom. Bonk!', () => { sfx.arr(); spin(crab, 4, 2); after(2, () => { sfx.bonk(); wobble(crab, .5, 1); }); }],
+    princess: ['Blow the royal trumpet', 'TOOT! It was so loud that Pinch jumped right up in the air. “Yes, Your Princess-ness!” he squeaked.', () => { sfx.fanfare(); jump(peach.root, .4, .4); after(.4, () => { jump(crab, 2.2, .9); sfx.boing(); }); }],
+    fairy: ['Wave the magic wand', 'Oops! Wrong spell. Now EVERYBODY is floating. Even Pinch. Even Pinch’s bottom.', () => { sfx.sparkle(); sfx.whoosh(); [peach.root, potato.root, crab, ...drops].forEach((o, i) => { const b = base(o); anim(3.2, k => { o.position.y = b.p.y + Math.sin(k * Math.PI) * (1.3 + (i % 3) * .3); o.rotation.z = b.r.z + Math.sin(k * 9 + i) * .25 * Math.sin(k * Math.PI); }); }); burst(headPos(peach), 24, { shape: 'ball', colors: ['#ffffff', '#ffd84d'], up: 2, spread: 5, g: 1, life: 2.5, size: .7 }); }]
+  },
+  potato: {
+    dragon: ['Do a dragon roar', 'Potato roared. It came out as “rawr.” A tiny heart of smoke popped out. “Awwww,” said Pinch.', () => { COSTUMES.potato.dragon.tap(potato); after(.9, () => { wobble(crab, .2, .8); sfx.hehe(); }); }],
+    bee: ['Buzz in circles', 'Bzzzzz! Round and round went Potato. Pinch watched until his eyes went swirly. Plop. He sat down.', () => { sfx.buzz(2.4); anim(2.4, k => { const a = k * Math.PI * 6, m = Math.sin(k * Math.PI); potato.root.position.set(THREE.MathUtils.lerp(potato.home.x, crab.position.x + Math.cos(a) * 1.5, Math.min(1, m * 2)), m * 1.6, THREE.MathUtils.lerp(potato.home.z, crab.position.z + Math.sin(a) * 1.5, Math.min(1, m * 2))); stalks.forEach(s => s.rotation.z = Math.sin(a) * .5); }, () => { potato.root.position.copy(potato.home); stalks.forEach(s => s.rotation.z = 0); sfx.bonk(); wobble(crab, .5, 1); }); }],
+    chef: ['Make a sandwich', 'It was a seaweed and sprinkle sandwich. Pinch took one bite. “Mmm. Yuck. Mmm!” He ate the whole thing.', () => { sfx.ding(); jump(potato.root, .4, .4); burst(headPos(potato), 14, { up: 3, spread: 2 }); after(.7, () => { sfx.nom(); snap(5); wobble(crab, .15, 1); }); }]
+  },
+  kind: ['Pull the toffee off his claw', 'They pulled. And pulled. POP! Off it came. Pinch did a happy wiggle dance. “Snip snap HOORAY!”', () => {
+    [peach.root, potato.root].forEach(o => sway(o, .3, 1)); sfx.twang();
+    after(1, () => { sfx.pop(); toffee.visible = false; burst(toffee.getWorldPosition(new THREE.Vector3()), 30, { up: 4, spread: 4 }); sfx.tada();
+      const b = base(crab); anim(2.4, k => { crab.position.x = b.p.x + Math.sin(k * 25) * .35 * (1 - k); crab.position.y = b.p.y + Math.abs(Math.sin(k * 25)) * .3 * (1 - k); }); snap(8); });
+  }]
+};
+const story = { step: 'ask' };
+function button(cls, who, label) { return `<button class="choice ${cls}" type="button" data-c="${cls}"><span class="tab"><i></i></span><span class="txt"><span class="who">${who}</span><span class="label">${label}</span></span></button>`; }
+function showAsk() {
+  story.step = 'ask'; toffee.visible = true;
+  $('story').textContent = BEAT.ask;
+  $('choices').innerHTML = button('peach', 'Peach’s idea', BEAT.peach[wearing.peach][0]) + button('potato', 'Potato’s idea', BEAT.potato[wearing.potato][0]) + button('kind', 'The kind idea', BEAT.kind[0]);
+}
+$('choices').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.c === 'again') return showAsk();
+  const pick = b.dataset.c === 'kind' ? BEAT.kind : BEAT[b.dataset.c][wearing[b.dataset.c]];
+  story.step = 'done'; $('story').textContent = pick[1]; pick[2]();
+  $('choices').innerHTML = `<button class="choice kind" type="button" data-c="again"><span class="tab"><i></i></span><span class="txt"><span class="who">Again</span><span class="label">Try a different idea</span></span></button>`;
+});
+
+/* costume racks + sound button */
+for (const who of ['peach', 'potato']) {
+  $('rack-' + who).innerHTML = Object.entries(COSTUMES[who]).map(([id, c]) => `<button class="chip" type="button" data-id="${id}" aria-pressed="false">${c.label}</button>`).join('');
+  $('rack-' + who).addEventListener('click', e => { const b = e.target.closest('.chip'); if (b) dress(who, b.dataset.id); });
+}
+$('sound').addEventListener('click', () => { soundOn = !soundOn; $('sound').textContent = 'Sound: ' + (soundOn ? 'on' : 'off'); $('sound').setAttribute('aria-pressed', soundOn); if (soundOn) sfx.pop(); });
+dress('peach', 'pirate', true); dress('potato', 'dragon', true); showAsk();
+
+/* ================= Tapping ================= */
+const ray = new THREE.Raycaster(), ptr = new THREE.Vector2(), look = { x: 0, y: 0 };
+function hit(e) {
+  const r = renderer.domElement.getBoundingClientRect();
+  ptr.set((e.clientX - r.left) / r.width * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
+  ray.setFromCamera(ptr, camera);
+  const h = ray.intersectObjects(taps, true)[0]; if (!h) return null;
+  let o = h.object; while (o && !o.userData.tap) o = o.parent; return o;
+}
+renderer.domElement.addEventListener('pointerdown', e => { const o = hit(e); if (o) { o.userData.tap(); $('hint').hidden = true; } });
+renderer.domElement.addEventListener('pointermove', e => { renderer.domElement.style.cursor = hit(e) ? 'pointer' : 'default'; look.x = ptr.x; look.y = ptr.y; });
+
+/* ================= Every frame ================= */
+function resize() {
+  const w = stage.clientWidth, h = stage.clientHeight; if (!w || !h) return;
+  renderer.setSize(w, h, false); camera.aspect = w / h; camera.userData.z = 16.5 * Math.max(1, 1.55 / camera.aspect); camera.updateProjectionMatrix();
+}
+new ResizeObserver(resize).observe(stage); resize();
+const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const clock = new THREE.Clock(); let camX = 0, camY = 0;
+function frame() {
+  const dt = Math.min(clock.getDelta(), .05), t = clock.elapsedTime;
+  for (let i = anims.length - 1; i >= 0; i--) { const a = anims[i]; a.t += dt; a.fn(Math.min(1, a.t / a.dur)); if (a.t >= a.dur) { anims.splice(i, 1); a.done && a.done(); } }
+  for (let i = bits.length - 1; i >= 0; i--) { const b = bits[i]; b.t += dt; b.v.y -= b.g * dt; b.m.position.addScaledVector(b.v, dt); if (b.spinny) { b.m.rotation.x += dt * 6; b.m.rotation.z += dt * 4; } const k = b.t / b.life; b.m.scale.setScalar(b.size * (k > .7 ? (1 - k) / .3 : 1)); if (b.t >= b.life) { scene.remove(b.m); bits.splice(i, 1); } }
+  if (!still) {
+    // the world never sits still
+    waves.forEach((w, i) => { const s = 1 + ((t * .08 + i * .25) % 1) * .35; w.scale.set(s, s, 1); });
+    clouds.forEach(c => { c.position.x = c.userData.x0 + Math.sin(t * .25 + c.userData.phase) * 1.2; });
+    rays.rotation.z += dt * .2;
+    bigLolly.rotation.z += dt * .4; glow.intensity = 6 + Math.sin(t * 3) * 2;
+    drops.forEach(d => { if (!d.userData.b) d.scale.y = 1 + Math.sin(t * 3 + d.userData.i) * .06; });
+    [peach, potato].forEach((c, i) => {
+      const p = t * 2.4 + i * 1.7;
+      c.head.rotation.z = Math.sin(p * .5) * .07; c.head.position.y = c.headY + Math.sin(p) * .03;
+      c.arms.forEach((a, j) => a.rotation.x = Math.sin(p + j * Math.PI) * .3);
+      c.root.rotation.z = Math.sin(p * .5) * .03;
+      c.tails.forEach((tl, j) => tl.rotation.z = Math.sin(p + j * 2) * .12);
+      const blink = (t + i * 1.3) % 3.4 < .12 ? .1 : 1; c.eyes.forEach(e => e.scale.y = blink);
+      c.wings.forEach(w => w.rotation.y = w.userData.s * (Math.sin(t * (wearing.potato === 'bee' && i ? 40 : 9)) * .5 + .2));
+      const star = c.costume.hand.userData.star; if (star) star.rotation.y = t * 3;
+      const tail = c.costume.body.userData.tail; if (tail) tail.rotation.z = Math.sin(t * 4) * .3;
+    });
+    stalks.forEach((s, i) => s.rotation.x = Math.sin(t * 2 + i) * .12);
+    crabBody.position.y = .6 + Math.sin(t * 3) * .03;
+    camX += (look.x * 1.4 - camX) * .04; camY += (look.y * .5 - camY) * .04;
+  }
+  camera.position.set(camX + Math.sin(t * .2) * (still ? 0 : .25), 4.4 + camY, camera.userData.z);
+  camera.lookAt(0, 1.7, 0);
+  renderer.render(scene, camera);
+  requestAnimationFrame(frame);
+}
+frame();
+window.__pp = { dress, taps, scene };
+})();
+</script>
+</body>
+</html>

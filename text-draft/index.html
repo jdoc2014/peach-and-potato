@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Adventures of Peach and Potato</title>
+<meta name="claude:search" content="A choose-your-own-adventure storybook about two little sisters, Peach and her smaller sister Potato. The reader picks a silly costume for each girl and the faraway world they live in, then makes choices that change the story and lead to twenty different endings. This is the words-only draft with a story outline; pictures come later. Also called an interactive story, branching story or gamebook.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Figtree:ital,wght@0,400;0,600;0,800;1,400&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: one picture-book spread. Drawing on the left page, words and choices on the right.
+   Every choice belongs to Peach (coral tab) or Potato (ochre tab). Single theme by choice. */
+:root {
+  color-scheme: light;
+  --paper: #e9ecfb;
+  --page: #ffffff;
+  --ink: #2b1b3d;
+  --ink-soft: #5d4f70;
+  --peach: #ff8f6b;
+  --potato: #c9953f;
+  --leaf: #3f9b5a;
+  --moon: #ffe38a;
+  --display: "Bagel Fat One", "Arial Rounded MT Bold", "Trebuchet MS", sans-serif;
+  --body: "Figtree", "Segoe UI", system-ui, sans-serif;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--body);
+  font-size: 18px;
+  line-height: 1.55;
+  padding: 20px 16px 40px;
+}
+.wrap { max-width: 1040px; margin: 0 auto; display: flex; flex-direction: column; gap: 20px; }
+
+header { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 8px 24px; }
+h1 {
+  font-family: var(--display); font-weight: 400; margin: 0;
+  font-size: clamp(30px, 6vw, 56px); line-height: .95; letter-spacing: .01em; text-wrap: balance;
+}
+h1 small { display: block; font-family: var(--body); font-weight: 800; font-size: 13px; letter-spacing: .14em; text-transform: uppercase; color: var(--ink-soft); margin-bottom: 8px; }
+h1 .pe { color: var(--peach); -webkit-text-stroke: 2px var(--ink); paint-order: stroke fill; }
+h1 .po { color: var(--potato); -webkit-text-stroke: 2px var(--ink); paint-order: stroke fill; }
+.pageno { font-weight: 800; font-size: 14px; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+
+.book {
+  display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+  background: var(--page); border: 4px solid var(--ink); border-radius: 22px;
+  box-shadow: 8px 8px 0 var(--ink); overflow: hidden;
+}
+.art { border-right: 4px solid var(--ink); background: var(--plate, #bfe3f5); min-width: 0; padding: 24px; display: flex; flex-direction: column; gap: 14px; justify-content: flex-start; transition: background .3s; }
+.plate-note { font-weight: 800; font-size: 12px; letter-spacing: .14em; text-transform: uppercase; margin: 0; }
+.plate-world { font-family: var(--display); font-size: 30px; line-height: 1.05; margin: 0; }
+.doll { background: var(--page); border: 3px solid var(--ink); border-radius: 14px; padding: 12px 14px; display: grid; grid-template-columns: 44px 1fr; gap: 12px; align-items: center; }
+.dot { border: 3px solid var(--ink); border-radius: 50%; background: var(--peach); width: 44px; height: 44px; display: block; }
+.dot.small { background: var(--potato); width: 30px; height: 30px; margin: 0 7px; }
+.doll b { display: block; } .doll span { font-size: 15px; line-height: 1.35; display: block; color: var(--ink-soft); }
+.choice .sub { font-size: 14px; line-height: 1.35; color: var(--ink-soft); margin-top: 2px; }
+.nav { display: flex; gap: 8px; flex-wrap: wrap; }
+.nav a { border: 2px solid var(--ink); border-radius: 999px; padding: 5px 14px; font-weight: 600; font-size: 15px; color: var(--ink); text-decoration: none; }
+.nav a[aria-current="page"] { background: var(--ink); color: var(--page); }
+.outline { background: var(--page); border: 4px solid var(--ink); border-radius: 22px; box-shadow: 8px 8px 0 var(--ink); padding: 28px; display: flex; flex-direction: column; gap: 22px; }
+.outline h2 { font-size: 28px; } .outline h3 { margin: 0 0 4px; font-size: 18px; }
+.outline li { max-width: 40em; } .outline ol { margin: 0; padding-left: 1.2em; display: flex; flex-direction: column; gap: 6px; }
+.cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px 28px; }
+.cols > div { border-top: 3px solid var(--ink); padding-top: 10px; }
+.cols small { color: var(--ink-soft); font-size: 15px; display: block; line-height: 1.4; }
+[hidden] { display: none !important; }
+.words { padding: 28px 28px 30px; display: flex; flex-direction: column; gap: 18px; min-width: 0; }
+.chapter { font-weight: 800; font-size: 13px; letter-spacing: .14em; text-transform: uppercase; color: var(--leaf); margin: 0; }
+.ending-flag { color: var(--ink); background: var(--moon); border: 2px solid var(--ink); border-radius: 999px; padding: 2px 12px; display: inline-block; }
+h2 { font-family: var(--display); font-weight: 400; font-size: clamp(26px, 3.6vw, 36px); line-height: 1.05; margin: 0; text-wrap: balance; }
+h2:focus { outline: none; }
+.story { display: flex; flex-direction: column; gap: 12px; max-width: 34em; }
+.story p { margin: 0; }
+
+.choices { display: flex; flex-direction: column; gap: 12px; margin-top: 4px; }
+.choices-label { font-weight: 800; font-size: 14px; margin: 0; color: var(--ink-soft); }
+button { font: inherit; color: inherit; cursor: pointer; }
+.choice {
+  display: grid; grid-template-columns: 54px 1fr; align-items: stretch; text-align: left; padding: 0;
+  background: var(--page); border: 3px solid var(--ink); border-radius: 14px; overflow: hidden;
+  box-shadow: 4px 4px 0 var(--ink); transition: transform .12s, box-shadow .12s;
+}
+.choice:hover { transform: translate(-2px, -2px); box-shadow: 6px 6px 0 var(--ink); }
+.choice:active { transform: translate(3px, 3px); box-shadow: 1px 1px 0 var(--ink); }
+.choice .tab { display: grid; place-items: center; border-right: 3px solid var(--ink); background: var(--moon); }
+.choice.peach .tab { background: var(--peach); }
+.choice.potato .tab { background: var(--potato); }
+.choice .tab i { display: block; border: 3px solid var(--ink); border-radius: 50%; background: var(--page); width: 26px; height: 26px; }
+.choice.potato .tab i { width: 16px; height: 16px; }
+.choice.both .tab i { border-radius: 5px; transform: rotate(45deg); width: 18px; height: 18px; }
+.choice .txt { padding: 10px 14px; display: flex; flex-direction: column; }
+.choice .who { font-size: 12px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-soft); }
+.choice .label { font-weight: 600; line-height: 1.3; }
+.choice .label::first-letter { text-transform: uppercase; }
+:focus-visible { outline: 4px solid var(--leaf); outline-offset: 3px; }
+
+footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px 24px; }
+.shelf { display: flex; flex-direction: column; gap: 8px; }
+.shelf-title { font-weight: 800; font-size: 13px; letter-spacing: .14em; text-transform: uppercase; color: var(--ink-soft); margin: 0; }
+.badges { display: flex; flex-wrap: wrap; gap: 8px; list-style: none; margin: 0; padding: 0; }
+.badge { border: 2px dashed var(--ink-soft); color: var(--ink-soft); border-radius: 999px; padding: 3px 12px; font-size: 14px; font-weight: 600; }
+.badge.found { border: 2px solid var(--ink); background: var(--moon); color: var(--ink); }
+.tools { display: flex; gap: 10px; flex-wrap: wrap; }
+.tool { background: transparent; border: 2px solid var(--ink); border-radius: 999px; padding: 6px 16px; font-weight: 600; font-size: 15px; }
+.tool:hover:not(:disabled) { background: var(--ink); color: var(--page); }
+.tool:disabled { opacity: .4; cursor: default; }
+
+.bob { animation: bob 2.6s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 100%; }
+.bob.b2 { animation-delay: -1.1s; }
+@keyframes bob { 0%,100% { transform: translateY(0) rotate(-1.5deg); } 50% { transform: translateY(-4px) rotate(1.5deg); } }
+.twinkle { animation: tw 1.6s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+@keyframes tw { 0%,100% { transform: scale(1); } 50% { transform: scale(.6) rotate(20deg); } }
+.turn .words > * { animation: turn .35s ease-out both; }
+@keyframes turn { from { opacity: .0; transform: translateX(14px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .bob, .twinkle, .turn .words > * { animation: none; } .choice { transition: none; } }
+
+@media (max-width: 760px) {
+  body { font-size: 17px; }
+  .book { grid-template-columns: minmax(0, 1fr); box-shadow: 5px 5px 0 var(--ink); }
+  .art { border-right: 0; border-bottom: 4px solid var(--ink); }
+  .art { padding: 18px; }
+  .outline { padding: 20px 18px; box-shadow: 5px 5px 0 var(--ink); }
+  .words { padding: 20px 18px 24px; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1><small>A choose-your-own-adventure storybook · words-first draft</small>The Adventures of <span class="pe">Peach</span> &amp; <span class="po">Potato</span></h1>
+    <nav class="nav" aria-label="Views">
+      <a href="#story" id="nav-story">Read the story</a>
+      <a href="#outline" id="nav-outline">See the outline</a>
+    </nav>
+  </header>
+
+  <main class="book" id="book">
+    <div class="art" id="art"></div>
+    <div class="words" id="words" aria-live="polite"></div>
+  </main>
+
+  <section class="outline" id="outline" hidden></section>
+
+  <footer id="foot">
+    <div class="shelf">
+      <p class="shelf-title" id="shelf-title"></p>
+      <ul class="badges" id="badges"></ul>
+    </div>
+    <div class="tools">
+      <button class="tool" id="back" type="button">Go back a page</button>
+      <button class="tool" id="restart" type="button">Start a new story</button>
+    </div>
+  </footer>
+</div>
+
+<script>
+/* =====================================================================
+   STORY DATA
+   Three setup picks (Peach's costume, Potato's costume, their world)
+   feed every later page. Costume text fields:
+     a        "a pirate"            noun     "pirate"
+     costume  what she wears (brief for the pictures to come)
+     fit[w]   one line about how that costume lives in world w
+     go       [button label, travel paragraph]   uses {road}
+     face     [button label, paragraph]          uses {g} = guardian's name
+     fix      [button label, paragraph]          uses {c} = culprit, {t} = missing thing, {stuff}
+   ===================================================================== */
+const PEACH = {
+  pirate: { a: 'a pirate', noun: 'pirate',
+    costume: 'Stripy trousers, a red bandana, an eye patch pushed up on her forehead, and a cardboard spyglass.',
+    fit: { cloud: 'Her ship was a cloud with a mast.', candy: 'Her ship was painted in peppermint stripes.', forest: 'Her ship was a treehouse, and it sailed nowhere, splendidly.', moon: 'Her ship was a sled, and it sailed downhill only.' },
+    go: ['Sail there, pirate style', 'Peach turned the laundry basket into a ship and a pillowcase into a sail. “All aboard!” They sailed {road}, singing the pirate song, which has only one word in it. The word is “Arrr.”'],
+    face: ['Shout “Look, treasure!”', 'Peach pulled out her spyglass and pointed far away. “Look! Treasure!” While {g} was looking, the sisters tiptoed past. {g} never did find the treasure, but had a lovely afternoon searching.'],
+    fix: ['Make {c} a pirate', 'Peach made {c} an honorary pirate. She handed over her second-best eye patch and taught {c} the pirate song, which has only one word in it. {c} sang “Arrr” so happily that giving back {t} felt easy.'] },
+  princess: { a: 'a princess', noun: 'princess',
+    costume: 'A puffy pink dress, a crown that keeps slipping over one eye, and a golden trumpet.',
+    fit: { cloud: 'Her castle had a hundred fluffy rooms.', candy: 'Her palace was made of gingerbread, and she tried very hard not to eat it.', forest: 'Her throne was a tree stump with a cushion on it.', moon: 'Her castle was an igloo with a flag on top.' },
+    go: ['Ride in the royal carriage', 'Peach called for the royal carriage. There wasn’t one, so she pulled Potato in the wagon instead and waved at everybody they passed. Everybody waved back. That is the rule with princesses. They rolled {road}.'],
+    face: ['Blow the royal trumpet', 'Peach blew her royal trumpet. “Make way for Princess Peach and her sister!” {g} had never met a princess before and got so flustered that there was nothing to do but bow, twice, and let them through.'],
+    fix: ['Invite {c} to a royal tea party', 'Peach stood up tall and made a royal announcement. “By order of Princess Peach, {c} is invited to every tea party, forever.” Nobody had ever invited {c} to anything. After that, giving back {t} was no trouble at all.'] },
+  fairy: { a: 'a fairy', noun: 'fairy',
+    costume: 'Wobbly glitter wings, a flower crown, and a wand with a star on the end.',
+    fit: { cloud: 'She fitted right in, because everything up there floats.', candy: 'Her sparkle dust was really sugar. Nobody minded.', forest: 'She lived under a mushroom with a little door.', moon: 'Her wings got frosty, so she wore a scarf on each one.' },
+    go: ['Fly with sparkle dust', 'Peach sprinkled sparkle dust on their shoes. The left shoes flew. The right shoes did not. They went {road} in big lopsided circles, and got there in the end.'],
+    face: ['Wave the magic wand', 'Peach waved her wand. She was aiming for “move aside.” She got “everybody floats.” The sisters floated right over the top, and {g} floated a little bit too, and rather liked it.'],
+    fix: ['Sprinkle sparkle dust', 'Peach waved her wand and sprinkled sparkle dust. It didn’t do what she meant. It never did. But it lifted {c} gently up off the ground, giggling. Floating turned out to be the nicest feeling in the world, and {c} decided to give back {t} right away.'] },
+  knight: { a: 'a knight', noun: 'knight',
+    costume: 'A colander helmet, a pot-lid shield, a wooden sword, and a broomstick horse called Sir Sweepsalot.',
+    fit: { cloud: 'She guarded the castle gate, which was mostly mist.', candy: 'Her armour was sticky, but she wore it bravely.', forest: 'She guarded the forest from nothing in particular, just in case.', moon: 'Her armour was three woolly jumpers.' },
+    go: ['Gallop on the broomstick horse', 'Peach galloped on her broomstick horse, Sir Sweepsalot. Potato rode behind, holding on to her belt. They clip-clopped {road}.'],
+    face: ['March forward with the shield', 'Peach held up her shield and marched forward. “I’m not afraid of you!” she said. Her knees were, a little. But {g} was so impressed by the marching that the only thing to do was salute and step aside.'],
+    fix: ['Make {c} a knight', 'Peach tapped {c} on each shoulder with her wooden sword. “I name you Protector of {t}.” A protector keeps things safe, right where they belong. {c} took the job very seriously.'] },
+  wizard: { a: 'a wizard', noun: 'wizard',
+    costume: 'A pointy purple hat covered in stars, a robe that drags on the floor, and an enormous spellbook.',
+    fit: { cloud: 'She kept her spellbook dry under an umbrella.', candy: 'Her wand was a candy cane, and it got a little shorter every day.', forest: 'She learned her spells from the oldest tree, who mumbled.', moon: 'Her spells came out as puffs of steam.' },
+    go: ['Try a travelling spell', 'Peach read out a travelling spell. There was a puff of purple smoke. When it cleared, they were exactly where they had started, but wearing each other’s hats. So they walked {road}.'],
+    face: ['Read a sleepy spell', 'Peach read a spell from her book. “Abra-ka-dozy!” It was meant to send {g} to sleep. It sent Peach’s left foot to sleep instead. She hopped about so wildly that {g} laughed too hard to guard anything, and the sisters hopped on by.'],
+    fix: ['Try one more spell', 'Peach opened her spellbook and tried one more spell. It was meant to be a very serious spell. Instead it rained warm socks. {c} put on four pairs, felt cosier than ever before, and happily gave back {t}.'] },
+  explorer: { a: 'an explorer', noun: 'explorer',
+    costume: 'A floppy sun hat, binoculars, big boots, and a backpack nearly as big as she is.',
+    fit: { cloud: 'She had mapped every cloud, though they kept moving.', candy: 'She had discovered the Chocolate River, twice.', forest: 'She knew every path, even the ones that moved.', moon: 'She had climbed to the top so often that the top knew her name.' },
+    go: ['Follow the compass', 'Peach checked her compass, licked her finger and held it up to the wind. “This way,” she said. It was the wrong way. The second way was right, and they hiked {road}.'],
+    face: ['Find a secret way around', 'Peach took out her rope, her compass and her map, and found a secret way around that nobody had ever explored. She named it Peach Pass. It took a long time, and there were two snack breaks, and {g} never noticed a thing.'],
+    fix: ['Ask {c} to come exploring', 'Peach unrolled her map of everywhere she had ever been. “There’s a blank bit here,” she said. “Want to help us fill it in?” {c} had never been asked along on anything, and gave back {t} so they could set off sooner.'] }
+};
+
+const POTATO = {
+  dragon: { a: 'a dragon', noun: 'dragon',
+    costume: 'A green onesie with a spiky tail, tiny felt wings, and a hood with soft teeth.',
+    fit: { cloud: 'She liked to warm the clouds until they went pink.', candy: 'She was only allowed to breathe fire near the marshmallows.', forest: 'She was very careful where she sneezed.', moon: 'She was the warmest thing on the mountain, and everybody wanted to sit next to her.' },
+    go: ['Flap there on dragon wings', 'Potato flapped her little wings as hard as she could. She got one whole inch off the ground! Peach carried her the rest of the way {road}, and Potato flapped the whole time to help.'],
+    face: ['Do a dragon roar', 'Potato took a deep breath and ROARED. It came out as “rawr,” with a tiny puff of smoke shaped like a heart. {g} said it was the sweetest thing ever, and let them by.'],
+    fix: ['Toast a marshmallow', 'Potato puffed her tiniest, warmest puff of fire and toasted a marshmallow. She held it out. {c} ate it in one bite and decided that anybody who shares marshmallows should have {t} back.'] },
+  mermaid: { a: 'a mermaid', noun: 'mermaid',
+    costume: 'A shiny teal tail she hops along in, a seashell necklace, and seaweed in her hair.',
+    fit: { cloud: 'She swam in the rain puddles on the castle roof.', candy: 'She lived in the lemonade lagoon and was a little bit fizzy.', forest: 'She lived in the frog pond. The frogs were polite about it.', moon: 'She wore a mitten on her tail.' },
+    go: ['Travel by water, like a mermaid', 'Potato said mermaids only travel by water. So Peach put a little water in the wagon, popped Potato in, and pulled her {road}. Potato splashed everyone they met.'],
+    face: ['Flop past like a mermaid', 'Potato flopped. That is how mermaids get about on land. She flopped so splendidly, flip, flop, flip, that {g} could only stare. Peach walked along behind her, and nobody stopped them.'],
+    fix: ['Sing the mermaid song', 'Potato sang her mermaid song. It went “blub, blub, blub.” It was the best song {c} had ever heard. {c} joined in on the second blub, and gave back {t} before the third.'] },
+  bee: { a: 'a bumblebee', noun: 'bumblebee',
+    costume: 'A round stripy tummy, bobbly antennae, and little see-through wings.',
+    fit: { cloud: 'She buzzed between the sky flowers, which are called stars.', candy: 'She made honey, the only thing on the island that wasn’t candy.', forest: 'She knew every flower by name.', moon: 'She was the only bee for miles, and wore a tiny woolly hat.' },
+    go: ['Buzz from flower to flower', 'Potato buzzed ahead, from flower to flower to flower. It was not the quickest way to go. But they smelled every single flower {road}, and Peach got honey on her nose.'],
+    face: ['Buzz in circles', 'Potato buzzed. She buzzed round and round and round, until {g} was much too dizzy to guard anything and had to have a little sit down.'],
+    fix: ['Do the waggle dance', 'Potato did her waggle dance. That is how bees say “follow me, there’s something lovely this way.” {c} couldn’t help it, and danced too. It is hard to keep hold of {t} while you are dancing, so {c} let go.'] },
+  chef: { a: 'a chef', noun: 'chef',
+    costume: 'A chef’s hat taller than her head, an apron down to her toes, and a wooden spoon.',
+    fit: { cloud: 'She made cloud soup. It tasted of nothing, but it was very fluffy.', candy: 'She cooked vegetables, to everyone’s surprise.', forest: 'She made acorn pie and mud soup. Only the pie was for eating.', moon: 'She made hot chocolate for the whole mountain.' },
+    go: ['Pack a picnic first', 'Potato said nobody should go adventuring on an empty tummy. She packed sandwiches, more sandwiches, and one emergency sandwich. Then they marched {road}, munching.'],
+    face: ['Make a sandwich', 'Potato whipped up a sandwich. It had {stuff} in it. {g} took one bite, said “Mmm,” carried the sandwich somewhere quiet, and forgot all about guarding.'],
+    fix: ['Make pancakes', 'Potato made pancakes. She made them out of {stuff}, because that was what there was. They were surprisingly good. {c} had nine, and was much too full and happy to keep {t}.'] },
+  hero: { a: 'a superhero', noun: 'superhero',
+    costume: 'A cape made from a bath towel, a mask, and rain boots on the wrong feet.',
+    fit: { cloud: 'She could leap from cloud to cloud in a single bound. Small clouds.', candy: 'Her super power was never getting a tummy ache.', forest: 'She could climb any tree, and get down from most of them.', moon: 'She could roll the biggest snowballs anyone had ever seen.' },
+    go: ['Let Super Potato carry everyone', '“Super Potato will carry you!” said Potato. She carried Peach for three whole steps. Then Peach carried Super Potato, cape flying, {road}.'],
+    face: ['Use super strength', '“Super Potato!” shouted Potato, and she pushed with all her might. Nothing moved, not even a little. But she kept trying so hard that {g} felt sorry for her and moved over on purpose.'],
+    fix: ['Give a super hug', 'Potato wrapped both arms as far around {c} as they would go, and gave the strongest hug in the world. “Super hug,” she explained. {c} gave back {t} and asked for another.'] },
+  kitty: { a: 'a kitty cat', noun: 'kitty cat',
+    costume: 'Fuzzy ears, drawn-on whiskers, mittens for paws, and a tail pinned on a bit crooked.',
+    fit: { cloud: 'She napped in the softest spot in the world, which is any cloud.', candy: 'She chased jellybeans instead of mice.', forest: 'She had a favourite branch for napping.', moon: 'She left tiny paw prints in the snow wherever she went.' },
+    go: ['Pad along on kitten paws', 'Potato went on all fours, like a proper kitten, and stopped to chase one leaf and one butterfly. Peach followed behind. They padded {road}.'],
+    face: ['Say “mew”', 'Potato said “mew” in her smallest voice. “Oh! A kitten!” said {g}, and was so busy fussing over her that Peach strolled right past. Potato caught up later, covered in pats.'],
+    fix: ['Curl up and purr', 'Potato curled up next to {c} and purred. It is very hard to stay sad with a kitten purring on you. {c} didn’t even try, and gave back {t} with one hand so as not to disturb her.'] }
+};
+
+const WORLDS = {
+  cloud: { name: 'the Cloud Castle', pick: 'A castle in the clouds', plate: '#bfe3f5',
+    intro: 'the Cloud Castle, high above the world, where the floor was soft and all the weather began.',
+    problem: ['One morning Peach looked out of the window and gasped. The rainbow was grey. Every colour was gone. It looked like cold porridge.', '“Somebody took the colours,” said Peach. Potato pointed. A trail of tiny drips, red and yellow and blue, led away across the sky.'],
+    road: 'across the sky to the Cloud Bridge', stuff: 'cloud fluff and one raindrop',
+    g: 'Grumble', gWhat: 'a big dark thundercloud',
+    gate: 'In the middle of the Cloud Bridge sat Grumble, a big dark thundercloud. “Nobody crosses,” rumbled Grumble. “I’m in a mood.”',
+    kind: ['Ask Grumble why he’s in a mood', '“Why are you in a mood?” asked Peach. Grumble went quiet. “I make all the rain,” he said, “and nobody ever says thank you.”', '“Thank you for the puddles,” said Potato. “Thank you for the flowers,” said Peach. Grumble turned from dark grey to soft white and gave a happy little rumble. “Hop on,” he said. “I’m coming with you.”'],
+    c: 'Twinkle', cWhat: 'the littlest star', t: 'the colours',
+    reveal: 'The drips led to the far edge of the sky. There sat Twinkle, the littlest star, painted in every colour of the rainbow from her top point to her bottom point. “The big stars are so bright,” said Twinkle in a small voice. “I only wanted somebody to look at me.”',
+    restored: 'Twinkle shook herself like a wet puppy, and the colours flew back to the rainbow, every one. It shone brighter than ever. Twinkle kept one tiny spot of pink, right on her nose, so everybody would always know which star was her.',
+    home: ['Invite Twinkle to live with you', 'Twinkle comes to stay', ['“Come and live with us,” said Peach. “We look at everything.”', 'So Twinkle gave back the colours and moved into the Cloud Castle. She slept in a teacup on the windowsill, and she was the best night-light two sisters ever had.']],
+    friend: ['Let Grumble try his idea', 'A rainbow for Twinkle', ['Grumble had an idea. He rained a little soft rain, right there, and the sun shone through it. A brand-new rainbow appeared. It was a small one, just Twinkle’s size.', '“That one’s yours,” said Grumble. Twinkle gave the big colours back and wore her little rainbow like a ribbon for ever after.']],
+    run: ['Grab the colours and run', 'The great colour chase', ['Peach grabbed the colours and ran. Colours are slippery. Red got on Peach. Blue got on Potato. Yellow got on absolutely everything.', 'Twinkle chased them all the way home, laughing. The rainbow got most of its colours back. The sisters stayed stripy until bath time, and Twinkle came to play the very next day.']] },
+
+  candy: { name: 'Candy Island', pick: 'An island made of candy', plate: '#ffc9d9',
+    intro: 'Candy Island, in the middle of the Lemonade Sea, where the sand was sherbet and the rain was sprinkles.',
+    problem: ['Every night the great Lighthouse Lollipop glowed on top of the hill, so the boats could find their way home. But tonight the hill was dark. The Lollipop was gone!', 'All that was left was a hole in the ground, and a long wet trail going down to the sea.'],
+    road: 'along the sherbet shore to the Liquorice Bridge', stuff: 'seaweed and sprinkles',
+    g: 'Pinch', gWhat: 'a gumdrop crab with enormous claws',
+    gate: 'On the Liquorice Bridge stood Pinch, a gumdrop crab with enormous claws. “Snip snap,” said Pinch. “Nobody crosses my bridge.”',
+    kind: ['Ask Pinch if he’s all right', '“Are you all right?” asked Peach. Pinch held up one claw. A great lump of toffee was stuck in it. “It’s been there since Tuesday,” he said sadly.', 'The sisters pulled. And pulled. Pop! Out it came. “Oh, thank you,” said Pinch, waggling his claw. “Climb on my back. I’m coming too.”'],
+    c: 'Gulp', cWhat: 'a sea monster as big as a house', t: 'the Lollipop',
+    reveal: 'In a cave by the water sat Gulp, a sea monster as big as a house, curled around the glowing Lollipop. He hadn’t even licked it. “It’s so dark at the bottom of the sea,” said Gulp. “I only wanted a night-light.”',
+    restored: 'Gulp carried the Lollipop back up the hill himself, very carefully, in his teeth. It lit up the whole island again. Every night after that, Gulp slept in the bay right underneath it, where the light reached all the way down.',
+    home: ['Give Gulp your own night-light', 'A night-light for Gulp', ['“You can’t have the big one,” said Peach. “But you can have ours.” The sisters gave Gulp the night-light from their bedroom, the one shaped like a duck.', 'Gulp put the Lollipop back and took the duck down to the bottom of the sea. He was never scared of the dark again. The sisters shared a bed that night, just in case.']],
+    friend: ['Let Pinch try his idea', 'Pinch’s lanterns', ['Pinch had an idea. He snipped a hundred jellybeans into a hundred little lanterns and strung them on seaweed, all the way down to the bottom of the sea.', 'Gulp gave the Lollipop back. Now the sea floor twinkles every night, and the fish stay up much too late.']],
+    run: ['Grab the Lollipop and run', 'The stickiest escape', ['Peach grabbed the Lollipop and ran. It was very big and very sticky. First it stuck to Peach. Then Potato stuck to Peach. Then Gulp tried to help and stuck to everybody.', 'They rolled up the hill in one big sticky ball and landed right where the Lollipop belonged. It took three baths to get unstuck. Gulp said it was the best night of his life.']] },
+
+  forest: { name: 'the Giggling Forest', pick: 'A forest that giggles', plate: '#bfe8b4',
+    intro: 'the Giggling Forest, where the trees laughed whenever the wind tickled them.',
+    problem: ['One morning the forest was quiet. The wind blew, but no tree giggled. Not a chuckle. Not a snort.', '“Someone has taken the Giggle,” whispered Peach. The Giggle was a tiny golden laugh that lived in the oldest tree, and all the other laughs came from it. On the ground was a row of very large, very muddy footprints.'],
+    road: 'down the mossy path to the Hush Gate', stuff: 'acorns and jam',
+    g: 'Professor Hoot', gWhat: 'a very serious owl',
+    gate: 'On top of the Hush Gate sat Professor Hoot, a very serious owl. “No silliness beyond this gate,” he said. He looked at their costumes for a long time. “And you two look extremely silly.”',
+    kind: ['Ask Professor Hoot why he’s so serious', '“Why are you so serious?” asked Peach. Professor Hoot sighed. “I’ve lost my glasses,” he said. “Without them I can’t read my joke book. I haven’t had a joke since spring.”', 'Potato pointed. The glasses were on top of his head. Professor Hoot laughed so hard that he fell off the gate. “Who-who-who would have thought!” he said. “I’m coming with you.”'],
+    c: 'Mumble', cWhat: 'a troll who lives under the bridge', t: 'the Giggle',
+    reveal: 'The footprints led under the old stone bridge. There sat Mumble the troll, holding a jar. Inside the jar the Giggle bounced about like a golden bean. “I never had a laugh of my own,” mumbled Mumble. “I wanted to see how it worked.”',
+    restored: 'Mumble opened the jar. The Giggle zipped back to the oldest tree, and the whole forest burst out laughing at once. The funny thing was, Mumble laughed too. It was a big, rumbly, brand-new laugh, and it was all his own.',
+    home: ['Tickle Mumble', 'Tickle lessons', ['“You don’t need a jar,” said Peach. “You need tickling.” Potato tickled Mumble’s big toe. Out came a laugh like a tuba falling down the stairs.', 'Mumble was so pleased that he let the Giggle go. He came back for tickle lessons every Tuesday.']],
+    friend: ['Let Professor Hoot read a joke', 'Professor Hoot’s joke book', ['Professor Hoot opened his joke book and read the oldest joke in the forest. “Why did the mushroom go to the party? Because he was a fun guy.”', 'Mumble thought about it for a while. Then he laughed until the bridge shook. He swapped the Giggle for the joke book and thought it was a very good trade.']],
+    run: ['Grab the jar and run', 'The runaway Giggle', ['Peach grabbed the jar and ran. The lid popped off. The Giggle jumped into Peach, who got the giggles. Then it jumped into Potato, who got the hiccup-giggles.', 'Then it jumped into Mumble, who had never giggled before and couldn’t stop. They laughed all the way back to the oldest tree, and the Giggle went home tired but happy.']] },
+
+  moon: { name: 'Snowy Moon Mountain', pick: 'A snowy mountain where the Moon rests', plate: '#cfd3f7',
+    intro: 'Snowy Moon Mountain, the tallest mountain there ever was, where the Moon rested on her way up the sky.',
+    problem: ['One evening the Moon did not rise. She stayed sitting on top of the mountain, and night did not come. It stayed evening for hours and hours. Nobody could go to bed, and everybody got yawny and a bit cross.', '“Somebody should go and see what’s wrong,” said Peach. “Us,” said Potato.'],
+    road: 'up the snowy slope to the Ice Bridge', stuff: 'snow and a little cocoa',
+    g: 'Brrr', gWhat: 'a yeti with a pile of snowballs',
+    gate: 'A snowball whizzed past Peach’s ear. On the Ice Bridge stood Brrr, a yeti with a great pile of snowballs. “Halt!” said Brrr. “Nobody goes up my mountain.”',
+    kind: ['Ask Brrr if he wants to play', '“Do you want to play?” asked Potato. Brrr dropped his snowball. “Nobody ever asks,” he said. “They always just run away.”', 'So they had a snowball fight, two against one. Brrr won, and it was wonderful. “I’ll carry you to the top,” he said. “It’s quicker on my shoulders.”'],
+    c: 'Luna', cWhat: 'the Moon herself', t: 'the night',
+    reveal: 'At the very top sat the Moon, whose name was Luna. Up close she was round and pale and wearing a nightcap. “I’m not stuck,” said Luna. “I’m tired. I light up the whole night, every night, and nobody ever tucks me in.”',
+    restored: 'Luna yawned, stretched, and floated up into the sky, right where she belonged. Night came at last, soft and blue, and everybody down below went straight to sleep. From then on, Luna winked at the sisters’ window every evening on her way up.',
+    home: ['Tell Luna a bedtime story', 'A bedtime story for the Moon', ['So Peach told Luna a bedtime story, and Potato did the voices. It was about two sisters on a mountain. By the end, Luna was smiling. “Just a little nap first,” she said.', 'She slept for ten minutes, woke up as bright as a button, and rose into the sky. The sisters go back once a month to tuck her in. That is why, some nights, the Moon looks so round and happy.']],
+    friend: ['Let Brrr try his idea', 'Brrr’s snow pillow', ['Brrr scooped up the softest snow on the mountain and patted it into an enormous pillow. Luna lay back on it and sighed. “Oh, that’s lovely,” she said.', 'After a short nap she rose into the sky. Brrr kept the pillow fluffed for her every evening after that.']],
+    run: ['Give the Moon a push', 'Push!', ['“We’ll just give you a push,” said Peach. The sisters pushed. Luna didn’t budge. They pushed harder. Luna giggled, because it tickled, and rolled right off the mountain top. Boing! She bounced into the sky like a ball.', 'Night came with a bump. Luna said it was the most fun she’d had in a thousand years, and asked them to do it again tomorrow.']] }
+};
+const TOTAL_ENDINGS = Object.keys(WORLDS).length * 5;
+
+/* ---------- State ---------- */
+const KEY = 'peach-potato-v2';
+const fresh = () => ({ step: 'pickPeach', peach: null, potato: null, world: null, went: null, faced: null, end: null });
+let state = { ...fresh(), history: [], found: [] };
+
+function load(s) {
+  if (!s || typeof s !== 'object') return;
+  const ok = (!s.peach || PEACH[s.peach]) && (!s.potato || POTATO[s.potato]) && (!s.world || WORLDS[s.world]);
+  if (ok && typeof s.step === 'string') {
+    for (const k of Object.keys(fresh())) state[k] = s[k] ?? null;
+    if (Array.isArray(s.history)) state.history = s.history;
+  }
+  if (Array.isArray(s.found)) state.found = s.found.filter(x => x && WORLDS[String(x.id).split(':')[0]]);
+}
+function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
+
+/* ---------- Building each page ---------- */
+const fill = (txt, W) => txt.replaceAll('{road}', W.road).replaceAll('{g}', W.g).replaceAll('{c}', W.c).replaceAll('{t}', W.t).replaceAll('{stuff}', W.stuff);
+
+function page() {
+  const s = state, P = PEACH[s.peach], Q = POTATO[s.potato], W = WORLDS[s.world];
+  const set = patch => () => Object.assign(state, patch);
+
+  if (s.step === 'pickPeach') return {
+    chapter: 'The beginning', title: 'Once upon a time…',
+    text: ['Once upon a time, in a faraway world, there lived a girl called Peach, who was a…'],
+    ask: 'Who was Peach?',
+    choices: Object.entries(PEACH).map(([id, r]) => ({ who: 'peach', tag: 'Peach was', label: r.a, sub: r.costume, act: set({ peach: id, step: 'pickPotato' }) }))
+  };
+  if (s.step === 'pickPotato') return {
+    chapter: 'The beginning', title: 'And her little sister…',
+    text: [`Once upon a time, in a faraway world, there lived a girl called Peach, who was ${P.a}.`, 'She had a little sister called Potato, who was a…'],
+    ask: 'Who was Potato?',
+    choices: Object.entries(POTATO).map(([id, r]) => ({ who: 'potato', tag: 'Potato was', label: r.a, sub: r.costume, act: set({ potato: id, step: 'pickWorld' }) }))
+  };
+  if (s.step === 'pickWorld') return {
+    chapter: 'The beginning', title: 'A long, long time ago…',
+    text: [`Peach was ${P.a}. Her little sister Potato was ${Q.a}.`, 'They lived a long, long time ago, in…'],
+    ask: 'Where did they live?',
+    choices: Object.entries(WORLDS).map(([id, w]) => ({ who: 'both', tag: 'They lived in', label: w.pick, act: set({ world: id, step: 'open' }) }))
+  };
+  if (s.step === 'open') return {
+    chapter: 'Chapter 1', title: `Trouble in ${W.name}`,
+    text: [
+      `Once upon a time, in a faraway world, there lived a girl called Peach, who was ${P.a}. ${P.fit[s.world]}`,
+      `She had a little sister called Potato, who was ${Q.a}. ${Q.fit[s.world]}`,
+      `They lived a long, long time ago in ${W.intro}`,
+      ...W.problem
+    ],
+    ask: 'How should they set off?',
+    choices: [
+      { who: 'peach', tag: `Peach the ${P.noun}’s way`, label: P.go[0], act: set({ went: 'peach', step: 'gate' }) },
+      { who: 'potato', tag: `Potato the ${Q.noun}’s way`, label: Q.go[0], act: set({ went: 'potato', step: 'gate' }) }
+    ]
+  };
+  if (s.step === 'gate') return {
+    chapter: 'Chapter 2', title: `${W.g} is in the way`,
+    text: [fill((s.went === 'peach' ? P : Q).go[1], W), W.gate],
+    ask: 'What should they do?',
+    choices: [
+      { who: 'peach', tag: `Peach the ${P.noun}’s way`, label: fill(P.face[0], W), act: set({ faced: 'peach', step: 'reveal' }) },
+      { who: 'potato', tag: `Potato the ${Q.noun}’s way`, label: fill(Q.face[0], W), act: set({ faced: 'potato', step: 'reveal' }) },
+      { who: 'both', tag: 'The kind way', label: W.kind[0], act: set({ faced: 'kind', step: 'reveal' }) }
+    ]
+  };
+  if (s.step === 'reveal') {
+    const friend = s.faced === 'kind';
+    const before = friend ? [W.kind[1], W.kind[2], `With ${W.g} along, the rest of the way was easy.`]
+      : [fill((s.faced === 'peach' ? P : Q).face[1], W)];
+    return {
+      chapter: 'Chapter 3', title: `${W.c}, ${W.cWhat}`,
+      text: [...before, W.reveal],
+      ask: 'How should the story end?',
+      choices: [
+        { who: 'peach', tag: `Peach the ${P.noun}’s idea`, label: fill(P.fix[0], W), act: set({ end: 'peach', step: 'end' }) },
+        { who: 'potato', tag: `Potato the ${Q.noun}’s idea`, label: fill(Q.fix[0], W), act: set({ end: 'potato', step: 'end' }) },
+        { who: 'both', tag: 'The kind idea', label: W.home[0], act: set({ end: 'home', step: 'end' }) },
+        friend ? { who: 'both', tag: `${W.g}’s idea`, label: W.friend[0], act: set({ end: 'friend', step: 'end' }) }
+               : { who: 'both', tag: 'The quick idea', label: W.run[0], act: set({ end: 'run', step: 'end' }) }
+      ]
+    };
+  }
+  // ending
+  let title, text;
+  if (s.end === 'peach' || s.end === 'potato') {
+    const R = s.end === 'peach' ? P : Q, name = s.end === 'peach' ? 'Peach' : 'Potato';
+    title = `${name} the ${R.noun} saves the day`;
+    text = [fill(R.fix[1], W), W.restored];
+  } else { title = W[s.end][1]; text = W[s.end][2]; }
+  text = [...text, `And Peach the ${P.noun} and Potato the ${Q.noun} went home for supper. The end.`];
+  const id = s.world + ':' + s.end;
+  if (!state.found.some(f => f.id === id)) state.found.push({ id, title: s.end === 'peach' ? 'Peach saves the day' : s.end === 'potato' ? 'Potato saves the day' : title });
+  const left = TOTAL_ENDINGS - state.found.length;
+  return {
+    ending: true, title, text,
+    ask: left ? `There are ${left} more endings to find. New costumes and new worlds change the story.` : 'You have found every ending!',
+    choices: [
+      { who: 'both', tag: 'Again', label: 'Same sisters, same world, different choices', act: () => Object.assign(state, { step: 'open', went: null, faced: null, end: null, history: [] }) },
+      { who: 'both', tag: 'Again', label: 'Start a brand-new story', act: () => Object.assign(state, fresh(), { history: [] }) }
+    ]
+  };
+}
+
+/* ---------- Rendering ---------- */
+const $ = id => document.getElementById(id);
+let current;
+
+function plate() {
+  const P = PEACH[state.peach], Q = POTATO[state.potato], W = WORLDS[state.world];
+  $('art').style.setProperty('--plate', W ? W.plate : '#ffe9c9');
+  $('art').innerHTML = `<p class="plate-note">Picture to come</p>
+    <p class="plate-world">${W ? W.name.replace(/^the /, 'The ') : 'A faraway world'}</p>
+    <div class="doll"><i class="dot"></i><div><b>Peach${P ? ', ' + P.a : ''}</b><span>${P ? P.costume : 'The big sister. Her costume is up to you.'}</span></div></div>
+    <div class="doll"><i class="dot small"></i><div><b>Potato${Q ? ', ' + Q.a : ''}</b><span>${Q ? Q.costume : 'The little sister. Her costume is up to you.'}</span></div></div>`;
+}
+
+function render(focus) {
+  current = page();
+  plate();
+  const chapter = current.ending ? `<p class="chapter"><span class="ending-flag">An ending</span></p>` : `<p class="chapter">${current.chapter}</p>`;
+  $('words').innerHTML = `${chapter}<h2 id="title" tabindex="-1">${current.title}</h2>
+    <div class="story">${current.text.map(t => `<p>${t}</p>`).join('')}</div>
+    <div class="choices"><p class="choices-label">${current.ask}</p>${current.choices.map((c, i) =>
+      `<button class="choice ${c.who}" type="button" data-i="${i}"><span class="tab"><i></i></span><span class="txt"><span class="who">${c.tag}</span><span class="label">${c.label}</span>${c.sub ? `<span class="sub">${c.sub}</span>` : ''}</span></button>`).join('')}</div>`;
+  $('shelf-title').textContent = `Endings found: ${state.found.length} of ${TOTAL_ENDINGS}`;
+  $('badges').innerHTML = state.found.length
+    ? state.found.map(f => `<li class="badge found">${f.title} · ${WORLDS[f.id.split(':')[0]].name.replace(/^the /, '')}</li>`).join('')
+    : `<li class="badge">None yet. Each world has five.</li>`;
+  $('back').disabled = state.history.length === 0;
+  $('restart').disabled = state.step === 'pickPeach';
+  save();
+  if (focus) {
+    const book = $('book');
+    book.classList.remove('turn'); void book.offsetWidth; book.classList.add('turn');
+    $('title').focus({ preventScroll: true });
+    const top = book.getBoundingClientRect().top;
+    if (top < 0 || top > innerHeight * .6) book.scrollIntoView({ block: 'start', behavior: 'auto' });
+  }
+}
+
+const snap = () => { const { history, found, ...rest } = state; return rest; };
+$('words').addEventListener('click', e => {
+  const b = e.target.closest('button.choice');
+  if (!b) return;
+  const before = snap();
+  current.choices[+b.dataset.i].act();
+  if (state.step !== 'pickPeach' && !(state.step === 'open' && before.step === 'end')) state.history.push(before);
+  render(true);
+});
+$('back').addEventListener('click', () => { const prev = state.history.pop(); if (prev) { Object.assign(state, prev); render(true); } });
+$('restart').addEventListener('click', () => { Object.assign(state, fresh(), { history: [] }); render(true); });
+
+/* ---------- Outline view ---------- */
+function outline() {
+  const roles = (set, who) => Object.values(set).map(r => `<div><h3>${who} ${r.a}</h3><small>${r.costume}</small></div>`).join('');
+  $('outline').innerHTML = `
+    <div><h2>How the story works</h2></div>
+    <ol>
+      <li><b>Pick Peach’s costume.</b> Six choices. Peach is the big sister.</li>
+      <li><b>Pick Potato’s costume.</b> Six choices. Potato is the little sister.</li>
+      <li><b>Pick their world.</b> Four choices. Each world has its own mystery, a guardian who blocks the way, and someone lonely at the end of the trail.</li>
+      <li><b>Chapter 1, the trouble.</b> Something has gone missing. Set off Peach’s way or Potato’s way. What those ways are depends on the costumes.</li>
+      <li><b>Chapter 2, the guardian.</b> Get past using Peach’s costume, Potato’s costume, or kindness. Kindness turns the guardian into a friend who comes along and adds a new choice later.</li>
+      <li><b>Chapter 3, the culprit.</b> Four ways to finish: Peach’s idea, Potato’s idea, the kind idea, and either the new friend’s idea or a quick grab-and-run.</li>
+      <li><b>The ending.</b> Five endings per world, twenty in all, each retold through the costumes you picked.</li>
+    </ol>
+    <div><h2>Peach’s costumes</h2></div><div class="cols">${roles(PEACH, 'Peach as')}</div>
+    <div><h2>Potato’s costumes</h2></div><div class="cols">${roles(POTATO, 'Potato as')}</div>
+    <div><h2>The four worlds</h2></div>
+    <div class="cols">${Object.values(WORLDS).map(w => `<div><h3>${w.name.replace(/^the /, 'The ')}</h3>
+      <small><b>Missing:</b> ${w.t}.</small>
+      <small><b>Guardian:</b> ${w.g}, ${w.gWhat}.</small>
+      <small><b>At the end of the trail:</b> ${w.c}, ${w.cWhat}.</small>
+      <small><b>Endings:</b> Peach saves the day · Potato saves the day · ${w.home[1]} · ${w.friend[1]} · ${w.run[1]}</small></div>`).join('')}</div>`;
+}
+
+function route() {
+  const o = location.hash === '#outline';
+  $('book').hidden = o; $('foot').hidden = o; $('outline').hidden = !o;
+  $('nav-story').toggleAttribute('aria-current', !o); $('nav-outline').toggleAttribute('aria-current', o);
+  if (!o) $('nav-story').setAttribute('aria-current', 'page'); else $('nav-outline').setAttribute('aria-current', 'page');
+}
+addEventListener('hashchange', route);
+
+function start(hotData) {
+  let stored = null;
+  try { stored = JSON.parse(localStorage.getItem(KEY)); } catch (e) {}
+  load(stored);
+  if (hotData && hotData.step) load(hotData);
+  outline(); route(); render(false);
+}
+window.claude?.hot?.snapshot?.(() => state);
+window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
+</script>
+</body>
+</html>

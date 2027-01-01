@@ -1,0 +1,898 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Peach and Potato story page</title>
+<meta name="claude:search" content="The first read-aloud page of a children's choose-your-own-adventure storybook about two little sisters, a peach and a potato. A soft woman's voice narrates while each word lights up; at the blanks, picture cards rise up and the child taps one to choose a costume or what happens next, like a fill-in-the-blank story. The 3D cartoon Candy Island scene has things to tap that move and make sounds. Made for tablets.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: the 3D world is the big stage on top; the story and three fat choice buttons sit under it
+   like the bottom of a picture-book page. Single theme by choice (one candy-bright world). */
+:root {
+  color-scheme: light;
+  --paper: #e9ecfb;
+  --page: #ffffff;
+  --ink: #2b1b3d;
+  --ink-soft: #5d4f70;
+  --peach: #ff8f6b;
+  --potato: #c9953f;
+  --kind: #ffe38a;
+  --leaf: #3f9b5a;
+  --display: "Bagel Fat One", "Arial Rounded MT Bold", "Trebuchet MS", sans-serif;
+  --body: "Figtree", "Segoe UI", system-ui, sans-serif;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { margin: 0; }
+body { background: var(--paper); color: var(--ink); font-family: var(--body); font-size: 18px; line-height: 1.5; padding: 16px 16px 36px; }
+.wrap { max-width: 1040px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
+header { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 8px 20px; }
+h1 { font-family: var(--display); font-weight: 400; margin: 0; font-size: clamp(26px, 5vw, 44px); line-height: 1; text-wrap: balance; }
+h1 small { display: block; font-family: var(--body); font-weight: 800; font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--ink-soft); margin-bottom: 6px; }
+h1 .pe { color: var(--peach); -webkit-text-stroke: 2px var(--ink); paint-order: stroke fill; }
+h1 .po { color: var(--potato); -webkit-text-stroke: 2px var(--ink); paint-order: stroke fill; }
+button { font: inherit; color: inherit; cursor: pointer; }
+:focus-visible { outline: 4px solid var(--leaf); outline-offset: 3px; }
+
+.book { background: var(--page); border: 4px solid var(--ink); border-radius: 22px; box-shadow: 8px 8px 0 var(--ink); overflow: hidden; }
+.stage { position: relative; aspect-ratio: 16 / 9; background: #9fe0ff; border-bottom: 4px solid var(--ink); touch-action: manipulation; }
+.stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.pill { position: absolute; background: var(--page); border: 3px solid var(--ink); border-radius: 999px; padding: 6px 14px; font-weight: 800; font-size: 15px; box-shadow: 3px 3px 0 var(--ink); }
+#hint { left: 12px; bottom: 12px; pointer-events: none; animation: nudge 1.6s ease-in-out infinite; }
+#sound { right: 12px; top: 12px; }
+#world { left: 12px; top: 12px; pointer-events: none; font-family: var(--display); font-weight: 400; font-size: 18px; }
+@keyframes nudge { 0%,100% { transform: translateY(0) rotate(-2deg); } 50% { transform: translateY(-5px) rotate(2deg); } }
+#fail { position: absolute; inset: 0; display: grid; place-items: center; padding: 24px; text-align: center; font-weight: 600; }
+
+.words { padding: 20px 24px 24px; display: flex; flex-direction: column; gap: 14px; }
+.story { font-size: clamp(20px, 2.6vw, 25px); line-height: 1.4; margin: 0; max-width: 30em; font-weight: 600; }
+.choices { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; }
+.choice { display: grid; grid-template-columns: 46px 1fr; text-align: left; padding: 0; background: var(--page); border: 3px solid var(--ink); border-radius: 16px; overflow: hidden; box-shadow: 4px 4px 0 var(--ink); transition: transform .12s, box-shadow .12s; }
+.choice:hover { transform: translate(-2px, -2px) rotate(-.6deg); box-shadow: 6px 6px 0 var(--ink); }
+.choice:active { transform: translate(3px, 3px); box-shadow: 1px 1px 0 var(--ink); }
+.choice .tab { border-right: 3px solid var(--ink); background: var(--kind); display: grid; place-items: center; }
+.choice.peach .tab { background: var(--peach); } .choice.potato .tab { background: var(--potato); }
+.choice .tab i { display: block; width: 24px; height: 24px; border-radius: 50%; border: 3px solid var(--ink); background: var(--page); }
+.choice.potato .tab i { width: 15px; height: 15px; } .choice.kind .tab i { border-radius: 5px; transform: rotate(45deg); width: 17px; height: 17px; }
+.choice .txt { padding: 10px 14px; display: flex; flex-direction: column; }
+.choice .who { font-size: 12px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-soft); }
+.choice .label { font-weight: 800; font-size: 19px; line-height: 1.25; }
+
+.closet { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px 28px; }
+.rack { display: flex; flex-direction: column; gap: 8px; }
+.rack p { margin: 0; font-weight: 800; font-size: 13px; letter-spacing: .14em; text-transform: uppercase; color: var(--ink-soft); }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { background: transparent; border: 2px solid var(--ink); border-radius: 999px; padding: 6px 16px; font-weight: 600; font-size: 16px; }
+.chip[aria-pressed="true"] { background: var(--ink); color: var(--page); }
+.notes { color: var(--ink-soft); font-size: 15px; margin: 0; max-width: 60em; }
+@media (prefers-reduced-motion: reduce) { #hint { animation: none; } .choice { transition: none; } }
+@media (max-width: 640px) { .stage { aspect-ratio: 4 / 3.4; } .book { box-shadow: 5px 5px 0 var(--ink); } .words { padding: 16px; } }
+.wrap { max-width: 1100px; }
+.stage { aspect-ratio: 16 / 10; overflow: hidden; }
+.bubble { position: absolute; transform: translate(-50%, -100%); background: var(--page); border: 3px solid var(--ink); border-radius: 18px; padding: 4px 14px; font-family: var(--display); font-size: 24px; pointer-events: none; box-shadow: 3px 3px 0 var(--ink); }
+.start { position: absolute; inset: 0; display: grid; place-items: center; background: rgba(233, 236, 251, .72); padding: 20px; }
+.start button { background: var(--page); border: 4px solid var(--ink); border-radius: 26px; box-shadow: 8px 8px 0 var(--ink); padding: 22px 30px; text-align: center; max-width: 560px; }
+.start h1 { font-size: clamp(28px, 5.4vw, 52px); }
+.start .go { display: inline-block; margin-top: 16px; background: var(--kind); border: 3px solid var(--ink); border-radius: 999px; padding: 8px 26px; font-weight: 800; font-size: 22px; animation: nudge 1.6s ease-in-out infinite; }
+.cards { position: absolute; left: 0; right: 0; top: 12px; display: flex; justify-content: center; align-items: flex-start; gap: clamp(8px, 2vw, 20px); padding: 0 12px; perspective: 900px; pointer-events: none; }
+.card { pointer-events: auto; width: min(24%, 180px); background: var(--page); border: 4px solid var(--ink); border-radius: 20px; box-shadow: 0 8px 0 var(--ink), 0 22px 34px rgba(43, 27, 61, .4); padding: 8px 8px 10px; display: flex; flex-direction: column; align-items: center; gap: 6px; transform-origin: 50% 100%; animation: rise .6s cubic-bezier(.2, 1.4, .4, 1) backwards; animation-delay: calc(var(--i) * .13s); transition: transform .15s; }
+.card b { font-family: var(--display); font-weight: 400; font-size: clamp(14px, 2.3vw, 24px); line-height: 1.05; text-align: center; min-height: 2.1em; display: grid; place-items: center; }
+.card img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 12px; border: 3px solid var(--ink); display: block; }
+.card:hover { transform: translateY(-10px) scale(1.05) rotate(-1deg); }
+.card.reading { scale: 1.12; translate: 0 -8px; z-index: 2; border-color: #e89a00; box-shadow: 0 0 0 7px #ffd84d, 0 8px 0 var(--ink), 0 22px 34px rgba(43, 27, 61, .4); transition: scale .2s, translate .2s; }
+.cards:not(.big) .card.reading { translate: 0 6px; transform-origin: top center; scale: 1.1; }
+.card.picked { animation: picked .45s ease-in forwards; } .card.dropped { animation: dropped .4s ease-in forwards; }
+@keyframes rise { from { transform: translateY(140%) translateZ(-260px) rotateX(50deg); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes picked { 40% { transform: translateY(-30px) scale(1.18); opacity: 1; } to { transform: translateY(-120px) scale(.6); opacity: 0; } }
+@keyframes dropped { to { transform: translateY(140%) rotateX(40deg); opacity: 0; } }
+.curtain { position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none; transition: opacity .3s; }
+.curtain.on { opacity: 1; }
+.cards.big { top: 50%; transform: translateY(-50%); align-items: center; }
+.cards.big .card { width: min(30%, 270px); }
+.story { min-height: 4.2em; font-size: clamp(21px, 3vw, 30px); max-width: none; }
+.w { border-radius: 8px; padding: 0 3px; margin: 0 -3px; color: var(--ink-soft); transition: background .12s, color .12s; }
+.w.said { color: var(--ink); } .w.now { background: var(--kind); color: var(--ink); box-shadow: 0 0 0 2px var(--ink); }
+.blank { display: inline-block; min-width: 3.2em; text-align: center; border: 3px dashed var(--ink); border-radius: 12px; padding: 0 10px; background: var(--kind); animation: nudge 1.2s ease-in-out infinite; }
+.blank.filled { animation: none; border-style: solid; min-width: 0; }
+.row { display: flex; gap: 10px; flex-wrap: wrap; }
+.tool { background: transparent; border: 2px solid var(--ink); border-radius: 999px; padding: 8px 18px; font-weight: 600; font-size: 16px; }
+@media (prefers-reduced-motion: reduce) { .card, .blank, .start .go { animation: none; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <main class="book">
+    <div class="stage" id="stage">
+      <div id="fail" hidden>The 3D world could not start in this browser. Try opening the page in Chrome, Safari or Edge.</div>
+      <div class="curtain" id="curtain"></div>
+      <div class="pill" id="world" hidden></div>
+      <button class="pill" id="sound" type="button" aria-pressed="true">Sound: on</button>
+      <div class="pill" id="hint" hidden>Tap things in the world!</div>
+      <div class="bubble" id="bubble" hidden></div>
+      <div class="cards" id="cards" hidden></div>
+      <div class="start" id="start"><button type="button" id="begin"><h1><small>A read-along adventure</small>The Adventures of <span class="pe">Peach</span> &amp; <span class="po">Potato</span></h1><span class="go">Tap to start the story</span></button></div>
+    </div>
+    <div class="words">
+      <p class="story" id="story" aria-live="polite"></p>
+      <div class="row"><button class="tool" id="again" type="button">Hear it again</button><button class="tool" id="restart" type="button">Start over</button></div>
+    </div>
+  </main>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+<script>
+(function () {
+'use strict';
+const $ = id => document.getElementById(id);
+const stage = $('stage');
+if (!window.THREE) { $('fail').hidden = false; return; }
+let renderer;
+try { renderer = new THREE.WebGLRenderer({ antialias: true }); } catch (e) { $('fail').hidden = false; return; }
+
+/* ================= Sound: little synth, no files ================= */
+let ac = null, master = null, soundOn = true;
+function ctx() {
+  if (!soundOn) return null;
+  try {
+    if (!ac) { ac = new (window.AudioContext || window.webkitAudioContext)(); master = ac.createGain(); master.gain.value = .5; master.connect(ac.destination); }
+    if (ac.state === 'suspended') ac.resume();
+  } catch (e) { return null; }
+  return ac;
+}
+function tone(f, o = {}) {
+  const a = ctx(); if (!a) return;
+  const { d = .2, type = 'sine', to = null, vol = .3, at = 0, wob = 0 } = o;
+  const t = a.currentTime + at, osc = a.createOscillator(), g = a.createGain();
+  osc.type = type; osc.frequency.setValueAtTime(f, t);
+  if (to) osc.frequency.exponentialRampToValueAtTime(to, t + d);
+  if (wob) { const l = a.createOscillator(), lg = a.createGain(); l.frequency.value = wob; lg.gain.value = f * .12; l.connect(lg); lg.connect(osc.frequency); l.start(t); l.stop(t + d); }
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .01); g.gain.exponentialRampToValueAtTime(.001, t + d);
+  osc.connect(g); g.connect(master); osc.start(t); osc.stop(t + d + .02);
+}
+function noise(d, o = {}) {
+  const a = ctx(); if (!a) return;
+  const { freq = 1200, vol = .25, at = 0 } = o, t = a.currentTime + at;
+  const buf = a.createBuffer(1, Math.ceil(a.sampleRate * d), a.sampleRate), ch = buf.getChannelData(0);
+  for (let i = 0; i < ch.length; i++) ch[i] = Math.random() * 2 - 1;
+  const src = a.createBufferSource(), fl = a.createBiquadFilter(), g = a.createGain();
+  src.buffer = buf; fl.type = 'bandpass'; fl.frequency.value = freq;
+  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.001, t + d);
+  src.connect(fl); fl.connect(g); g.connect(master); src.start(t);
+}
+const SCALE = [523, 587, 659, 784, 880, 1047];
+const sfx = {
+  boing: () => { tone(180, { d: .35, to: 520, type: 'triangle', vol: .35 }); tone(520, { d: .25, to: 260, at: .12, type: 'sine', vol: .2 }); },
+  pop: () => { tone(900, { d: .09, to: 200, vol: .4 }); noise(.05, { freq: 2500, vol: .2 }); },
+  note: i => { tone(SCALE[i % SCALE.length], { d: .5, type: 'triangle', vol: .35 }); tone(SCALE[i % SCALE.length] * 2, { d: .25, vol: .1 }); },
+  snip: () => { [0, .12].forEach(at => { noise(.04, { freq: 3500, vol: .4, at }); tone(1400, { d: .04, type: 'square', vol: .12, at }); }); },
+  giggle: () => [660, 880, 740, 990, 830, 1100].forEach((f, i) => tone(f, { d: .09, at: i * .08, vol: .22 })),
+  hehe: () => [520, 700, 600, 780].forEach((f, i) => tone(f, { d: .1, at: i * .09, vol: .22, type: 'triangle' })),
+  roar: () => { tone(300, { d: .5, to: 520, type: 'sawtooth', vol: .16, wob: 28 }); tone(900, { d: .15, to: 1300, at: .45, vol: .15 }); },
+  sparkle: () => { for (let i = 0; i < 8; i++) tone(1200 + Math.random() * 2200, { d: .18, at: i * .05, vol: .12 }); },
+  fanfare: () => [[523, 0], [523, .12], [523, .24], [784, .36]].forEach(([f, at]) => tone(f, { d: at > .3 ? .5 : .1, at, type: 'square', vol: .14 })),
+  buzz: (d = .8) => tone(170, { d, type: 'sawtooth', vol: .12, wob: 45 }),
+  arr: () => tone(140, { d: .6, to: 110, type: 'sawtooth', vol: .2, wob: 16 }),
+  ding: () => { tone(1568, { d: .7, vol: .3 }); tone(2093, { d: .5, vol: .12 }); },
+  bonk: () => { tone(220, { d: .18, to: 70, type: 'triangle', vol: .5 }); noise(.08, { freq: 300, vol: .3 }); },
+  nom: () => [0, .16, .32, .48].forEach(at => { noise(.06, { freq: 700, vol: .3, at }); tone(240, { d: .06, at, type: 'square', vol: .08 }); }),
+  twang: () => tone(330, { d: .6, to: 300, type: 'sawtooth', vol: .14, wob: 9 }),
+  whoosh: () => noise(.5, { freq: 800, vol: .2 }),
+  tada: () => [523, 659, 784, 1047].forEach((f, i) => tone(f, { d: i === 3 ? .6 : .14, at: i * .1, type: 'triangle', vol: .28 })),
+  tweet: () => [0, .16, .32].forEach(at => tone(2300, { d: .1, to: 3100, at, vol: .16 })),
+  steps: n => { for (let i = 0; i < n; i++) tone(i % 2 ? 260 : 330, { d: .05, at: i * .27, vol: .07, type: 'triangle' }); },
+  rain: () => { for (let i = 0; i < 14; i++) tone(1500 + Math.random() * 1500, { d: .06, at: i * .06 + Math.random() * .03, vol: .1 }); }
+};
+
+/* ================= Scene basics ================= */
+const scene = new THREE.Scene();
+scene.background = new THREE.Color('#9fe0ff');
+scene.fog = new THREE.Fog('#9fe0ff', 26, 60);
+const camera = new THREE.PerspectiveCamera(34, 16 / 9, .1, 100);
+renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+stage.prepend(renderer.domElement);
+
+scene.add(new THREE.HemisphereLight('#ffffff', '#ffc9e0', 1.5));
+const sunLight = new THREE.DirectionalLight('#fff4d6', 2.2);
+sunLight.position.set(6, 12, 8); sunLight.castShadow = true;
+sunLight.shadow.mapSize.set(2048, 2048);
+Object.assign(sunLight.shadow.camera, { left: -12, right: 12, top: 12, bottom: -12, near: 1, far: 40 });
+sunLight.shadow.bias = -.0005; sunLight.shadow.radius = 4;
+scene.add(sunLight);
+
+// toy-like shading: three flat bands of light
+const gradTex = new THREE.DataTexture(new Uint8Array([120, 120, 120, 255, 200, 200, 200, 255, 255, 255, 255, 255]), 3, 1, THREE.RGBAFormat);
+gradTex.minFilter = gradTex.magFilter = THREE.NearestFilter; gradTex.needsUpdate = true;
+const toon = (color, o = {}) => new THREE.MeshToonMaterial({ color, gradientMap: gradTex, ...o });
+const M = {}; const mat = c => M[c] || (M[c] = toon(c));
+function mesh(geo, m, parent, x = 0, y = 0, z = 0) {
+  const o = new THREE.Mesh(geo, typeof m === 'string' ? mat(m) : m);
+  o.position.set(x, y, z); o.castShadow = true; (parent || scene).add(o); return o;
+}
+const sph = (r, w = 20, h = 14) => new THREE.SphereGeometry(r, w, h);
+const cyl = (rt, rb, h, s = 20) => new THREE.CylinderGeometry(rt, rb, h, s);
+const cap = (r, l) => new THREE.CapsuleGeometry(r, l, 6, 12);
+const group = (parent, x = 0, y = 0, z = 0) => { const g = new THREE.Group(); g.position.set(x, y, z); (parent || scene).add(g); return g; };
+function canvasTex(draw, size = 256) {
+  const c = document.createElement('canvas'); c.width = c.height = size; draw(c.getContext('2d'), size);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+const swirlTex = (a, b) => canvasTex((g, s) => {
+  g.fillStyle = a; g.fillRect(0, 0, s, s); g.strokeStyle = b; g.lineWidth = s * .09; g.lineCap = 'round'; g.beginPath();
+  for (let t = 0; t < 26; t += .1) { const r = t * s * .019, x = s / 2 + Math.cos(t) * r, y = s / 2 + Math.sin(t) * r; t ? g.lineTo(x, y) : g.moveTo(x, y); }
+  g.stroke();
+});
+const stripeTex = (a, b) => { const t = canvasTex((g, s) => { g.fillStyle = a; g.fillRect(0, 0, s, s); g.fillStyle = b; for (let i = -s; i < s * 2; i += s / 4) { g.beginPath(); g.moveTo(i, 0); g.lineTo(i + s / 8, 0); g.lineTo(i + s / 8 - s / 2, s); g.lineTo(i - s / 2, s); g.fill(); } }, 128); t.wrapS = t.wrapT = THREE.RepeatWrapping; return t; };
+
+/* ================= Tiny animation helpers ================= */
+const anims = [];
+const anim = (dur, fn, done) => anims.push({ t: 0, dur, fn, done });
+const after = (s, fn) => anim(s, () => {}, fn);
+const ease = k => k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+function base(o) { return o.userData.b || (o.userData.b = { s: o.scale.clone(), p: o.position.clone(), r: o.rotation.clone() }); }
+function wobble(o, amt = .3, dur = .8) { const b = base(o); anim(dur, k => { const s = Math.sin(k * 20) * (1 - k) * amt; o.scale.set(b.s.x * (1 + s * .6), b.s.y * (1 - s), b.s.z * (1 + s * .6)); }); }
+function jump(o, h = 1, dur = .6, done) { const b = base(o); anim(dur, k => { o.position.y = b.p.y + Math.sin(k * Math.PI) * h; }, done); }
+function spin(o, turns = 1, dur = .8, axis = 'y') { const b = base(o); anim(dur, k => { o.rotation[axis] = b.r[axis] + ease(k) * turns * Math.PI * 2; }); }
+function sway(o, amt = .4, dur = 1) { const b = base(o); anim(dur, k => { o.rotation.z = b.r.z + Math.sin(k * 16) * (1 - k) * amt; }); }
+
+/* particles: sprinkles, hearts, confetti */
+const bits = [];
+const heartGeo = (() => { const s = new THREE.Shape(); s.moveTo(0, -.12); s.bezierCurveTo(-.25, .05, -.12, .22, 0, .1); s.bezierCurveTo(.12, .22, .25, .05, 0, -.12); return new THREE.ExtrudeGeometry(s, { depth: .05, bevelEnabled: false }); })();
+const bitGeo = { ball: sph(.08, 8, 6), stick: cap(.035, .14), heart: heartGeo, disc: cyl(.16, .16, .04, 14) };
+const CANDY = ['#ff5fa2', '#ffd84d', '#5fd0ff', '#8fe36b', '#b98bff', '#ff8f6b'];
+function burst(pos, n, o = {}) {
+  const { shape = 'stick', colors = CANDY, up = 3, spread = 2, g = 7, life = 1.4, size = 1 } = o;
+  for (let i = 0; i < n; i++) {
+    const m = new THREE.Mesh(bitGeo[shape], mat(colors[i % colors.length])); m.position.copy(pos); m.scale.setScalar(size);
+    m.rotation.set(Math.random() * 6, Math.random() * 6, shape === 'heart' ? 0 : Math.random() * 6);
+    scene.add(m);
+    bits.push({ m, v: new THREE.Vector3((Math.random() - .5) * spread, up * (.6 + Math.random() * .6), (Math.random() - .5) * spread), g, life, t: 0, spinny: shape !== 'heart', size });
+  }
+}
+
+/* ================= The world: Candy Island ================= */
+const taps = [];   // things you can tap
+function tappable(o, fn) { o.userData.tap = fn; taps.push(o); return o; }
+
+// sea and island
+const sea = mesh(new THREE.CircleGeometry(60, 48), toon('#ffe066'), null, 0, -.9, 0); sea.rotation.x = -Math.PI / 2; sea.castShadow = false; sea.receiveShadow = true;
+const waves = [];
+for (let i = 0; i < 4; i++) { const w = mesh(new THREE.TorusGeometry(9 + i * 3.2, .09, 6, 60), toon('#fff7c2'), null, 0, -.86, 0); w.rotation.x = Math.PI / 2; w.castShadow = false; waves.push(w); }
+const sand = mesh(cyl(7.9, 8.4, .5, 48), '#fff0c9', null, 0, -.65, 0); sand.receiveShadow = true;
+const island = mesh(cyl(7.2, 7.6, .9, 48), '#ffb3c7', null, 0, -.45, 0); island.receiveShadow = true;
+// sprinkles scattered on the ground
+for (let i = 0; i < 70; i++) { const a = Math.random() * 6.28, r = Math.sqrt(Math.random()) * 6.8; const s = mesh(bitGeo.stick, CANDY[i % 6], null, Math.cos(a) * r, .03, Math.sin(a) * r); s.rotation.set(Math.PI / 2, 0, Math.random() * 3); s.castShadow = false; }
+
+// hill with the Lighthouse Lollipop
+const hill = mesh(sph(3.2, 32, 20), '#a8ecc8', null, 3.2, -.9, -3.6); hill.scale.y = .95; hill.receiveShadow = true;
+const lighthouse = group(null, 3.2, 2.1, -3.6);
+mesh(cyl(.13, .13, 2.6), '#ffffff', lighthouse, 0, 1.3, 0);
+const bigLolly = mesh(cyl(1.25, 1.25, .3, 40), new THREE.MeshToonMaterial({ map: swirlTex('#ff5fa2', '#ffffff'), gradientMap: gradTex, emissive: '#ff5fa2', emissiveIntensity: .25 }), lighthouse, 0, 3.4, 0);
+bigLolly.rotation.x = Math.PI / 2;
+const glow = new THREE.PointLight('#ff8fc7', 6, 9); glow.position.set(0, 3.4, 1); lighthouse.add(glow);
+tappable(lighthouse, () => { spin(bigLolly, 3, 1.6, 'z'); sfx.tada(); burst(new THREE.Vector3(3.2, 5.6, -3.2), 18, { shape: 'ball', colors: ['#ffffff', '#ffd84d', '#ff8fc7'], up: 2, spread: 4 }); });
+
+// lollipop trees
+[[-5, -2.5, '#5fd0ff', 1.2], [-3.2, -4.4, '#ffd84d', 1.5], [-.6, -5, '#b98bff', 1.1], [5.6, .2, '#8fe36b', 1]].forEach(([x, z, c, s], i) => {
+  const t = group(null, x, 0, z); t.scale.setScalar(s);
+  mesh(cyl(.07, .07, 1.6, 10), '#ffffff', t, 0, .8, 0);
+  const head = mesh(cyl(.62, .62, .2, 30), new THREE.MeshToonMaterial({ map: swirlTex(c, '#ffffff'), gradientMap: gradTex }), t, 0, 1.9, 0); head.rotation.x = Math.PI / 2;
+  t.userData.head = head; t.userData.phase = i;
+  tappable(t, () => { spin(head, 2, 1, 'z'); sway(t, .25, 1.2); sfx.boing(); });
+});
+
+// candy canes
+const caneMat = new THREE.MeshToonMaterial({ map: (() => { const t = stripeTex('#ffffff', '#ff4d6d'); t.repeat.set(8, 1); return t; })(), gradientMap: gradTex });
+[[-6, .8, .3, 1.2], [1.2, -2.2, -.4, 1], [6.2, -1.8, 2.6, .85]].forEach(([x, z, ry, s]) => {
+  const c = group(null, x, 0, z); c.rotation.y = ry; c.scale.setScalar(s);
+  const curve = new THREE.CatmullRomCurve3([[0, 0, 0], [0, 1.6, 0], [.1, 2.1, 0], [.45, 2.35, 0], [.8, 2.1, 0], [.85, 1.75, 0]].map(p => new THREE.Vector3(...p)));
+  mesh(new THREE.TubeGeometry(curve, 40, .14, 10), caneMat, c);
+  tappable(c, () => { sway(c, .5, 1.4); sfx.twang(); });
+});
+
+// singing gumdrops: each one is a note
+const drops = [];
+[['#ff5fa2', -1.2], ['#ffd84d', -.3], ['#8fe36b', .6], ['#5fd0ff', 1.5], ['#b98bff', 2.4]].forEach(([c, x], i) => {
+  const d = group(null, x + 1.3, 0, 5 - Math.abs(i - 2) * .25);
+  mesh(new THREE.SphereGeometry(.4, 24, 12, 0, Math.PI * 2, 0, Math.PI / 2), c, d).scale.y = 1.15;
+  [-.13, .13].forEach(ex => mesh(sph(.05, 8, 6), '#2b1b3d', d, ex, .26, .31));
+  const m = mesh(new THREE.TorusGeometry(.07, .018, 6, 12, Math.PI), '#2b1b3d', d, 0, .17, .37); m.rotation.z = Math.PI;
+  d.userData.i = i; drops.push(d);
+  tappable(d, () => { wobble(d, .45, .7); jump(d, .5, .35); sfx.note(i); });
+});
+
+// cotton-candy clouds
+const clouds = [];
+[[-5.5, 6.2, -4, '#ffc2e0'], [1, 7, -7, '#ffffff'], [7, 5.6, -5, '#d9c7ff'], [-12, 7.6, -9, '#ffffff'], [13, 8.2, -10, '#ffffff']].forEach(([x, y, z, c], i) => {
+  const cl = group(null, x, y, z);
+  [[0, 0, 0, .8], [.8, -.1, 0, .6], [-.8, -.1, .1, .62], [.3, .35, -.1, .6], [-.35, .3, 0, .55]].forEach(([a, b, d, r]) => mesh(sph(r, 16, 12), c, cl, a, b, d).castShadow = false);
+  cl.userData.x0 = x; cl.userData.phase = i * 2; clouds.push(cl);
+  tappable(cl, () => { wobble(cl, .25, .9); sfx.rain(); const p = cl.position.clone(); p.y -= .5; burst(p, 26, { up: -.5, spread: 3, g: 5, life: 1.8 }); });
+});
+
+// the sun
+const sun = group(null, -8.5, 8.2, -10);
+mesh(sph(1.1, 24, 16), toon('#ffd84d', { emissive: '#ffb300', emissiveIntensity: .4 }), sun).castShadow = false;
+const rays = group(sun);
+for (let i = 0; i < 10; i++) { const r = mesh(new THREE.ConeGeometry(.2, .6, 8), '#ffd84d', rays, Math.cos(i * .628) * 1.6, Math.sin(i * .628) * 1.6, 0); r.rotation.z = i * .628 - Math.PI / 2; r.castShadow = false; }
+[-.35, .35].forEach(x => mesh(sph(.1, 8, 6), '#2b1b3d', sun, x, .15, 1.02));
+const sunSmile = mesh(new THREE.TorusGeometry(.3, .05, 6, 14, Math.PI), '#2b1b3d', sun, 0, -.15, 1.02); sunSmile.rotation.z = Math.PI;
+tappable(sun, () => { spin(rays, 1, 1.2, 'z'); wobble(sun, .2, 1); sfx.ding(); });
+
+// liquorice bridge, arching over the lemonade to the next island
+const bridgeY = x => x < 6.2 ? 0 : Math.sin(Math.min(1, (x - 6.2) / 4.6) * Math.PI) * 1.1;
+for (let i = 0; i < 12; i++) {
+  const x = 6.3 + i * .4, p = mesh(new THREE.BoxGeometry(.36, .12, 1.8), i % 2 ? '#4a3344' : '#6a4a64', null, x, bridgeY(x) - .02, 2.5);
+  p.rotation.z = Math.atan((bridgeY(x + .1) - bridgeY(x - .1)) / .2); p.receiveShadow = true;
+  [-1, 1].forEach(sd => mesh(sph(.13, 10, 8), CANDY[i % 6], null, x, bridgeY(x) + .55, 2.5 + sd * .95));
+}
+[6.2, 10.9].forEach(x => [-1, 1].forEach(sd => mesh(cyl(.07, .07, 1, 8), '#ffffff', null, x, bridgeY(x) + .35, 2.5 + sd * .95)));
+mesh(cyl(3, 3.3, .9, 32), '#ffb3c7', null, 13.6, -.45, 2.5).receiveShadow = true;
+
+/* ---------- Pinch the crab ---------- */
+const crabHome = new THREE.Vector3(6.9, bridgeY(6.9), 2.5);
+const crab = group(null, crabHome.x, crabHome.y, crabHome.z); crab.rotation.y = -.75;
+const crabBody = mesh(sph(.7, 24, 16), '#ff6b4a', crab, 0, .6, 0); crabBody.scale.set(1, .62, .8);
+const stalks = [-.28, .28].map(x => { const s = group(crab, x, .95, .2); mesh(cyl(.045, .045, .4, 8), '#ff6b4a', s, 0, .2, 0); mesh(sph(.15, 14, 10), '#ffffff', s, 0, .48, 0); mesh(sph(.07, 10, 8), '#2b1b3d', s, 0, .5, .12); return s; });
+const crabMouth = mesh(new THREE.TorusGeometry(.14, .03, 6, 12, Math.PI), '#2b1b3d', crab, 0, .58, .55);
+for (let s = -1; s <= 1; s += 2) for (let i = 0; i < 3; i++) { const l = mesh(cap(.05, .35), '#e2543a', crab, s * (.62 + i * .04), .28, -.25 + i * .22); l.rotation.z = s * -.9; }
+const claws = [-1, 1].map(s => {
+  const c = group(crab, s * .95, .8, .35); mesh(cap(.07, .3), '#ff6b4a', c, -s * .2, -.12, -.05).rotation.z = s * .9;
+  const top = group(c), bot = group(c);
+  mesh(sph(.26, 14, 10), '#ff6b4a', top, 0, .12, .1).scale.set(.8, .5, 1.2);
+  mesh(sph(.24, 14, 10), '#e2543a', bot, 0, -.08, .1).scale.set(.75, .4, 1.1);
+  c.userData = { top, bot }; return c;
+});
+const toffee = mesh(sph(.24, 12, 10), '#a8672c', claws[1], 0, .02, .3); toffee.scale.set(1.1, .8, 1);
+function snap(times = 2) { for (let i = 0; i < times; i++) after(i * .14, () => claws.forEach(c => anim(.14, k => { const a = Math.sin(k * Math.PI) * .55; c.userData.top.rotation.x = -a; c.userData.bot.rotation.x = a; }))); }
+tappable(crab, () => { snap(2); sfx.snip(); jump(crab, .35, .3); });
+
+/* ================= Peach and Potato ================= */
+// Each sister is one big fruit-or-vegetable body with a face on it, plus little arms and legs.
+// Everything on the body (face, leaf, costume) is built for a ball of radius .64 and then stretched by `fit`.
+function lumpy(r) {
+  const g = sph(r, 40, 28), p = g.attributes.position, v = new THREE.Vector3();
+  for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i); const n = 1 + .06 * Math.sin(v.x * 7 + 1) * Math.sin(v.y * 6) + .05 * Math.sin(v.z * 9 + v.y * 4); p.setXYZ(i, v.x * n, v.y * n, v.z * n); }
+  g.computeVertexNormals(); return g;
+}
+function makeGirl(o) {
+  const g = group(); g.scale.setScalar(o.scale);
+  const legs = [-.2, .2].map(x => { const l = group(g, x, .5, 0); mesh(cap(.1, .3), o.skin, l, 0, -.22, 0); mesh(cyl(.108, .108, .13, 12), '#ffffff', l, 0, -.33, 0); mesh(sph(.15, 12, 10), o.shoe, l, 0, -.44, .05).scale.set(1, .7, 1.35); mesh(sph(.04, 8, 6), '#ffffff', l, 0, -.4, .2); return l; });
+  const arms = [-1, 1].map(s => { const a = group(g, s * o.armX, o.y - .05, 0); a.rotation.z = s * .7; mesh(cap(.085, .36), o.skin, a, 0, -.26, 0); mesh(sph(.11, 10, 8), o.skin, a, 0, -.52, 0); return a; });
+  const head = group(g, 0, o.y, 0); head.scale.copy(o.fit);
+  mesh(o.geo, o.skin, head).scale.set(1, .95, .95);
+  const eyes = [-.23, .23].map(x => {
+    const e = mesh(sph(.105, 18, 12), o.ring ? '#1a1020' : o.iris, head, x, .16, .54);
+    if (o.ring) mesh(sph(.09, 16, 12), o.iris, e, 0, 0, .03).castShadow = false;   // blue inside a dark ring
+    mesh(sph(.048, 12, 10), '#1a1020', e, 0, 0, .088).castShadow = false;
+    mesh(sph(.03, 8, 6), '#ffffff', e, .04, .045, .115).castShadow = false; mesh(sph(.015, 6, 6), '#ffffff', e, -.035, -.035, .125).castShadow = false;
+    const s = Math.sign(x); [0, 1, 2].forEach(i => { const l = mesh(cap(.013, .09), '#2b1b3d', head, x + s * (.055 + i * .05), .28 - i * .04, .54 - i * .03); l.rotation.z = -s * (.4 + i * .45); l.castShadow = false; });
+    return e;
+  });
+  [-.4, .4].forEach(x => { const c = mesh(sph(.14, 12, 8), o.cheek, head, x, -.02, .47); c.scale.set(1, .65, .4); c.castShadow = false; });
+  const mouth = mesh(new THREE.TorusGeometry(.11, .028, 6, 14, Math.PI), '#b0344a', head, 0, -.04, .6); mouth.rotation.z = Math.PI;
+  const hair = group(head), tails = o.top(head, hair);
+  const c = { root: g, head, hair, tails, headY: o.y, arms, legs, eyes, mouth, costume: { head: group(head), body: group(head), hand: group(arms[1], 0, -.52, 0) }, home: null, wings: [] };
+  g.traverse(m => { if (m.isMesh) m.castShadow = true; });
+  return c;
+}
+const peach = makeGirl({ scale: 1.15, y: 1.37, armX: .55, iris: '#8fd0f7', ring: true, fit: new THREE.Vector3(.94, 1.56, .91), geo: sph(.64, 40, 28), skin: '#ffab7a', cheek: '#ff6f86', shoe: '#ff5fa2', top: (h, hair) => {
+  // the crease every peach has, down one side
+  const cr = group(h); cr.rotation.y = -1.1; const t = mesh(new THREE.TorusGeometry(.625, .03, 8, 30, Math.PI * .85), '#f07f55', cr); t.rotation.z = Math.PI * .08; t.scale.set(1, .95, 1); t.castShadow = false;
+  mesh(cyl(.03, .04, .18, 8), '#8a5a3c', h, 0, .66, 0);
+  const leaf = mesh(sph(.24, 14, 8), '#3f9b5a', h, .2, .72, 0); leaf.scale.set(1.3, .22, .6); leaf.rotation.z = .45;
+  // long, dark brown, slightly wavy hair
+  const HC = '#4a2c1a';
+  mesh(new THREE.SphereGeometry(.665, 28, 16, 0, Math.PI * 2, 0, Math.PI * .5), HC, hair, 0, 0, -.03).rotation.x = -.8;
+  mesh(sph(.6, 24, 16), HC, hair, 0, -.15, -.2).scale.set(1.02, 1.1, .7);
+  [-1, 1].forEach(s => { const f = mesh(sph(.2, 14, 10), HC, hair, s * .16, .5, .36); f.scale.set(1.3, .5, .6); f.rotation.z = s * -.5; });
+  { const clip = group(hair, -.5, .36, .22); clip.rotation.z = .5; [-1, 1].forEach(b => mesh(sph(.085, 10, 8), '#ff8fc7', clip, b * .08, 0, 0).scale.set(1, .75, .5)); mesh(sph(.04, 8, 6), '#e84a8a', clip, 0, 0, .03); }
+  return [-1, 1].map(s => { const t = group(hair, s * .47, .36, -.02);
+    for (let i = 0; i < 7; i++) mesh(sph(.19 - i * .011, 14, 10), HC, t, s * (.1 + Math.sin(i * 1.5) * .06), -.08 - i * .15, -.03 + Math.cos(i * 1.5) * .05);
+    return t; });
+} });
+const potato = makeGirl({ scale: .76, y: 1.3, armX: .55, iris: '#5fa8e6', ring: false, fit: new THREE.Vector3(.94, 1.45, .9), geo: lumpy(.64), skin: '#e8c684', cheek: '#f08a7a', shoe: '#b98bff', top: (h, hair) => {
+  [[-.45, .3, .38], [.5, .25, .3], [.42, -.33, .34], [-.38, -.36, .4], [.05, .45, .45], [-.55, -.02, -.3], [.3, .35, -.5]].forEach(([x, y, z]) => { const s = mesh(sph(.045, 8, 6), '#a87430', h, x, y, z); s.scale.set(1.3, .8, .6); s.lookAt(0, 0, 0); s.castShadow = false; });
+  mesh(cyl(.02, .025, .14, 6), '#6fcf5f', h, 0, .64, 0);
+  [-1, 1].forEach(s => { const l = mesh(sph(.11, 10, 8), '#6fcf5f', h, s * .1, .74, 0); l.scale.set(1.2, .3, .6); l.rotation.z = s * .7; });
+  // short, dirty-blonde hair with curls
+  const HC = '#a57c48';
+  mesh(new THREE.SphereGeometry(.665, 28, 16, 0, Math.PI * 2, 0, Math.PI * .5), HC, hair, 0, 0, -.03).rotation.x = -.8;
+  for (let i = 0; i < 10; i++) { const phi = .95 + i * (Math.PI * 2 - 1.9) / 9; mesh(sph(.15 + .02 * (i % 2), 12, 10), HC, hair, Math.sin(phi) * .6, .16 + Math.sin(i * 2.3) * .09, Math.cos(phi) * .6); }
+  for (let j = 0; j < 5; j++) mesh(sph(.17, 12, 10), HC, hair, Math.cos(j * 1.257) * .3, .58, Math.sin(j * 1.257) * .3 - .12);
+  [[-.24, .47], [0, .54], [.24, .47]].forEach(([x, y]) => mesh(sph(.12, 12, 10), HC, hair, x, y, .42));
+  { const bow = group(hair, .44, .42, .3); bow.rotation.z = -.5; [-1, 1].forEach(b => mesh(sph(.09, 10, 8), '#ff5fa2', bow, b * .085, 0, 0).scale.set(1, .75, .5)); mesh(sph(.045, 8, 6), '#e84a8a', bow, 0, 0, .03); }
+  return [];
+} });
+peach.root.position.set(-2.6, 0, 2.4); peach.root.rotation.y = .35;
+potato.root.position.set(-.7, 0, 3.1); potato.root.rotation.y = .2;
+peach.faceY = .35; potato.faceY = .2; peach.size = 1.15; potato.size = .76;
+[peach, potato].forEach(c => { c.home = c.root.position.clone(); });
+function put(c, x, z) { c.root.position.set(x, 0, z); c.root.rotation.set(0, c.faceY, 0); c.root.scale.setScalar(c.size); c.root.userData.b = null; c.home = c.root.position.clone(); c.root.visible = true; }
+// walk with swinging legs; groundY lets them follow the bridge
+function walk(c, x, z, dur, groundY) {
+  return new Promise(res => {
+    const from = c.root.position.clone(), n = Math.round(dur * 3.6); sfx.steps(n);
+    c.root.rotation.y = Math.sign(x - from.x) * 1.15;
+    anim(dur, k => {
+      const px = from.x + (x - from.x) * k; c.root.position.set(px, (groundY ? groundY(px) : 0) + Math.abs(Math.sin(k * n * Math.PI)) * .13, from.z + (z - from.z) * k);
+      c.legs.forEach((l, i) => l.rotation.x = Math.sin(k * n * Math.PI + i * Math.PI) * .75);
+    }, () => { c.legs.forEach(l => l.rotation.x = 0); c.root.position.y = groundY ? groundY(x) : 0; c.root.rotation.y = c.faceY; c.root.userData.b = null; c.home = c.root.position.clone(); res(); });
+  });
+}
+
+/* ---------- Costumes (all built around a ball of radius .64) ---------- */
+const wingMat = new THREE.MeshToonMaterial({ color: '#d9f7ff', gradientMap: gradTex, transparent: true, opacity: .75, side: THREE.DoubleSide });
+const ringAt = y => Math.sqrt(.41 - y * y) * .97;   // how wide the ball is at height y
+function tutu(B, color, y = -.34) {
+  const r = ringAt(y);
+  mesh(cyl(r + .02, r + .2, .2, 30, 1, true), toon(color, { side: THREE.DoubleSide }), B, 0, y - .1, 0);
+  mesh(new THREE.TorusGeometry(r + .2, .035, 8, 30), '#ffffff', B, 0, y - .2, 0).rotation.x = Math.PI / 2;
+  mesh(new THREE.TorusGeometry(r + .02, .04, 8, 30), '#ffffff', B, 0, y, 0).rotation.x = Math.PI / 2;
+}
+function addWings(c, size) {
+  c.wings = [-1, 1].map(s => { const piv = group(c.costume.body, s * .1, .16, -.58); const w = mesh(new THREE.CircleGeometry(size, 20), wingMat, piv, s * size * .9, 0, 0); w.scale.y = 1.4; w.castShadow = false; piv.userData.s = s; return piv; });
+}
+const COSTUMES = {
+  peach: {
+    pirate: { label: 'Pirate', build(c) {
+      const H = c.costume.head, B = c.costume.body;
+      mesh(cyl(.9, .9, .06, 28), '#2b1b3d', H, 0, .5, 0).rotation.x = -.12;
+      mesh(cyl(.45, .55, .42, 24), '#2b1b3d', H, 0, .72, -.03);
+      mesh(sph(.1, 10, 8), '#ffffff', H, 0, .72, .5).scale.z = .4;
+      mesh(cyl(.14, .14, .04, 16), '#2b1b3d', H, -.23, .17, .58).rotation.x = Math.PI / 2;
+      const band = mesh(new THREE.TorusGeometry(.625, .022, 6, 30), '#2b1b3d', H, 0, .21, 0); band.rotation.set(Math.PI / 2, .25, 0);
+      tutu(B, '#e84a5f', -.4);
+      mesh(new THREE.BoxGeometry(.14, .14, .05), '#ffd84d', B, 0, -.4, ringAt(-.4) + .06);
+      const sp = mesh(cyl(.06, .09, .5, 12), '#c9953f', c.costume.hand, 0, -.1, .2); sp.rotation.x = Math.PI / 2;
+    }, tap(c) { sfx.arr(); jump(c.root, .6, .5); burst(headPos(c), 8, { shape: 'disc', colors: ['#ffd84d'], up: 3, spread: 2, size: .8 }); } },
+    princess: { label: 'Princess', build(c) {
+      const B = c.costume.body;
+      mesh(cyl(ringAt(-.38) + .03, .78, .28, 30, 1, true), toon('#ff8fc7', { side: THREE.DoubleSide }), B, 0, -.52, 0);
+      mesh(new THREE.TorusGeometry(.78, .06, 8, 30), '#ffffff', B, 0, -.66, 0).rotation.x = Math.PI / 2;
+      mesh(new THREE.TorusGeometry(ringAt(-.38) + .03, .04, 8, 30), '#ffffff', B, 0, -.38, 0).rotation.x = Math.PI / 2;
+      const cr = group(c.costume.head, -.12, .68, .05); cr.rotation.z = .2;
+      mesh(cyl(.26, .22, .16, 20), '#ffd84d', cr);
+      for (let i = 0; i < 6; i++) mesh(new THREE.ConeGeometry(.06, .18, 8), '#ffd84d', cr, Math.cos(i * 1.047) * .23, .15, Math.sin(i * 1.047) * .23);
+      mesh(sph(.05, 8, 6), '#ff4d6d', cr, 0, .02, .26);
+      const tr = group(c.costume.hand); mesh(cyl(.03, .03, .5, 8), '#ffd84d', tr, 0, 0, .25).rotation.x = Math.PI / 2; mesh(new THREE.ConeGeometry(.16, .25, 14, 1, true), '#ffd84d', tr, 0, 0, .55).rotation.x = -Math.PI / 2;
+    }, tap(c) { sfx.fanfare(); spin(c.root, 1, .9); burst(headPos(c), 12, { shape: 'heart', colors: ['#ff5fa2', '#ffb8dc'], up: 2.5, spread: 2.5, g: 3 }); } },
+    fairy: { label: 'Fairy', build(c) {
+      addWings(c, .42);
+      for (let i = 0; i < 9; i++) mesh(sph(.085, 8, 6), CANDY[i % 6], c.costume.head, Math.cos(i * .7) * .5, .42, Math.sin(i * .7) * .5);
+      tutu(c.costume.body, '#9be36b', -.4);
+      mesh(cyl(.025, .025, .7, 8), '#ffffff', c.costume.hand, 0, .25, .1);
+      const star = mesh(new THREE.OctahedronGeometry(.16), toon('#ffd84d', { emissive: '#ffb300', emissiveIntensity: .5 }), c.costume.hand, 0, .66, .1); c.costume.hand.userData.star = star;
+    }, tap(c) { sfx.sparkle(); jump(c.root, 1.3, 1.1); burst(headPos(c), 20, { shape: 'ball', colors: ['#ffffff', '#ffd84d', '#d9f7ff'], up: 2, spread: 3, g: 2, life: 1.8, size: .7 }); } }
+  },
+  potato: {
+    dragon: { label: 'Dragon', hideHair: true, build(c) {
+      const H = c.costume.head, B = c.costume.body;
+      const hood = mesh(new THREE.SphereGeometry(.7, 28, 16, 0, Math.PI * 2, 0, Math.PI * .5), '#5bd17a', H, 0, .03, -.05); hood.rotation.x = -.5;
+      for (let i = 0; i < 5; i++) { const a = -.2 + i * .5; mesh(new THREE.ConeGeometry(.1, .28, 8), '#ffd84d', H, 0, Math.cos(a) * .79, -Math.sin(a) * .79 - .05).rotation.x = -a; }
+      [-.3, .3].forEach(x => mesh(new THREE.ConeGeometry(.06, .16, 8), '#ffffff', H, x, .5, .47).rotation.x = Math.PI);
+      { const bow = group(H, .34, .52, .4); bow.rotation.z = -.5; [-1, 1].forEach(s => mesh(sph(.1, 10, 8), '#ff5fa2', bow, s * .1, 0, 0).scale.set(1, .8, .5)); mesh(sph(.05, 8, 6), '#e84a8a', bow, 0, 0, .03); }
+      tutu(B, '#ff8fc7', -.42);
+      const tail = mesh(new THREE.ConeGeometry(.2, .8, 12), '#5bd17a', B, 0, -.38, -.75); tail.rotation.x = -1.9; B.userData.tail = tail;
+      c.wings = [-1, 1].map(s => { const piv = group(B, s * .12, .12, -.58); const w = mesh(new THREE.ConeGeometry(.3, .5, 3), '#3fae5f', piv, s * .3, .1, 0); w.rotation.z = s * -1.2; w.scale.z = .25; piv.userData.s = s; return piv; });
+    }, tap(c) { sfx.roar(); wobble(c.root, .25, .7); const p = headPos(c); p.z += .7; burst(p, 5, { shape: 'heart', colors: ['#ff8fa8', '#ffffff'], up: 1.6, spread: 1, g: -.3, life: 1.8, size: 1.3 }); } },
+    bee: { label: 'Bumblebee', build(c) {
+      const B = c.costume.body;
+      mesh(new THREE.SphereGeometry(.66, 30, 16, 0, Math.PI * 2, Math.PI * .67, Math.PI * .33), '#ffd84d', B);
+      [-.43, -.57].forEach(y => { const r = Math.sqrt(.4356 - y * y) + .012; mesh(cyl(r, r - .06, .1, 30), '#2b1b3d', B, 0, y, 0); });
+      [-1, 1].forEach(s => { const a = group(c.costume.head, s * .2, .58, .12); a.rotation.z = s * -.35; mesh(cyl(.02, .02, .36, 6), '#2b1b3d', a, 0, .18, 0); mesh(sph(.075, 8, 6), '#2b1b3d', a, 0, .38, 0); });
+      addWings(c, .36);
+    }, tap(c) { sfx.buzz(1); const b = base(c.root); anim(1.1, k => { c.root.position.y = b.p.y + Math.sin(k * Math.PI) * 1.4; c.root.position.x = c.home.x + Math.sin(k * 12.56) * .5; }, () => c.root.position.copy(c.home)); } },
+    chef: { label: 'Chef', build(c) {
+      const H = c.costume.head, B = c.costume.body;
+      mesh(cyl(.4, .38, .45, 20), '#ffffff', H, 0, .72, -.03);
+      [[0, 0], [.26, .1], [-.26, .1], [0, -.24], [.15, .24], [-.15, .24]].forEach(([x, z]) => mesh(sph(.28, 14, 10), '#ffffff', H, x, 1.0, z - .03));
+      const ap = mesh(new THREE.SphereGeometry(.655, 24, 12, Math.PI * .25, Math.PI * .5, Math.PI * .68, Math.PI * .27), toon('#ffffff', { side: THREE.DoubleSide }), B);
+      mesh(new THREE.TorusGeometry(ringAt(-.35) + .015, .025, 6, 30), '#ffffff', B, 0, -.35, 0).rotation.x = Math.PI / 2;
+      mesh(sph(.045, 8, 6), '#ff8f6b', B, 0, -.47, .47);
+      mesh(cyl(.02, .02, .5, 6), '#c9953f', c.costume.hand, 0, .2, .1); mesh(sph(.11, 10, 8), '#c9953f', c.costume.hand, 0, .5, .1).scale.z = .5;
+    }, tap(c) { sfx.ding(); jump(c.root, .4, .4); const p = headPos(c); burst(p, 3, { shape: 'disc', colors: ['#f2c26b'], up: 4.5, spread: .6, g: 8, life: 1.5, size: 1.6 }); after(1.1, () => sfx.pop()); } }
+  }
+};
+const headPos = c => c.head.getWorldPosition(new THREE.Vector3());
+const girls = { peach, potato };
+const wearing = { peach: null, potato: null };
+function dress(who, id, quiet) {
+  const c = girls[who], cos = id ? COSTUMES[who][id] : null; wearing[who] = id;
+  Object.values(c.costume).forEach(g => { while (g.children.length) g.remove(g.children[0]); g.userData = {}; });
+  c.wings = []; c.hair.visible = !(cos && cos.hideHair);
+  if (cos) cos.build(c);
+  c.root.traverse(m => { if (m.isMesh && m.material !== wingMat) m.castShadow = true; });
+  if (!quiet) { sfx.pop(); wobble(c.root, .3, .6); burst(headPos(c), 10, { shape: 'ball', colors: ['#ffffff', '#ffd84d'], up: 2, spread: 2.5, size: .7 }); }
+}
+const plainTap = c => jump(c.root, .6, .5);
+tappable(peach.root, () => { wearing.peach ? COSTUMES.peach[wearing.peach].tap(peach) : plainTap(peach); after(.3, sfx.giggle); });
+tappable(potato.root, () => { wearing.potato ? COSTUMES.potato[wearing.potato].tap(potato) : plainTap(potato); after(.3, sfx.hehe); });
+
+/* ---------- a marshmallow mushroom who says hi and runs away ---------- */
+const shroom = group(null, -4.6, 0, 4.2);
+mesh(cyl(.22, .28, .5, 16), '#fff8ee', shroom, 0, .25, 0);
+mesh(new THREE.SphereGeometry(.58, 24, 12, 0, Math.PI * 2, 0, Math.PI / 2), '#ff5fa2', shroom, 0, .42, 0).scale.y = .8;
+[[0, .86, 0], [.3, .68, .25], [-.32, .66, .2], [.1, .66, -.38], [-.2, .72, -.25]].forEach(([x, y, z]) => mesh(sph(.09, 8, 6), '#ffffff', shroom, x, y, z).scale.y = .5);
+[-.09, .09].forEach(x => mesh(sph(.04, 8, 6), '#2b1b3d', shroom, x, .3, .25));
+{ const m = mesh(new THREE.TorusGeometry(.05, .015, 6, 12, Math.PI), '#2b1b3d', shroom, 0, .2, .27); m.rotation.z = Math.PI; }
+[-.14, .14].forEach(x => mesh(sph(.1, 8, 6), '#ffd84d', shroom, x, .04, .1).scale.y = .6);
+function voice(id) { if (!soundOn) return; try { const a = new Audio('audio/' + id + '.mp3'); a.playbackRate = 1.07; a.play().catch(() => {}); } catch (e) {} }
+function bubble(obj, text, h = 1.5) {
+  const p = obj.getWorldPosition(new THREE.Vector3()); p.y += h; p.project(camera);
+  const b = $('bubble'); b.textContent = text; b.hidden = false;
+  b.style.left = ((p.x + 1) / 2 * 100) + '%'; b.style.top = ((1 - p.y) / 2 * 100) + '%';
+  clearTimeout(bubble.t); bubble.t = setTimeout(() => b.hidden = true, 1100);
+}
+tappable(shroom, () => {
+  if (shroom.userData.busy) return; shroom.userData.busy = true;
+  voice('hi'); bubble(shroom, 'Hi!'); jump(shroom, .5, .35);
+  after(.8, () => { voice('bye'); bubble(shroom, 'Bye bye!');
+    anim(1.6, k => { shroom.position.x = -4.6 - ease(k) * 9; shroom.position.y = Math.abs(Math.sin(k * 18)) * .5; shroom.rotation.z = .25; }, () => after(2.5, () =>
+      anim(1.6, k => { shroom.position.x = -13.6 + ease(k) * 9; shroom.position.y = Math.abs(Math.sin(k * 18)) * .5; shroom.rotation.z = -.25; }, () => { shroom.rotation.z = 0; shroom.position.y = 0; shroom.userData.busy = false; sfx.boing(); }))); });
+});
+
+/* ---------- the castle: what it is made of is up to you ---------- */
+const castle = group(null, 0, 0, -9.5); castle.scale.setScalar(2.75);
+const wallMat = toon('#ffffff'), roofMat = toon('#ffb3c7'), flagMat = toon('#ff5fa2', { side: THREE.DoubleSide }), chips = group(castle);
+const ghost = new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false });
+mesh(new THREE.BoxGeometry(2.8, 1.3, 1.2), wallMat, castle, 0, .65, 0);
+for (let i = 0; i < 5; i++) mesh(new THREE.BoxGeometry(.32, .3, .3), wallMat, castle, -1 + i * .5, 1.45, .45);
+const flags = [];
+const towers = [[-1.5, 2.3, .5], [1.5, 2.3, .5], [0, 3, .65]].map(([x, h, r], i) => {
+  const tg = group(castle, x, 0, x ? 0 : -.2);
+  mesh(cyl(r, r, h, 24), wallMat, tg, 0, h / 2, 0); mesh(new THREE.ConeGeometry(r + .18, 1, 24), roofMat, tg, 0, h + .5, 0);
+  const pole = group(tg, 0, h + 1, 0); mesh(cyl(.02, .02, .55, 6), '#ffffff', pole, 0, .27, 0); mesh(sph(.05, 8, 6), '#ffd84d', pole, 0, .56, 0);
+  const fl = mesh(new THREE.PlaneGeometry(.5, .28, 4, 1).translate(.25, 0, 0), flagMat, pole, 0, .38, 0); fl.castShadow = false; flags.push(fl);
+  mesh(sph(.4, 8, 6), ghost, pole, .15, .3, 0).castShadow = false;
+  tappable(pole, () => { spin(pole, 2, 1); sfx.note(i + 2); });
+  tappable(tg, () => towerTap(tg));
+  return tg;
+});
+function towerTap(tg) {
+  const p = tg.getWorldPosition(new THREE.Vector3()); p.y += 6; p.z += 2;
+  if (castleKind === 'jelly') { wobble(tg, .5, 1.4); sfx.boing(); }
+  else if (castleKind === 'cookies') { wobble(tg, .06, .3); sfx.nom(); burst(p, 14, { shape: 'ball', colors: ['#dba565', '#5a3418'], up: 2, spread: 3, size: 1.2 }); }
+  else if (castleKind === 'marsh') { wobble(tg, .45, .8); sfx.pop(); }
+  else sfx.bonk();
+}
+[[-1.5, 1.5, .5], [1.5, 1.5, .5], [0, 2.2, .46], [-.8, .75, .61], [.8, .75, .61]].forEach(([x, y, z]) => {
+  const m = toon('#5d4f70'), w = mesh(new THREE.BoxGeometry(.26, .38, .06), m, castle, x, y, z);
+  tappable(w, () => { const on = w.userData.on = !w.userData.on; m.color.set(on ? '#ffe38a' : '#5d4f70'); m.emissive.set(on ? '#ffb300' : '#000000'); sfx.ding(); });
+});
+mesh(new THREE.BoxGeometry(.8, .84, .05), '#2b1b3d', castle, 0, .42, .585);
+const door = group(castle, -.38, 0, .63);
+{ const d = mesh(cyl(.38, .38, .08, 20, 1, false, 0, Math.PI), '#7a4a2a', door, .38, .42, 0); d.rotation.set(Math.PI / 2, Math.PI / 2, 0); mesh(new THREE.BoxGeometry(.76, .42, .08), '#7a4a2a', door, .38, .21, 0); mesh(sph(.04, 8, 6), '#ffd84d', door, .62, .3, .06); }
+for (let i = 0; i < 40; i++) { const t = i % 3, a = Math.random() * 6.28, y = .3 + Math.random() * (t === 2 ? 2.5 : 1.8), r = t === 2 ? .65 : .5; mesh(sph(.07, 6, 6), '#5a3418', chips, [-1.5, 1.5, 0][t] + Math.cos(a) * r, y, (t === 2 ? -.2 : 0) + Math.abs(Math.sin(a)) * r).scale.z = .5; }
+const CASTLES = {
+  stone: { label: '', wall: '#e9e4f2', roof: '#9aa0c8', flag: '#9aa0c8', tap() { wobble(castle, .05, .4); sfx.bonk(); } },
+  jelly: { label: 'Wobbly jelly', wall: '#ff6fae', roof: '#b98bff', flag: '#8fe36b', clear: .78, tap() { wobble(castle, .45, 1.6); sfx.boing(); after(.25, sfx.boing); } },
+  cookies: { label: 'Crunchy cookies', wall: '#dba565', roof: '#7a4a2a', flag: '#ff4d6d', tap() { wobble(castle, .08, .4); sfx.nom(); burst(new THREE.Vector3(0, 8, -6), 30, { shape: 'ball', colors: ['#dba565', '#5a3418'], up: 2.5, spread: 8, size: 1.4 }); } },
+  marsh: { label: 'Squishy marshmallows', wall: '#fffafc', roof: '#ffb3c7', flag: '#5fd0ff', tap() { wobble(castle, .3, .9); sfx.pop(); after(.2, sfx.pop); } }
+};
+let castleKind = 'stone';
+function setCastle(k) { castleKind = k; const c = CASTLES[k]; wallMat.color.set(c.wall); roofMat.color.set(c.roof); flagMat.color.set(c.flag); wallMat.transparent = !!c.clear; wallMat.opacity = c.clear || 1; wallMat.needsUpdate = true; chips.visible = k === 'cookies'; }
+tappable(castle, () => CASTLES[castleKind].tap());
+
+/* ---------- pages: blank canvas, the castle field, Candy Island ---------- */
+const candy = new THREE.Group(), field = new THREE.Group();
+{ const stay = new Set([peach.root, potato.root, castle, sun, ...clouds]); scene.children.slice().forEach(o => { if (!o.isLight && !stay.has(o)) candy.add(o); }); }
+scene.add(candy, field); field.add(castle);
+{ const tex = canvasTex((g, n) => { g.fillStyle = '#7fd06c'; g.fillRect(0, 0, n, n);
+    for (let i = 0; i < 260; i++) { g.fillStyle = ['#6cc25c', '#93dd7c', '#86d672', '#74c965'][i % 4]; g.globalAlpha = .5; g.beginPath(); g.ellipse(Math.random() * n, Math.random() * n, 8 + Math.random() * 30, 5 + Math.random() * 14, Math.random() * 3, 0, 6.3); g.fill(); }
+    g.globalAlpha = .55; for (let i = 0; i < 1500; i++) { const x = Math.random() * n, y = Math.random() * n; g.strokeStyle = i % 2 ? '#5db552' : '#a9e88c'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(x, y); g.lineTo(x + (Math.random() - .5) * 4, y - 4 - Math.random() * 7); g.stroke(); } }, 512);
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.repeat.set(7, 7);
+  const g = mesh(cyl(34, 34, .5, 48), new THREE.MeshToonMaterial({ map: tex, gradientMap: gradTex }), field, 0, -.25, 0); g.receiveShadow = true; g.castShadow = false;
+  [[-11, -3, -14, 7], [10, -4, -15, 8], [0, -6, -20, 10]].forEach(([x, y, z, r]) => mesh(sph(r, 24, 16), '#7ccf7a', field, x, y, z).castShadow = false); }
+// thousands of grass blades that sway together (the wind is done on the graphics card, so it is cheap)
+const grassTime = { value: 0 };
+{ const N = 7000, geo = new THREE.ConeGeometry(.05, .45, 4, 1).translate(0, .225, 0), m = new THREE.MeshToonMaterial({ color: '#ffffff', gradientMap: gradTex });
+  m.onBeforeCompile = sh => { sh.uniforms.uTime = grassTime; sh.vertexShader = 'uniform float uTime;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n  transformed.x += sin(uTime * 1.6 + instanceMatrix[3][0] * .6 + instanceMatrix[3][2] * .4) * position.y * .4;\n  transformed.z += cos(uTime * 1.1 + instanceMatrix[3][0] * .3) * position.y * .15;'); };
+  const grass = new THREE.InstancedMesh(geo, m, N), d = new THREE.Object3D(), col = new THREE.Color(), A = new THREE.Color('#58b84e'), B = new THREE.Color('#b4ee86');
+  for (let i = 0; i < N; i++) { let x, z; do { x = (Math.random() - .5) * 40; z = -9 + Math.random() * 20; } while (Math.abs(x) < 6.1 && z < -7.2);
+    d.position.set(x, 0, z); d.rotation.y = Math.random() * 6.28; d.scale.set(1, .5 + Math.random() * 1.2, 1); d.updateMatrix(); grass.setMatrixAt(i, d.matrix); grass.setColorAt(i, col.copy(A).lerp(B, Math.random())); }
+  grass.frustumCulled = false; field.add(grass); }
+// butterflies that loop around, and little birds crossing the sky
+const flutter = [['#ff8fc7', -4, 1.8, 1.5], ['#ffd84d', 3.5, 2.2, 0], ['#b98bff', 0, 2.6, -2]].map(([c, x, y, z], i) => {
+  const b = group(field, x, y, z), wings = [-1, 1].map(sd => { const p = group(b); const w = mesh(new THREE.CircleGeometry(.2, 12), toon(c, { side: THREE.DoubleSide }), p, sd * .18, 0, 0); w.scale.y = 1.3; w.castShadow = false; p.userData.s = sd; return p; });
+  mesh(cap(.03, .2), '#2b1b3d', b).rotation.x = Math.PI / 2; mesh(sph(.35, 8, 6), ghost, b).castShadow = false;
+  b.userData = { wings, x, y, z, ph: i * 2.1, fast: 0 };
+  tappable(b, () => { b.userData.fast = 1; sfx.sparkle(); burst(b.position.clone(), 8, { shape: 'ball', colors: ['#ffffff', c], up: 1.5, spread: 2, g: 2, size: .6 }); after(1.5, () => b.userData.fast = 0); });
+  return b;
+});
+const skyBirds = [0, 1, 2].map(i => { const b = group(field, -18 + i * 9, 9 + i * .5, -14); [-1, 1].forEach(sd => { const w = mesh(new THREE.BoxGeometry(.5, .04, .12), '#5d4f70', b, sd * .22, 0, 0); w.castShadow = false; w.userData.s = sd; }); return b; });
+// who lives behind the castle door? tap it to find out
+const popper = group(field, 0, 0, -7.9); popper.scale.setScalar(1.4); popper.visible = false;
+const popLooks = { jelly: mesh(sph(.5, 16, 12), toon('#ff8fc7', { transparent: true, opacity: .85 }), popper, 0, .45, 0), cookies: mesh(cyl(.55, .55, .16, 24), '#dba565', popper, 0, .55, 0), marsh: mesh(cyl(.42, .42, .7, 20), '#ffffff', popper, 0, .38, 0) };
+popLooks.cookies.rotation.x = Math.PI / 2;
+const popEyes = group(popper, 0, .55, .45); [-.14, .14].forEach(x => mesh(sph(.06, 8, 6), '#2b1b3d', popEyes, x, 0, 0)); { const sm = mesh(new THREE.TorusGeometry(.08, .02, 6, 12, Math.PI), '#2b1b3d', popEyes, 0, -.12, 0); sm.rotation.z = Math.PI; }
+const closeDoor = () => anim(.4, t => { door.rotation.y = -(1 - ease(t)) * 1.9; }, () => { door.userData.busy = false; });
+tappable(door, () => {
+  if (door.userData.busy) return; door.userData.busy = true; const k = castleKind;
+  anim(.4, t => { door.rotation.y = -ease(t) * 1.9; });
+  if (k === 'stone') { sfx.bonk(); after(1, closeDoor); return; }
+  for (const id in popLooks) popLooks[id].visible = id === k; popEyes.position.z = { jelly: .5, cookies: .1, marsh: .44 }[k]; popper.visible = true;
+  ({ jelly: sfx.boing, cookies: sfx.nom, marsh: () => voice('hi') })[k]();
+  anim(2.8, t => { const f = Math.sin(t * Math.PI); popper.position.z = -7.9 + f * 5.2; popper.position.y = Math.abs(Math.sin(t * 16)) * .5; popper.rotation.z = k === 'cookies' ? Math.sin(t * Math.PI * 2) * 2.5 : Math.sin(t * 30) * .08; }, () => { popper.visible = false; closeDoor(); });
+});
+// soft bubbles drifting up the blank first page
+const floaters = group(); for (let i = 0; i < 16; i++) { const f = mesh(sph(.18 + Math.random() * .3, 12, 10), toon('#ffffff', { transparent: true, opacity: .55 }), floaters, (Math.random() - .5) * 20, 0, -7 + Math.random() * 6); f.castShadow = false; f.userData.o = Math.random(); }
+let curPage = 'blank', puff = 0;
+function alive(t, dt) {
+  grassTime.value = t;
+  flags.forEach((f, i) => { f.rotation.y = Math.sin(t * 3 + i) * .5; });
+  flutter.forEach(b => { const u = b.userData, sp = 1 + u.fast * 3; b.position.set(u.x + Math.sin(t * .5 * sp + u.ph) * 3.5, u.y + Math.sin(t * 1.3 + u.ph) * .5 + u.fast * 1.5, u.z + Math.cos(t * .4 * sp + u.ph) * 1.5); b.rotation.y = Math.cos(t * .5 * sp + u.ph) > 0 ? 1.57 : -1.57; u.wings.forEach(w => w.rotation.y = w.userData.s * Math.abs(Math.sin(t * 14)) * 1.2); });
+  skyBirds.forEach((b, i) => { b.position.x += dt * (1.1 + i * .2); if (b.position.x > 20) b.position.x = -20; b.children.forEach(w => w.rotation.z = w.userData.s * Math.sin(t * 8 + i) * .5); });
+  floaters.children.forEach(f => { f.position.y = ((t * .05 + f.userData.o) % 1) * 12 - 1; f.position.x += Math.sin(t + f.userData.o * 9) * .003; });
+  if (castleKind === 'jelly') towers.forEach((tw, i) => { tw.rotation.z = Math.sin(t * 2.4 + i) * .025; });
+  // each castle gives off something: jelly bubbles, warm cookie steam, or drifting sugar
+  puff += dt; if (curPage === 'field' && castleKind !== 'stone' && puff > .45) { puff = 0;
+    const tw = towers[Math.floor(Math.random() * 3)].getWorldPosition(new THREE.Vector3());
+    if (castleKind === 'jelly') burst(tw.setY(4 + Math.random() * 5), 1, { shape: 'ball', colors: ['#ffb8dc', '#ffffff'], up: 1.4, spread: 1.5, g: -.6, life: 2.2, size: 1.3 });
+    else if (castleKind === 'cookies') burst(new THREE.Vector3(0, 11.4, -10), 1, { shape: 'ball', colors: ['#ffffff', '#f3e9dc'], up: 1, spread: .8, g: -.5, life: 2.4, size: 2 });
+    else burst(new THREE.Vector3((Math.random() - .5) * 13, 12, -7.5), 1, { shape: 'ball', colors: ['#ffffff', '#ffd9e6'], up: 0, spread: .6, g: .9, life: 3, size: 1.1 });
+  }
+}
+const flowers = [[-6.2, 4.6], [-4.4, 5.6], [-3.2, 4.2], [2.6, 5.2], [4.2, 4.2], [6, 5.4]].map(([x, z], i) => {
+  const f = group(field, x, 0, z), head = group(f, 0, .85, 0);
+  mesh(cyl(.04, .05, .85, 8), '#3f9b5a', f, 0, .42, 0);
+  for (let j = 0; j < 6; j++) mesh(sph(.16, 10, 8), CANDY[i % 6], head, Math.cos(j * 1.047) * .24, Math.sin(j * 1.047) * .24, 0).scale.z = .5;
+  mesh(sph(.14, 10, 8), '#ffd84d', head).scale.z = .7;
+  f.userData.i = i; tappable(f, () => { spin(head, 1, .7, 'z'); jump(f, .4, .4); sfx.note(i); });
+  return f;
+});
+const bush = group(field, 5.6, 0, 1.6), bird = group(bush, 0, .5, 0);
+[[0, .5, 0, .75], [.6, .4, .1, .55], [-.6, .4, .1, .55]].forEach(([x, y, z, r]) => mesh(sph(r, 16, 12), '#4fb35f', bush, x, y, z));
+mesh(sph(.24, 12, 10), '#ffd84d', bird); mesh(new THREE.ConeGeometry(.07, .18, 8), '#ff8f3d', bird, 0, 0, .28).rotation.x = Math.PI / 2;
+[-.09, .09].forEach(x => mesh(sph(.035, 6, 6), '#2b1b3d', bird, x, .07, .2)); bird.visible = false;
+tappable(bush, () => { if (bird.visible) return; wobble(bush, .2, .8); bird.visible = true; sfx.tweet(); anim(1.5, k => { bird.position.y = .5 + Math.sin(k * Math.PI) * 1.1; bird.rotation.z = Math.sin(k * 20) * .2; }, () => { bird.visible = false; }); });
+const floorShadow = mesh(new THREE.CircleGeometry(30, 32), new THREE.ShadowMaterial({ opacity: .16 }), null, 0, 0, 0); floorShadow.rotation.x = -Math.PI / 2; floorShadow.receiveShadow = true; floorShadow.castShadow = false;
+const PAGES = { blank: { bg: '#ffd9e6', pan: 0, label: '' }, field: { bg: '#9fe0ff', pan: 0, label: 'The castle' }, candy: { bg: '#9fe0ff', pan: 3.1, label: 'Candy Island' } };
+let panTo = 0, pan = 0, hinted = false, lookY = 1.7, lookTo = 1.7;
+function setPage(name) {
+  const P = PAGES[name]; curPage = name; floaters.visible = name === 'blank'; candy.visible = name === 'candy'; field.visible = name === 'field'; floorShadow.visible = name === 'blank';
+  sun.visible = name !== 'blank'; clouds.forEach(c => c.visible = name !== 'blank');
+  lookY = lookTo = name === 'field' ? 3.5 : 1.7; scene.background.set(P.bg); scene.fog.color.set(P.bg); pan = panTo = P.pan;
+  $('world').textContent = P.label; $('world').hidden = !P.label; $('hint').hidden = name === 'blank' || hinted;
+}
+
+/* ================= The storyteller ================= */
+const CLIPS = {"p1": {"text": "Once upon a time, there was a beautiful peach who loved to dress up as a", "dur": 5.995, "words": [[0.057, 0.39], [0.39, 0.78], [0.78, 1.002], [1.002, 1.336], [2.116, 2.412], [2.412, 2.649], [2.649, 2.885], [2.885, 3.536], [3.536, 3.95], [3.95, 4.246], [4.246, 4.601], [4.601, 4.837], [4.837, 5.192], [5.192, 5.429], [5.429, 5.606], [5.606, 5.843]]}, "p2": {"text": "She had a best friend and little sister, a potato, who loved to dress up as a", "dur": 6.549, "words": [[0.037, 0.251], [0.251, 0.518], [0.518, 0.732], [0.732, 1.053], [1.053, 1.427], [1.427, 1.641], [1.641, 2.015], [2.015, 2.389], [3.34, 3.595], [3.595, 4.233], [4.646, 4.916], [4.916, 5.239], [5.239, 5.455], [5.455, 5.779], [5.779, 5.995], [5.995, 6.156], [6.156, 6.372]]}, "c_pirate": {"text": "pirate!", "dur": 1.088, "words": [[0.086, 0.856]]}, "c_princess": {"text": "princess!", "dur": 1.024, "words": [[0.084, 0.879]]}, "c_fairy": {"text": "fairy!", "dur": 0.917, "words": [[0.061, 0.762]]}, "c_dragon": {"text": "dragon!", "dur": 0.939, "words": [[0.053, 0.787]]}, "c_bee": {"text": "bumblebee!", "dur": 1.109, "words": [[0.121, 0.952]]}, "c_chef": {"text": "chef!", "dur": 0.853, "words": [[0.055, 0.694]]}, "p3": {"text": "They lived together in a beautiful castle made of", "dur": 3.605, "words": [[0.091, 0.348], [0.348, 0.735], [0.735, 1.25], [1.25, 1.508], [1.508, 1.766], [1.766, 2.475], [2.475, 2.926], [2.926, 3.312], [3.312, 3.506]]}, "p4": {"text": "On Candy Island, five gumdrops sat in a row. Pink, yellow, green, blue, and purple.", "dur": 8.235, "words": [[0.093, 0.344], [0.344, 0.784], [0.784, 1.286], [1.635, 1.967], [1.967, 2.574], [2.574, 2.85], [2.85, 3.071], [3.071, 3.292], [3.292, 3.568], [4.707, 5.134], [5.398, 5.934], [6.08, 6.646], [6.779, 7.219], [7.33, 7.527], [7.527, 7.921]]}, "p5": {"text": "One day, Peach said to Potato, “We should go on an adventure!”", "dur": 4.587, "words": [[0.053, 0.358], [0.358, 0.663], [0.8, 1.18], [1.18, 1.451], [1.451, 1.668], [1.668, 2.211], [2.927, 3.123], [3.123, 3.369], [3.369, 3.614], [3.614, 3.811], [3.811, 3.958], [3.958, 4.449]]}, "p6": {"text": "“Nobody crosses my bridge!” said Pinch.", "dur": 3.093, "words": [[0.074, 0.663], [0.663, 1.134], [1.134, 1.428], [1.428, 1.841], [2.222, 2.503], [2.503, 2.896]]}, "p7": {"text": "So Peach and Potato decided to", "dur": 3.008, "words": [[0.038, 0.396], [0.396, 0.896], [0.896, 1.182], [1.182, 1.897], [1.897, 2.611], [2.611, 2.897]]}, "i_pirate": {"text": "shout, “Look! Treasure!”", "dur": 1.685, "words": [[0.059, 0.544], [0.544, 0.948], [0.948, 1.515]]}, "i_princess": {"text": "blow the royal trumpet.", "dur": 1.749, "words": [[0.08, 0.455], [0.455, 0.643], [0.643, 1.081], [1.081, 1.644]]}, "i_fairy": {"text": "wave the magic wand.", "dur": 1.771, "words": [[0.091, 0.501], [0.501, 0.706], [0.706, 1.253], [1.253, 1.664]]}, "i_dragon": {"text": "do a dragon roar.", "dur": 1.472, "words": [[0.109, 0.351], [0.351, 0.544], [0.544, 0.931], [0.931, 1.221]]}, "i_bee": {"text": "buzz in circles.", "dur": 1.472, "words": [[0.049, 0.418], [0.418, 0.713], [0.713, 1.378]]}, "i_chef": {"text": "make a sandwich.", "dur": 1.365, "words": [[0.09, 0.443], [0.443, 0.679], [0.679, 1.268]]}, "i_kind": {"text": "pull the toffee off his claw.", "dur": 2.112, "words": [[0.053, 0.363], [0.363, 0.549], [0.549, 1.045], [1.045, 1.292], [1.292, 1.602], [1.602, 1.974]]}, "r_pirate": {"text": "Pinch spun around to look. And around. And around. He got so dizzy that he fell on his bottom. Bonk!", "dur": 8.875, "words": [[0.051, 0.428], [0.428, 0.752], [0.752, 1.183], [1.183, 1.399], [1.399, 1.669], [2.113, 2.387], [2.387, 2.934], [3.264, 3.52], [3.52, 4.031], [4.835, 5.039], [5.039, 5.345], [5.345, 5.601], [5.601, 5.907], [5.907, 6.163], [6.163, 6.367], [6.367, 6.622], [6.622, 6.827], [6.827, 7.082], [7.082, 7.491], [8.287, 8.754]]}, "r_princess": {"text": "Toot! It was so loud that Pinch jumped right up in the air. “Yes, Your Princess-ness!” he squeaked.", "dur": 8.747, "words": [[0.059, 0.517], [0.756, 0.925], [0.925, 1.149], [1.149, 1.431], [1.431, 1.768], [1.768, 2.049], [2.049, 2.443], [2.443, 2.892], [2.892, 3.23], [3.23, 3.454], [3.454, 3.679], [3.679, 3.848], [3.848, 4.073], [5.276, 5.864], [6.127, 6.437], [6.437, 7.367], [7.868, 8.058], [8.058, 8.487]]}, "r_fairy": {"text": "Oops! Wrong spell. Now everybody is floating. Even Pinch. Even Pinch’s bottom.", "dur": 7.211, "words": [[0.027, 0.527], [0.527, 0.944], [0.944, 1.444], [1.444, 1.861], [1.861, 2.862], [2.862, 3.112], [3.112, 3.863], [3.863, 4.446], [4.446, 5.03], [5.03, 5.614], [5.614, 6.364], [6.364, 7.031]]}, "r_dragon": {"text": "Potato roared. It came out as “rawr.” A tiny heart of smoke popped out. “Awwww,” said Pinch.", "dur": 8.64, "words": [[0.055, 0.649], [0.649, 1.065], [1.447, 1.642], [1.642, 2.034], [2.034, 2.361], [2.361, 2.557], [2.557, 2.949], [3.897, 4.139], [4.139, 4.563], [4.563, 4.987], [4.987, 5.169], [5.169, 5.593], [5.593, 6.016], [6.016, 6.319], [6.946, 7.629], [7.849, 8.146], [8.146, 8.563]]}, "r_bee": {"text": "Bzzzzz! Round and round went Potato. Pinch watched until his eyes went swirly. Plop. He sat down.", "dur": 10.773, "words": [[0.099, 1.546], [2.008, 2.437], [2.437, 2.682], [2.682, 3.11], [3.11, 3.477], [3.477, 4.089], [4.961, 5.399], [5.399, 5.899], [5.899, 6.336], [6.336, 6.649], [6.649, 6.961], [6.961, 7.337], [7.337, 7.837], [8.604, 9.151], [9.736, 9.978], [9.978, 10.281], [10.281, 10.645]]}, "r_chef": {"text": "It was a seaweed and sprinkle sandwich. Pinch took one bite. “Mmm. Yuck. Mmm!” He ate the whole thing.", "dur": 9.963, "words": [[0.067, 0.242], [0.242, 0.477], [0.477, 0.711], [0.711, 1.238], [1.238, 1.473], [1.473, 2.059], [2.059, 2.645], [3.608, 4.009], [4.009, 4.296], [4.296, 4.583], [4.583, 4.928], [5.634, 6.401], [6.724, 7.175], [7.433, 8.173], [8.718, 8.914], [8.914, 9.158], [9.158, 9.305], [9.305, 9.598], [9.598, 9.842]]}, "r_kind": {"text": "They pulled. And pulled. Pop! Off it came. Pinch did a happy wiggle dance. “Snip snap hooray!”", "dur": 8.021, "words": [[0.087, 0.418], [0.418, 0.915], [0.915, 1.246], [1.246, 1.743], [1.743, 2.24], [2.24, 2.571], [2.571, 2.819], [2.819, 3.316], [3.316, 3.896], [3.896, 4.31], [4.31, 4.641], [4.641, 5.138], [5.138, 5.717], [5.717, 6.214], [6.214, 6.711], [6.711, 7.207], [7.207, 7.87]]}, "end": {"text": "Then they all crossed the bridge together. The end, for now!", "dur": 4.501, "words": [[0.072, 0.324], [0.324, 0.526], [0.526, 0.778], [0.778, 1.132], [1.132, 1.283], [1.283, 1.636], [1.636, 2.04], [2.888, 3.135], [3.135, 3.546], [3.753, 4.052], [4.052, 4.35]]}, "m_jelly": {"text": "wobbly jelly!", "dur": 1.344, "words": [[0.084, 0.676], [0.676, 1.193]]}, "m_cookies": {"text": "crunchy cookies!", "dur": 1.323, "words": [[0.053, 0.703], [0.703, 1.209]]}, "m_marsh": {"text": "squishy marshmallows!", "dur": 1.749, "words": [[0.054, 0.638], [0.638, 1.659]]}, "p5b": {"text": "But Pinch the grumpy crab was standing on the bridge.", "dur": 3.563, "words": [[0.062, 0.369], [0.369, 0.797], [0.797, 0.981], [0.981, 1.471], [1.471, 1.839], [1.839, 2.084], [2.084, 2.635], [2.635, 2.88], [2.88, 3.064], [3.064, 3.493]]}, "p5c": {"text": "So off they went, all the way to Candy Island.", "dur": 3.84, "words": [[0.033, 0.352], [0.352, 0.607], [0.607, 0.863], [0.863, 1.246], [1.806, 2.107], [2.107, 2.288], [2.288, 2.588], [2.588, 2.829], [2.829, 3.25], [3.25, 3.731]]}, "rp1": {"text": "Pinch spun around to look. And around. And around.", "dur": 4.117, "words": [[0.069, 0.435], [0.435, 0.75], [0.75, 1.169], [1.169, 1.378], [1.378, 1.64], [2.165, 2.42], [2.42, 2.931], [3.267, 3.515], [3.515, 4.01]]}, "rp2": {"text": "He got so dizzy that he fell on his bottom.", "dur": 3.2, "words": [[0.076, 0.303], [0.303, 0.644], [0.644, 0.928], [0.928, 1.269], [1.269, 1.553], [1.553, 1.78], [1.78, 2.064], [2.064, 2.292], [2.292, 2.576], [2.576, 3.03]]}, "rq1": {"text": "Peach blew her royal trumpet.", "dur": 2.091, "words": [[0.073, 0.48], [0.48, 0.829], [0.829, 1.062], [1.062, 1.469], [1.469, 1.993]]}, "rq2": {"text": "It was so loud that Pinch jumped right up in the air.", "dur": 3.861, "words": [[0.042, 0.23], [0.23, 0.481], [0.481, 0.794], [0.794, 1.17], [1.17, 1.484], [1.484, 1.923], [1.923, 2.424], [2.424, 2.801], [2.801, 3.051], [3.051, 3.302], [3.302, 3.49], [3.49, 3.741]]}, "rq3": {"text": "“Yes, Your Princess-ness!” he squeaked.", "dur": 2.965, "words": [[0.068, 0.464], [0.464, 0.781], [0.781, 1.731], [1.731, 2.048], [2.048, 2.76]]}, "rf1": {"text": "Peach waved her magic wand.", "dur": 2.389, "words": [[0.052, 0.539], [0.539, 1.027], [1.027, 1.306], [1.306, 1.863], [1.863, 2.28]]}, "rf2": {"text": "Oops! Wrong spell. Now everybody is floating. Even Pinch. Even Pinch’s bottom.", "dur": 7.211, "words": [[0.027, 0.527], [0.527, 0.944], [0.944, 1.444], [1.444, 1.861], [1.861, 2.862], [2.862, 3.112], [3.112, 3.863], [3.863, 4.446], [4.446, 5.03], [5.03, 5.614], [5.614, 6.364], [6.364, 7.031]]}, "rd1": {"text": "Potato took a big breath and roared.", "dur": 2.645, "words": [[0.05, 0.657], [0.657, 0.961], [0.961, 1.204], [1.204, 1.508], [1.508, 1.873], [1.873, 2.116], [2.116, 2.541]]}, "rd2": {"text": "A tiny heart of smoke popped out. Pinch thought it was the cutest thing ever.", "dur": 5.931, "words": [[0.045, 0.317], [0.317, 0.791], [0.791, 1.266], [1.266, 1.47], [1.47, 1.945], [1.945, 2.42], [2.42, 2.759], [3.638, 3.989], [3.989, 4.29], [4.29, 4.44], [4.44, 4.641], [4.641, 4.791], [4.791, 5.293], [5.293, 5.544], [5.544, 5.794]]}, "rb1": {"text": "Potato buzzed round and round his head.", "dur": 3.029, "words": [[0.058, 0.71], [0.71, 1.102], [1.102, 1.558], [1.558, 1.819], [1.819, 2.276], [2.276, 2.602], [2.602, 2.929]]}, "rb2": {"text": "Pinch watched until his eyes went swirly. Then he sat down.", "dur": 5.312, "words": [[0.055, 0.464], [0.464, 0.931], [0.931, 1.34], [1.34, 1.632], [1.632, 1.924], [1.924, 2.275], [2.275, 2.742], [3.672, 4.029], [4.029, 4.314], [4.314, 4.671], [4.671, 5.099]]}, "rc1": {"text": "Potato made a seaweed and sprinkle sandwich.", "dur": 3.499, "words": [[0.055, 0.689], [0.689, 1.07], [1.07, 1.324], [1.324, 1.896], [1.896, 2.15], [2.15, 2.785], [2.785, 3.419]]}, "rc2": {"text": "Pinch took one bite.", "dur": 1.621, "words": [[0.088, 0.513], [0.513, 0.816], [0.816, 1.119], [1.119, 1.483]]}, "rc3": {"text": "He loved it! He ate the whole thing.", "dur": 2.731, "words": [[0.056, 0.348], [0.348, 0.786], [0.786, 1.005], [1.357, 1.573], [1.573, 1.842], [1.842, 2.004], [2.004, 2.327], [2.327, 2.596]]}, "rk1": {"text": "They pulled. And pulled.", "dur": 1.877, "words": [[0.108, 0.395], [0.395, 0.827], [0.997, 1.307], [1.307, 1.772]]}, "rk2": {"text": "Off it came! Pinch did a happy wiggle dance.", "dur": 3.691, "words": [[0.108, 0.354], [0.354, 0.539], [0.539, 0.908], [1.48, 1.876], [1.876, 2.159], [2.159, 2.385], [2.385, 2.725], [2.725, 3.121], [3.121, 3.46]]}};
+const IDEA_TITLE = { pirate: 'Shout, “Look! Treasure!”', princess: 'Blow the royal trumpet', fairy: 'Wave the magic wand', dragon: 'Do a dragon roar', bee: 'Buzz in circles', chef: 'Make a sandwich', kind: 'Pull the toffee off his claw' };
+const RATE = 1.07; // narration speed
+const nar = new Audio(); nar.defaultPlaybackRate = nar.playbackRate = RATE; nar.preservesPitch = true; let token = 0, last = null, thumbs = {};
+const storyEl = $('story'), cardsEl = $('cards');
+const wait = (s, my) => new Promise((res, rej) => setTimeout(() => my === token ? res() : rej('cancel'), s * 1000));
+
+// read one clip aloud and light up each word as it is spoken
+function say(id, my, o = {}) {
+  const clip = CLIPS[id], words = clip.text.split(' ');
+  if (o.fresh) storyEl.innerHTML = '';
+  const host = o.into || storyEl; if (o.into) { o.into.textContent = ''; o.into.classList.add('filled'); } else if (host.childNodes.length) host.append(' ');
+  const spans = words.map((w, i) => { const s = document.createElement('span'); s.className = 'w'; s.textContent = w; host.append(s); if (i < words.length - 1) host.append(' '); return s; });
+  last = { id, spans };
+  return speak(id, spans, my, o.cue);
+}
+let skipNow = false;
+function speak(id, spans, my, cue) {
+  skipNow = false;
+  const clip = CLIPS[id]; let real = true, t0 = performance.now(), done = -1;
+  spans.forEach(s => s.classList.remove('now', 'said'));
+  nar.pause(); nar.src = 'audio/' + id + '.mp3'; nar.muted = !soundOn;
+  const p = nar.play(); if (p && p.catch) p.catch(() => { real = false; t0 = performance.now(); });
+  return new Promise((res, rej) => {
+    (function tick() {
+      if (my !== token) { nar.pause(); return rej('cancel'); }
+      const t = real ? nar.currentTime : (performance.now() - t0) / 1000 * RATE;
+      clip.words.forEach(([a, b], i) => { spans[i].classList.toggle('now', t >= a && t < b); spans[i].classList.toggle('said', t >= b); if (t >= a && i > done) { done = i; cue && cue(i); } });
+      if (skipNow) { nar.pause(); spans.forEach(sp => { sp.classList.remove('now'); sp.classList.add('said'); }); return res(); }
+      if ((real && nar.ended) || t > clip.dur + .2) { spans.forEach(s => { s.classList.remove('now'); s.classList.add('said'); }); return setTimeout(() => my === token ? res() : rej('cancel'), 350); }
+      requestAnimationFrame(tick);
+    })();
+  });
+}
+function blank() { const b = document.createElement('span'); b.className = 'blank'; b.textContent = '?'; storyEl.append(' ', b); return b; }
+
+// picture cards that rise up; tap one to fill the blank
+function pick(opts, my, big, lead) {
+  cardsEl.classList.toggle('big', !!big);
+  cardsEl.innerHTML = opts.map((o, i) => `<button class="card" type="button" style="--i:${i}" data-i="${i}"><b>${o.title}</b><img alt="" src="${o.img[0]}"></button>`).join('');
+  const imgs = [...cardsEl.querySelectorAll('img')]; let beat = 0; clearInterval(pick.dance);
+  pick.dance = setInterval(() => { beat++; imgs.forEach((im, i) => { im.src = opts[i].img[(beat + i) % 2]; }); }, 420);
+  cardsEl.hidden = false; sfx.whoosh();
+  // once the sentence is read, she reads each choice aloud while its card lights up
+  const cards = [...cardsEl.querySelectorAll('.card')]; let picked = false;
+  const nap = s => new Promise(r => setTimeout(r, s * 1000));
+  (async () => {
+    try { await lead; } catch (e) { return; }
+    for (let round = 0; round < 3; round++) {
+      for (let i = 0; i < opts.length; i++) {
+        if (picked || my !== token) return;
+        const cl = CLIPS[opts[i].clip]; if (!cl) continue;
+        cards.forEach((c, j) => c.classList.toggle('reading', j === i));
+        nar.pause(); nar.src = 'audio/' + opts[i].clip + '.mp3'; nar.muted = !soundOn; const p = nar.play(); if (p && p.catch) p.catch(() => {});
+        await nap(cl.dur / RATE + .35);
+      }
+      if (picked || my !== token) return;
+      cards.forEach(c => c.classList.remove('reading')); await nap(6);
+    }
+  })();
+  return new Promise((res, rej) => {
+    const stop = setInterval(() => { if (my !== token) { clearInterval(stop); cardsEl.hidden = true; rej('cancel'); } }, 200);
+    cardsEl.onclick = e => {
+      const c = e.target.closest('.card'); if (!c) return;
+      cardsEl.onclick = null; clearInterval(stop); picked = true; nar.pause(); cards.forEach(x => x.classList.remove('reading')); sfx.pop(); skipNow = true;
+      cardsEl.querySelectorAll('.card').forEach(x => x.classList.add(x === c ? 'picked' : 'dropped'));
+      setTimeout(() => { cardsEl.hidden = true; my === token ? res(opts[+c.dataset.i]) : rej('cancel'); }, 450);
+    };
+  });
+}
+const tcam = new THREE.PerspectiveCamera(30, .8, .1, 60);
+function thumb(obj, cy, dist) {
+  const p = obj.getWorldPosition(new THREE.Vector3());
+  tcam.position.set(p.x + dist * .22, p.y + cy + dist * .12, p.z + dist); tcam.lookAt(p.x, p.y + cy, p.z);
+  renderer.setPixelRatio(1); renderer.setSize(240, 300, false); renderer.render(scene, tcam);
+  const url = renderer.domElement.toDataURL('image/jpeg', .85);
+  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2)); resize(); return url;
+}
+// every card picture is two frames, so the choices dance
+function two(obj, fn, lift = .16, tilt = .09) { const a = fn(), y = obj.position.y, z = obj.rotation.z; obj.position.y += lift; obj.rotation.z += tilt; const b = fn(); obj.position.y = y; obj.rotation.z = z; return [a, b]; }
+const shot1 = { castle: () => thumb(castle, 6.2, 30), peach: () => thumb(peach.root, 1.75, 6.8), potato: () => thumb(potato.root, 1.1, 4.6), crab: () => thumb(crab, .7, 3.6) };
+const shot = { castle: () => two(castle, shot1.castle, .25, .03), peach: () => two(peach.root, shot1.peach), potato: () => two(potato.root, shot1.potato), crab: () => two(crab, shot1.crab, .22, .15) };
+function makeThumbs() {
+  setPage('blank');
+  for (const who of ['peach', 'potato']) { const c = girls[who]; put(c, 0, 2.6); girls[who === 'peach' ? 'potato' : 'peach'].root.visible = false; for (const id in COSTUMES[who]) { dress(who, id, true); thumbs[id] = shot[who](); } }
+  peach.root.visible = potato.root.visible = false; setPage('field');
+  for (const k in CASTLES) if (k !== 'stone') { setCastle(k); thumbs[k] = shot.castle(); }
+  resetWorld();
+}
+function resetWorld() {
+  dress('peach', null, true); dress('potato', null, true); peach.root.visible = potato.root.visible = false;
+  toffee.visible = true; cardsEl.hidden = true; $('curtain').classList.remove('on');
+  crab.position.copy(crabHome); crab.rotation.set(0, -.75, 0); crab.scale.setScalar(1); crab.userData.b = null;
+  setCastle('stone'); castle.scale.setScalar(2.75); castle.userData.b = null; setPage('blank');
+}
+const costumeCards = who => Object.entries(COSTUMES[who]).map(([id, c]) => ({ id, title: c.label, img: thumbs[id], clip: 'c_' + id }));
+function popIn(c) { c.root.visible = true; sfx.pop(); wobble(c.root, .4, .7); burst(headPos(c), 12, { shape: 'ball', colors: ['#ffffff', '#ffd84d'], up: 2, spread: 2.5, size: .7 }); }
+async function turnPage(name, my, arrange) { $('curtain').classList.add('on'); await wait(.35, my); setPage(name); arrange(); $('curtain').classList.remove('on'); await wait(.25, my); }
+
+// what happens after each idea: lines to read, with the action playing while or after she reads
+const floatAll = () => { sfx.whoosh(); [peach.root, potato.root, crab, ...drops].forEach((o, i) => { const b = base(o); anim(5, k => { o.position.y = b.p.y + Math.sin(k * Math.PI) * (1.3 + (i % 3) * .3); o.rotation.z = b.r.z + Math.sin(k * 9 + i) * .25 * Math.sin(k * Math.PI); }); }); };
+const beeCircle = () => new Promise(res => { sfx.buzz(2.6); const h = potato.home.clone(); anim(2.6, k => { const a = k * Math.PI * 6, m = Math.min(1, Math.sin(k * Math.PI) * 2.5);
+  potato.root.position.set(THREE.MathUtils.lerp(h.x, crab.position.x + Math.cos(a) * 1.3, m), m * 1.5, THREE.MathUtils.lerp(h.z, crab.position.z + Math.sin(a) * 1.3, m)); stalks.forEach(st => st.rotation.z = Math.sin(a) * .5); },
+  () => { potato.root.position.copy(h); stalks.forEach(st => st.rotation.z = 0); res(); }); });
+const crabDance = () => { sfx.tada(); const b = base(crab); anim(2.8, k => { crab.position.x = b.p.x + Math.sin(k * 25) * .3 * (1 - k); crab.position.y = b.p.y + Math.abs(Math.sin(k * 25)) * .3 * (1 - k); }); snap(8); };
+const sitDown = () => { sfx.bonk(); wobble(crab, .5, 1); };
+const RESULT = {
+  pirate: [{ say: 'rp1', during: () => spin(crab, 4, 3.4) }, { say: 'rp2', then: sitDown }],
+  princess: [{ say: 'rq1', then: () => { sfx.fanfare(); jump(peach.root, .4, .4); }, pause: 1.1 }, { say: 'rq2', during: () => after(1.2, () => { jump(crab, 2.2, .9); sfx.boing(); }) }, { say: 'rq3', during: () => wobble(crab, .2, .8) }],
+  fairy: [{ say: 'rf1', then: () => { sfx.sparkle(); jump(peach.root, .5, .5); burst(headPos(peach), 24, { shape: 'ball', colors: ['#ffffff', '#ffd84d'], up: 2, spread: 5, g: 1, life: 2.5, size: .7 }); }, pause: .8 }, { say: 'rf2', during: floatAll }],
+  dragon: [{ say: 'rd1', then: () => COSTUMES.potato.dragon.tap(potato), pause: 1.4 }, { say: 'rd2', during: () => after(1.8, () => { wobble(crab, .2, .8); sfx.hehe(); }) }],
+  bee: [{ say: 'rb1', then: beeCircle }, { say: 'rb2', then: sitDown }],
+  chef: [{ say: 'rc1', then: () => { sfx.ding(); jump(potato.root, .4, .4); burst(headPos(potato), 14, { up: 3, spread: 2 }); }, pause: .8 }, { say: 'rc2', then: () => { sfx.nom(); snap(5); wobble(crab, .15, 1); }, pause: 1.1 }, { say: 'rc3' }],
+  kind: [{ say: 'rk1', during: () => { [peach.root, potato.root].forEach(o => sway(o, .3, 1.6)); sfx.twang(); after(.9, sfx.twang); }, then: () => { sfx.pop(); toffee.visible = false; burst(toffee.getWorldPosition(new THREE.Vector3()), 30, { up: 4, spread: 4 }); }, pause: .7 }, { say: 'rk2', during: crabDance }]
+};
+
+async function tell() {
+  const my = ++token; anims.length = 0; resetWorld(); $('restart').textContent = 'Start over';
+  try {
+    // page 1: a blank canvas and two big choices (the cards come up straight away, so you can pick without waiting)
+    let line = say('p1', my, { fresh: true }), b = blank();
+    let c = await pick(costumeCards('peach'), my, true, line); await line;
+    dress('peach', c.id, true); put(peach, -1.3, 2.6); popIn(peach); COSTUMES.peach[c.id].tap(peach); await say('c_' + c.id, my, { into: b });
+
+    line = say('p2', my, { fresh: true }); b = blank();
+    c = await pick(costumeCards('potato'), my, true, line); await line;
+    dress('potato', c.id, true); put(potato, 1.2, 3); popIn(potato); COSTUMES.potato[c.id].tap(potato); await say('c_' + c.id, my, { into: b });
+    await wait(.5, my);
+
+    // page 2: they walk into a grassy field with a huge castle behind them
+    await turnPage('field', my, () => { put(peach, -11, 2.6); put(potato, -12.6, 3.2); });
+    let walks = Promise.all([walk(peach, -1.9, 2.6, 2.4), walk(potato, .2, 3.2, 2.9)]);
+    line = say('p3', my, { fresh: true }); b = blank();
+    c = await pick(Object.entries(CASTLES).filter(([id]) => id !== 'stone').map(([id, k]) => ({ id, title: k.label, img: thumbs[id], clip: 'm_' + id })), my, false, line); await line;
+    setCastle(c.id); sfx.boing(); { const bs = base(castle); anim(.6, k => castle.scale.setScalar(bs.s.x * (1 + Math.sin(k * Math.PI) * .12))); }
+    await say('m_' + c.id, my, { into: b }); CASTLES[c.id].tap(); await walks;
+    await say('p5', my, { fresh: true, cue: i => { if (i === 11) { jump(peach.root, .5, .45); jump(potato.root, .4, .45); sfx.giggle(); } } });
+    line = say('p5c', my, { fresh: true });
+    await Promise.all([walk(peach, 12, 2.6, 2.8), walk(potato, 13, 3.2, 3.2), line]);
+
+    // page 3: Candy Island
+    await turnPage('candy', my, () => { put(peach, -8, 2.4); put(potato, -9.6, 3.1); });
+    walks = Promise.all([walk(peach, -.8, 2.4, 2.8), walk(potato, 1.1, 3.1, 3.2)]);
+    await say('p4', my, { fresh: true, cue: i => { const d = { 9: 0, 10: 1, 11: 2, 12: 3, 14: 4 }[i]; if (d !== undefined) drops[d].userData.tap(); } });
+    await walks;
+    await say('p5b', my, { fresh: true, cue: i => { if (i === 4) crab.userData.tap(); } });
+    crab.userData.tap(); await say('p6', my);
+    await wait(.3, my);
+
+    await say('p7', my, { fresh: true }); b = blank();
+    const idea = await pick([
+      { id: wearing.peach, title: IDEA_TITLE[wearing.peach], img: shot.peach(), clip: 'i_' + wearing.peach },
+      { id: wearing.potato, title: IDEA_TITLE[wearing.potato], img: shot.potato(), clip: 'i_' + wearing.potato },
+      { id: 'kind', title: IDEA_TITLE.kind, img: shot.crab(), clip: 'i_kind' }], my);
+    await say('i_' + idea.id, my, { into: b }); await wait(.3, my);
+    let first = true;
+    for (const st of RESULT[idea.id]) { st.during && st.during(); await say(st.say, my, { fresh: first }); first = false; if (st.then) await st.then(); if (st.pause) await wait(st.pause, my); }
+    await wait(1, my);
+
+    // everybody crosses the bridge and walks off the page
+    line = say('end', my, { fresh: true }); crab.userData.b = null; crab.rotation.y = 1.2;
+    anim(3, k => { crab.position.x = crabHome.x + k * 6.5; crab.position.y = bridgeY(crab.position.x) + Math.abs(Math.sin(k * 30)) * .15; });
+    await Promise.all([walk(peach, 13, 2.5, 4.2, bridgeY), walk(potato, 14, 2.5, 4.8, bridgeY), line]);
+    sfx.tada(); burst(new THREE.Vector3(2, 5, 2), 50, { up: 3, spread: 9, g: 4, life: 2.4 });
+    $('restart').textContent = 'Tell it again';
+  } catch (e) { if (e !== 'cancel') throw e; }
+}
+$('begin').addEventListener('click', () => { ctx(); $('start').hidden = true; sfx.tada(); tell(); });
+$('restart').addEventListener('click', () => { ctx(); $('start').hidden = true; tell(); });
+$('again').addEventListener('click', () => { if (last && nar.paused) speak(last.id, last.spans, token).catch(() => {}); });
+$('sound').addEventListener('click', () => { soundOn = !soundOn; nar.muted = !soundOn; $('sound').textContent = 'Sound: ' + (soundOn ? 'on' : 'off'); $('sound').setAttribute('aria-pressed', soundOn); if (soundOn) sfx.pop(); });
+
+/* ================= Tapping ================= */
+const ray = new THREE.Raycaster(), ptr = new THREE.Vector2(), look = { x: 0, y: 0 };
+function hit(e) {
+  const r = renderer.domElement.getBoundingClientRect();
+  ptr.set((e.clientX - r.left) / r.width * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
+  ray.setFromCamera(ptr, camera);
+  for (const h of ray.intersectObjects(taps, true)) {
+    let shown = true; for (let p = h.object; p; p = p.parent) if (!p.visible) { shown = false; break; }
+    if (!shown) continue;
+    let o = h.object; while (o && !o.userData.tap) o = o.parent; return o;
+  }
+  return null;
+}
+renderer.domElement.addEventListener('pointerdown', e => { const o = hit(e); if (o) { o.userData.tap(); hinted = true; $('hint').hidden = true; } });
+renderer.domElement.addEventListener('pointermove', e => { renderer.domElement.style.cursor = hit(e) ? 'pointer' : 'default'; look.x = ptr.x; look.y = ptr.y; });
+
+/* ================= Every frame ================= */
+function resize() {
+  const w = stage.clientWidth, h = stage.clientHeight; if (!w || !h) return;
+  renderer.setSize(w, h, false); camera.aspect = w / h; camera.userData.z = 16.5 * Math.max(1, 1.55 / camera.aspect); camera.updateProjectionMatrix();
+}
+new ResizeObserver(resize).observe(stage); resize();
+const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const clock = new THREE.Clock(); let camX = 0, camY = 0;
+function frame() {
+  const dt = Math.min(clock.getDelta(), .05), t = clock.elapsedTime;
+  for (let i = anims.length - 1; i >= 0; i--) { const a = anims[i]; a.t += dt; a.fn(Math.min(1, a.t / a.dur)); if (a.t >= a.dur) { anims.splice(i, 1); a.done && a.done(); } }
+  for (let i = bits.length - 1; i >= 0; i--) { const b = bits[i]; b.t += dt; b.v.y -= b.g * dt; b.m.position.addScaledVector(b.v, dt); if (b.spinny) { b.m.rotation.x += dt * 6; b.m.rotation.z += dt * 4; } const k = b.t / b.life; b.m.scale.setScalar(b.size * (k > .7 ? (1 - k) / .3 : 1)); if (b.t >= b.life) { scene.remove(b.m); bits.splice(i, 1); } }
+  if (!still) {
+    // the world never sits still
+    waves.forEach((w, i) => { const s = 1 + ((t * .08 + i * .25) % 1) * .35; w.scale.set(s, s, 1); });
+    clouds.forEach((c, i) => { c.userData.x0 += dt * (.3 + (i % 3) * .12); if (c.userData.x0 > 19) c.userData.x0 = -19; c.position.x = c.userData.x0; c.position.y += Math.sin(t * .6 + i) * .002; });
+    alive(t, dt);
+    rays.rotation.z += dt * .2;
+    bigLolly.rotation.z += dt * .4; glow.intensity = 6 + Math.sin(t * 3) * 2;
+    drops.forEach(d => { if (!d.userData.b) d.scale.y = 1 + Math.sin(t * 3 + d.userData.i) * .06; });
+    [peach, potato].forEach((c, i) => {
+      const p = t * 2.4 + i * 1.7;
+      c.head.rotation.z = Math.sin(p * .5) * .07; c.head.position.y = c.headY + Math.sin(p) * .03;
+      c.arms.forEach((a, j) => a.rotation.x = Math.sin(p + j * Math.PI) * .3);
+      c.root.rotation.z = Math.sin(p * .5) * .03;
+      c.tails.forEach((tl, j) => tl.rotation.z = Math.sin(p + j * 2) * .12);
+      const blink = (t + i * 1.3) % 3.4 < .12 ? .1 : 1; c.eyes.forEach(e => e.scale.y = blink);
+      c.wings.forEach(w => w.rotation.y = w.userData.s * (Math.sin(t * (wearing.potato === 'bee' && i ? 40 : 9)) * .5 + .2));
+      const star = c.costume.hand.userData.star; if (star) star.rotation.y = t * 3;
+      const tail = c.costume.body.userData.tail; if (tail) tail.rotation.z = Math.sin(t * 4) * .3;
+    });
+    stalks.forEach((s, i) => s.rotation.x = Math.sin(t * 2 + i) * .12);
+    crabBody.position.y = .6 + Math.sin(t * 3) * .03;
+    camX += (look.x * 1.4 - camX) * .04; camY += (look.y * .5 - camY) * .04;
+  }
+  pan += (panTo - pan) * .05;
+  camera.position.set(pan + camX + Math.sin(t * .2) * (still ? 0 : .25), 4.4 + camY, camera.userData.z);
+  lookY += (lookTo - lookY) * .08; camera.lookAt(pan, lookY, 0);
+  renderer.render(scene, camera);
+  requestAnimationFrame(frame);
+}
+makeThumbs();
+frame();
+window.__pp = { dress, taps, scene };
+})();
+</script>
+</body>
+</html>
