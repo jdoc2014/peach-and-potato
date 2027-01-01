@@ -412,6 +412,11 @@ function makeGirl(o) {
   const hair = group(head), tails = o.top(head, hair);
   const c = { root: g, head, hair, tails, headY: o.y, arms, legs, eyes, mouth, costume: { head: group(head), body: group(head), hand: group(arms[1], 0, -.52, 0) }, home: null, wings: [] };
   g.traverse(m => { if (m.isMesh) m.castShadow = true; });
+  // a clear bubble helmet that goes over any costume (the Moon, under the sea, astronauts)
+  const helmet = c.helmet = group(head); helmet.visible = false;
+  const glass = mesh(sph(.98, 32, 22), new THREE.MeshToonMaterial({ color: '#dff6ff', gradientMap: gradTex, transparent: true, opacity: .2, depthWrite: false }), helmet, 0, .42, 0); glass.castShadow = false; glass.renderOrder = 5;
+  const shine = mesh(sph(.16, 10, 8), new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: .7, depthWrite: false }), helmet, -.5, .95, .55); shine.scale.set(1, 1.8, .3); shine.rotation.z = .5; shine.castShadow = false; shine.renderOrder = 6;
+  mesh(new THREE.TorusGeometry(.56, .06, 8, 30), '#dfe6f2', helmet, 0, -.4, 0).rotation.x = Math.PI / 2;
   return c;
 }
 const peach = makeGirl({ scale: 1.15, y: 1.37, armX: .55, iris: '#8fd0f7', ring: true, fit: new THREE.Vector3(.94, 1.56, .91), geo: sph(.64, 40, 28), skin: '#ffab7a', cheek: '#ff6f86', shoe: '#ff5fa2', top: (h, hair) => {
@@ -544,10 +549,9 @@ const COSTUMES = {
       mesh(cyl(.11, .11, .04, 16), '#dfe6f2', H, 0, .47, .5).rotation.x = Math.PI / 2;
       mesh(cyl(.09, .09, .05, 14), '#5d4f70', c.costume.hand, 0, 0, .14).rotation.x = Math.PI / 2;
     }, tap(c) { sfx.heart(); wobble(c.root, .12, .9); burst(headPos(c), 6, { shape: 'heart', colors: ['#ff5fa2'], up: 2, spread: 1.5, g: 2, life: 1.6 }); } },
-    astronaut: { label: 'Astronaut', hideHair: true, build(c) {
+    astronaut: { label: 'Astronaut', build(c) {
       const H = c.costume.head, B = c.costume.body;
-      mesh(new THREE.SphereGeometry(.7, 28, 16, 0, Math.PI * 2, 0, Math.PI * .5), '#f4f6ff', H, 0, .03, -.05).rotation.x = -.5;
-      mesh(cyl(.015, .015, .3, 6), '#5d4f70', H, .25, .85, -.1); mesh(sph(.06, 8, 6), '#ff4d6d', H, .25, 1.02, -.1);
+      mesh(cyl(.015, .015, .3, 6), '#5d4f70', H, .3, 1.5, -.1); mesh(sph(.06, 8, 6), '#ff4d6d', H, .3, 1.67, -.1);
       mesh(new THREE.TorusGeometry(ringAt(-.42) + .04, .05, 8, 30), '#9aa0c8', B, 0, -.42, 0).rotation.x = Math.PI / 2;
       mesh(new THREE.BoxGeometry(.5, .55, .25), '#dfe6f2', B, 0, -.05, -.7);
       ['#ff4d6d', '#ffd84d', '#5fd0ff'].forEach((col, i) => mesh(sph(.045, 8, 6), col, B, (i - 1) * .11, -.52, .43));
@@ -585,6 +589,7 @@ function dress(who, id, quiet) {
   c.wings = []; c.hair.visible = !(cos && cos.hideHair);
   if (cos) cos.build(c);
   c.root.traverse(m => { if (m.isMesh && m.material !== wingMat) m.castShadow = true; });
+  c.helmet.traverse(m => { m.castShadow = false; }); helmets();
   if (!quiet) { sfx.pop(); wobble(c.root, .3, .6); burst(headPos(c), 10, { shape: 'ball', colors: ['#ffffff', '#ffd84d'], up: 2, spread: 2.5, size: .7 }); }
 }
 const plainTap = c => jump(c.root, .6, .5);
@@ -903,6 +908,7 @@ const PAGES = {
   woods: { bg: '#2f6b66', pan: 2.4, look: 2.2, label: 'The Dark Woods', hemi: 1.15, sun: 1.3 }
 };
 let panTo = 0, pan = 0, hinted = false, lookY = 1.7, lookTo = 1.7;
+const helmets = () => ['peach', 'potato'].forEach(w => { girls[w].helmet.visible = curPage === 'moon' || curPage === 'sea' || wearing[w] === 'astronaut'; });
 function setPage(name) {
   const P = PAGES[name], show = P.show || name; curPage = name;
   for (const k in GROUPS) GROUPS[k].visible = k === show;
@@ -910,7 +916,7 @@ function setPage(name) {
   sun.visible = !!P.sky; clouds.forEach(c => c.visible = !!P.sky);
   scene.background.set(P.bg); scene.fog.color.set(P.bg); hemi.intensity = P.hemi || 1.5; sunLight.intensity = P.sun || 2.2;
   lookY = lookTo = P.look; pan = panTo = P.pan;
-  $('world').textContent = P.label; $('world').hidden = !P.label; $('hint').hidden = name === 'blank' || hinted;
+  helmets(); $('world').textContent = P.label; $('world').hidden = !P.label; $('hint').hidden = name === 'blank' || hinted;
 }
 
 /* ================= The storyteller ================= */
@@ -958,7 +964,7 @@ function pick(opts, my, mode, lead) {
   cardsEl.className = 'cards' + (mode ? ' ' + mode : '');
   cardsEl.innerHTML = opts.map((o, i) => `<button class="card" type="button" style="--i:${i}" data-i="${i}"><b>${o.title || titleOf(o.clip)}</b><img alt="" src="${o.img[0]}"></button>`).join('');
   const imgs = [...cardsEl.querySelectorAll('img')]; let beat = 0; clearInterval(pick.dance);
-  pick.dance = setInterval(() => { beat++; imgs.forEach((im, i) => { im.src = opts[i].img[(beat + i) % 2]; }); }, 420);
+  if (mode !== 'grid') pick.dance = setInterval(() => { beat++; imgs.forEach((im, i) => { im.src = opts[i].img[(beat + i) % 2]; }); }, 420);
   cardsEl.hidden = false; sfx.whoosh();
   const cards = [...cardsEl.querySelectorAll('.card')]; let picked = false;
   const nap = s => new Promise(r => setTimeout(r, s * 1000));
