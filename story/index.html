@@ -46,13 +46,13 @@ button { font: inherit; color: inherit; cursor: pointer; }
 
 .book { background: var(--page); border: 4px solid var(--ink); border-radius: 22px; box-shadow: 8px 8px 0 var(--ink); overflow: hidden; }
 .stage { position: relative; aspect-ratio: 16 / 9; background: #9fe0ff; border-bottom: 4px solid var(--ink); touch-action: manipulation; }
-.stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.stage canvas { position: absolute; top: 0; right: 0; bottom: 0; left: 0; width: 100%; height: 100%; display: block; }
 .pill { position: absolute; background: var(--page); border: 3px solid var(--ink); border-radius: 999px; padding: 6px 14px; font-weight: 800; font-size: 15px; box-shadow: 3px 3px 0 var(--ink); }
 #hint { left: 12px; bottom: 12px; pointer-events: none; animation: nudge 1.6s ease-in-out infinite; }
 #sound { right: 12px; top: 12px; }
 #world { left: 12px; top: 12px; pointer-events: none; font-family: var(--display); font-weight: 400; font-size: 18px; }
 @keyframes nudge { 0%,100% { transform: translateY(0) rotate(-2deg); } 50% { transform: translateY(-5px) rotate(2deg); } }
-#fail { position: absolute; inset: 0; display: grid; place-items: center; padding: 24px; text-align: center; font-weight: 600; }
+#fail { position: absolute; top: 0; right: 0; bottom: 0; left: 0; display: grid; place-items: center; padding: 24px; text-align: center; font-weight: 600; }
 
 .words { padding: 20px 24px 24px; display: flex; flex-direction: column; gap: 14px; }
 .story { font-size: clamp(20px, 2.6vw, 25px); line-height: 1.4; margin: 0; max-width: 30em; font-weight: 600; }
@@ -80,7 +80,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .wrap { max-width: 1100px; }
 .stage { aspect-ratio: 16 / 10; overflow: hidden; }
 .bubble { position: absolute; transform: translate(-50%, -100%); background: var(--page); border: 3px solid var(--ink); border-radius: 18px; padding: 4px 14px; font-family: var(--display); font-size: 24px; pointer-events: none; box-shadow: 3px 3px 0 var(--ink); }
-.start { position: absolute; inset: 0; display: grid; place-items: center; background: rgba(233, 236, 251, .72); padding: 20px; }
+.start { position: absolute; top: 0; right: 0; bottom: 0; left: 0; display: grid; place-items: center; background: rgba(233, 236, 251, .72); padding: 20px; }
 .start button { background: var(--page); border: 4px solid var(--ink); border-radius: 26px; box-shadow: 8px 8px 0 var(--ink); padding: 22px 30px; text-align: center; max-width: 560px; }
 .start h1 { font-size: clamp(28px, 5.4vw, 52px); }
 .start .go { display: inline-block; margin-top: 16px; background: var(--kind); border: 3px solid var(--ink); border-radius: 999px; padding: 8px 26px; font-weight: 800; font-size: 22px; animation: nudge 1.6s ease-in-out infinite; }
@@ -95,7 +95,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 @keyframes rise { from { transform: translateY(140%) translateZ(-260px) rotateX(50deg); opacity: 0; } to { transform: none; opacity: 1; } }
 @keyframes picked { 40% { transform: translateY(-30px) scale(1.18); opacity: 1; } to { transform: translateY(-120px) scale(.6); opacity: 0; } }
 @keyframes dropped { to { transform: translateY(140%) rotateX(40deg); opacity: 0; } }
-.curtain { position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none; transition: opacity .3s; }
+.curtain { position: absolute; top: 0; right: 0; bottom: 0; left: 0; background: #fff; opacity: 0; pointer-events: none; transition: opacity .3s; }
 .curtain.on { opacity: 1; }
 .cards.big { top: 50%; transform: translateY(-50%); align-items: center; }
 .cards.big .card { width: min(30%, 270px); }
@@ -129,6 +129,20 @@ body { padding: 0; -webkit-user-select: none; user-select: none; -webkit-touch-c
 .cards.grid .card b { font-size: clamp(12px, min(1.7vw, 2.4vh), 20px); min-height: 1.3em; }
 .cards.grid .card img { border-width: 2px; border-radius: 9px; }
 @media (orientation: portrait) { .cards.grid { grid-template-columns: repeat(4, auto); } .cards.grid .card { width: min(22vw, 15vh, 180px); } }
+/* fallbacks for old tablets */
+@supports not (scale: 1) { .card.reading, .cards:not(.big) .card.reading { transform: scale(1.1); } }
+@supports not (aspect-ratio: 1) {
+  .card { margin: 0 6px; } .card > b { margin-bottom: 6px; } .row > * { margin: 0 8px 8px 0; } .cards.grid .card { margin: 4px; }
+}
+@supports not (width: clamp(1px, 2px, 3px)) {
+  .wrap { padding: 8px 12px 12px 8px; }
+  .words { display: -webkit-flex; display: flex; padding: 12px 18px; } .words .story { -webkit-flex: 1; flex: 1; font-size: 24px; } .words .row { margin-left: 14px; }
+  .pill { font-size: 15px; } #world { font-size: 18px; } .start h1, h1 { font-size: 40px; }
+  #fail, .start { display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center; -webkit-justify-content: center; justify-content: center; }
+  .cards { display: -webkit-flex; display: flex; -webkit-justify-content: center; justify-content: center; }
+  .card { width: 19%; display: block; } .cards.big .card { width: 27%; } .card b { display: block; font-size: 18px; min-height: 0; } .card img { height: auto; }
+  .cards.grid { top: 6px; -webkit-transform: none; transform: none; -webkit-flex-wrap: wrap; flex-wrap: wrap; } .cards.grid .card { width: 13.5%; margin: 3px 0.9%; } .cards.grid .card b { font-size: 13px; }
+}
 </style>
 </head>
 <body>
@@ -159,7 +173,9 @@ const $ = id => document.getElementById(id);
 const stage = $('stage');
 if (!window.THREE) { $('fail').hidden = false; return; }
 let renderer;
-try { renderer = new THREE.WebGLRenderer({ antialias: true }); } catch (e) { $('fail').hidden = false; return; }
+const OLD = /[?&]low/.test(location.search) || !window.WebGL2RenderingContext || (navigator.deviceMemory && navigator.deviceMemory <= 2) || /OS [5-9]_|OS 1[0-2]_|Android [4-7]\./.test(navigator.userAgent);
+let low = false; const PR = () => low ? 1 : Math.min(window.devicePixelRatio || 1, 2);
+try { renderer = new THREE.WebGLRenderer({ antialias: !OLD, powerPreference: 'high-performance' }); } catch (e) { $('fail').hidden = false; return; }
 
 /* ================= Sound: little synth, no files ================= */
 let ac = null, master = null, soundOn = true;
@@ -245,7 +261,7 @@ const scene = new THREE.Scene();
 scene.background = new THREE.Color('#9fe0ff');
 scene.fog = new THREE.Fog('#9fe0ff', 26, 60);
 const camera = new THREE.PerspectiveCamera(34, 16 / 9, .1, 100);
-renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
+renderer.setPixelRatio(PR());
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 stage.prepend(renderer.domElement);
 
@@ -305,6 +321,7 @@ const bitGeo = { ball: sph(.08, 8, 6), stick: cap(.035, .14), heart: heartGeo, d
 const CANDY = ['#ff5fa2', '#ffd84d', '#5fd0ff', '#8fe36b', '#b98bff', '#ff8f6b'];
 function burst(pos, n, o = {}) {
   const { shape = 'stick', colors = CANDY, up = 3, spread = 2, g = 7, life = 1.4, size = 1 } = o;
+  if (low) n = Math.ceil(n * .5);
   for (let i = 0; i < n; i++) {
     const m = new THREE.Mesh(bitGeo[shape], mat(colors[i % colors.length])); m.position.copy(pos); m.scale.setScalar(size);
     m.rotation.set(Math.random() * 6, Math.random() * 6, shape === 'heart' ? 0 : Math.random() * 6);
@@ -700,13 +717,13 @@ scene.add(candy, field); field.add(castle);
   const g = mesh(cyl(34, 34, .5, 48), new THREE.MeshToonMaterial({ map: tex, gradientMap: gradTex }), field, 0, -.25, 0); g.receiveShadow = true; g.castShadow = false;
   [[-11, -3, -14, 7], [10, -4, -15, 8], [0, -6, -20, 10]].forEach(([x, y, z, r]) => mesh(sph(r, 24, 16), '#7ccf7a', field, x, y, z).castShadow = false); }
 // thousands of grass blades that sway together (the wind is done on the graphics card, so it is cheap)
-const grassTime = { value: 0 };
+const grassTime = { value: 0 }; let grassMesh = null;
 { const N = 7000, geo = new THREE.ConeGeometry(.05, .45, 4, 1).translate(0, .225, 0), m = new THREE.MeshToonMaterial({ color: '#ffffff', gradientMap: gradTex });
   m.onBeforeCompile = sh => { sh.uniforms.uTime = grassTime; sh.vertexShader = 'uniform float uTime;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n  transformed.x += sin(uTime * 1.6 + instanceMatrix[3][0] * .6 + instanceMatrix[3][2] * .4) * position.y * .4;\n  transformed.z += cos(uTime * 1.1 + instanceMatrix[3][0] * .3) * position.y * .15;'); };
   const grass = new THREE.InstancedMesh(geo, m, N), d = new THREE.Object3D(), col = new THREE.Color(), A = new THREE.Color('#58b84e'), B = new THREE.Color('#b4ee86');
   for (let i = 0; i < N; i++) { let x, z; do { x = (Math.random() - .5) * 40; z = -9 + Math.random() * 20; } while (Math.abs(x) < 6.1 && z < -7.2);
     d.position.set(x, 0, z); d.rotation.y = Math.random() * 6.28; d.scale.set(1, .5 + Math.random() * 1.2, 1); d.updateMatrix(); grass.setMatrixAt(i, d.matrix); grass.setColorAt(i, col.copy(A).lerp(B, Math.random())); }
-  grass.frustumCulled = false; field.add(grass); }
+  grass.frustumCulled = false; field.add(grass); grassMesh = grass; }
 // butterflies that loop around, and little birds crossing the sky
 const flutter = [['#ff8fc7', -4, 1.8, 1.5], ['#ffd84d', 3.5, 2.2, 0], ['#b98bff', 0, 2.6, -2]].map(([c, x, y, z], i) => {
   const b = group(field, x, y, z), wings = [-1, 1].map(sd => { const p = group(b); const w = mesh(new THREE.CircleGeometry(.2, 12), toon(c, { side: THREE.DoubleSide }), p, sd * .18, 0, 0); w.scale.y = 1.3; w.castShadow = false; p.userData.s = sd; return p; });
@@ -1050,7 +1067,7 @@ function thumb(obj, cy, dist) {
   tcam.position.set(p.x + dist * .22, p.y + cy + dist * .12, p.z + dist); tcam.lookAt(p.x, p.y + cy, p.z);
   renderer.setPixelRatio(1); renderer.setSize(240, 300, false); renderer.render(scene, tcam);
   const url = renderer.domElement.toDataURL('image/jpeg', .8);
-  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2)); resize(); renderer.render(scene, camera); return url;
+  renderer.setPixelRatio(PR()); resize(); renderer.render(scene, camera); return url;
 }
 // every card picture is two frames, so the choices dance
 function two(obj, fn, lift = .16, tilt = .09) { const a = fn(), y = obj.position.y, z = obj.rotation.z; obj.position.y += lift; obj.rotation.z += tilt; const b = fn(); obj.position.y = y; obj.rotation.z = z; return [a, b]; }
@@ -1334,8 +1351,17 @@ new ResizeObserver(resize).observe(stage); resize();
 ['gesturestart', 'contextmenu', 'dblclick'].forEach(ev => document.addEventListener(ev, e => e.preventDefault(), { passive: false }));
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const clock = new THREE.Clock(); let camX = 0, camY = 0;
+// old or slow tablets get a lighter picture: no shadows, fewer pixels, less grass
+function goLow() {
+  if (low) return; low = true;
+  renderer.shadowMap.enabled = false; sunLight.castShadow = false; if (grassMesh) grassMesh.count = 2200;
+  scene.traverse(o => { if (o.material) o.material.needsUpdate = true; });
+  renderer.setPixelRatio(1); resize();
+}
+let slowN = 0, slowSum = 0;
 function frame() {
-  const dt = Math.min(clock.getDelta(), .05), t = clock.elapsedTime;
+  const raw = clock.getDelta(), dt = Math.min(raw, .05), t = clock.elapsedTime;
+  if (!low && !FAST && !/[?&]hq/.test(location.search) && t > 2.5 && !document.hidden && raw < .5) { slowSum += raw; if (++slowN >= 50) { if (slowSum / slowN > .042) goLow(); slowN = slowSum = 0; } }
   for (let i = anims.length - 1; i >= 0; i--) { const a = anims[i]; a.t += dt * (FAST ? 8 : 1); a.fn(Math.min(1, a.t / a.dur)); if (a.t >= a.dur) { anims.splice(i, 1); a.done && a.done(); } }
   for (let i = bits.length - 1; i >= 0; i--) { const b = bits[i]; b.t += dt; b.v.y -= b.g * dt; b.m.position.addScaledVector(b.v, dt); if (b.spinny) { b.m.rotation.x += dt * 6; b.m.rotation.z += dt * 4; } const k = b.t / b.life; b.m.scale.setScalar(b.size * (k > .7 ? (1 - k) / .3 : 1)); if (b.t >= b.life) { scene.remove(b.m); bits.splice(i, 1); } }
   if (!still) {
@@ -1368,6 +1394,7 @@ function frame() {
   renderer.render(scene, camera);
   requestAnimationFrame(frame);
 }
+if (OLD) goLow();
 makeThumbs();
 frame();
 window.__pp = { dress, taps, scene };
